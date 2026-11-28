@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.language.LanguageService;
+import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.format.adventure.v5.TextArgument;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
@@ -32,9 +33,9 @@ public final class Replies {
 	 *
 	 * @param source    who ran the command
 	 * @param key       the key, such as {@code intercept.language.chosen}
-	 * @param arguments named arguments
+	 * @param arguments named arguments, each of a kind a message shows
 	 */
-	public void send(@NotNull CommandSource source, @NotNull String key, @NotNull Map<String, ?> arguments) {
+	public void send(@NotNull CommandSource source, @NotNull String key, @NotNull Map<String, ? extends Value> arguments) {
 		List<ComponentLike> named = new ArrayList<>();
 		arguments.forEach((name, value) -> named.add(TextArgument.of(name, value)));
 

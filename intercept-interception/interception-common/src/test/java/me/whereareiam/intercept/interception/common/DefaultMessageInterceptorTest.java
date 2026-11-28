@@ -88,7 +88,7 @@ class DefaultMessageInterceptorTest {
 		}
 
 		@Override
-		public @NotNull Component render(@NotNull String key, @NotNull Map<String, ?> arguments, @NotNull Locale language) {
+		public @NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language) {
 			StringBuilder text = new StringBuilder("[" + language.toLanguageTag() + " " + key);
 			arguments.forEach((name, value) -> text.append(' ').append(name).append('=').append(value));
 

@@ -120,8 +120,9 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	}
 
 	@Override
-	public @NotNull Component render(@NotNull String key, @NotNull Map<String, ?> arguments, @NotNull Locale language) {
-		Message message = Message.of(key).with(arguments);
+	public @NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language) {
+		Message message = Message.of(key);
+		for (Map.Entry<String, String> argument : arguments.entrySet()) message = message.with(argument.getKey(), argument.getValue());
 		return renderer.render(semantica().resolve(message, language));
 	}
 
@@ -185,19 +186,12 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	private HttpSource remoteSource(Settings.Remote bundles) {
 		return HttpSource.builder(URI.create(bundles.getUrl()))
 				.product(bundles.getProduct())
-				.layout(layout(bundles))
+				.layout(BundleLayout.of(bundles.getManifest(), bundles.getBundle()))
 				.prefixes(bundles.getPrefixes().toArray(String[]::new))
 				.locales(languages())
 				.interval(bundles.getInterval())
 				.cache(folders.cache("remote"))
 				.build();
-	}
-
-	private static BundleLayout layout(Settings.Remote bundles) {
-		return switch (bundles.getLayout()) {
-			case PATHS -> BundleLayout.paths();
-			case DIGESTS -> BundleLayout.digests(bundles.getManifest());
-		};
 	}
 
 	// Intercept's own texts ship in the jar; they are copied out so the file source reads them like any folder.

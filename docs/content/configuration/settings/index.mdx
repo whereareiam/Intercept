@@ -32,26 +32,29 @@ Intercept keeps them off, with a warning, while `url` or `product` is empty.
 <Setting name="remote.url" depth={2} takes="a URL" default="empty" affects="where the bundles and their manifest are">
 </Setting>
 
-<Setting name="remote.layout" depth={2} takes="`PATHS` or `DIGESTS`" default="`PATHS`" affects="where below `url` the manifest and the bundles are">
+<Setting name="remote.manifest" depth={2} takes="an address below `url`" default='`"manifest.json"`' affects="where the manifest is read">
 
-- `PATHS`: `manifest.json` and `<product>/<language>.json`, the folder `semantica-cli bundle` writes, served as it is.
-- `DIGESTS`: a file depot that serves each file by its digest. The manifest is read at `remote.manifest`,
-  which the depot redirects to its current revision, and each bundle at `sha256-<hash>/<language>.json`, with the
-  hash the manifest lists for it.
+It may hold `{product}`. The address may answer with a redirect, such as a name that always points at the current manifest.
 
-Either way a bundle is used only when its SHA-256 equals the manifest's hash.
+</Setting>
+
+<Setting name="remote.bundle" depth={2} takes="an address below `url`" default='`"{product}/{locale}.json"`' affects="where each bundle is read">
+
+It may hold `{product}`, `{locale}` (the language, such as `pt-BR`) and `{hash}` (the bundle's SHA-256 in the
+manifest), and holds at least `{locale}` or `{hash}`. The defaults read the folder `semantica-cli bundle` writes,
+served as it is; a server that keeps files by their content is read with addresses of its own:
 
 ```yaml
 remote:
   enabled: true
-  url: "https://depot.example.net/translations/"
-  layout: DIGESTS
+  url: "https://files.example.org/translations/"
+  manifest: "current"
+  bundle: "by-hash/{hash}/{locale}.json"
   product: game
 ```
 
-</Setting>
+Either way a bundle is used only when its SHA-256 equals the manifest's hash.
 
-<Setting name="remote.manifest" depth={2} takes="a path below `url`" default='`"@manifest"`' affects="where a file depot serves the manifest; read with `layout: DIGESTS` only">
 </Setting>
 
 <Setting name="remote.product" depth={2} takes="a string" default="empty" affects="whose bundles this server uses, such as the name of its game mode">

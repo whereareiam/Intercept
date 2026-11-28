@@ -10,11 +10,13 @@ public enum RemoteBundles {
 	 */
 	NONE,
 	/**
-	 * The folder {@code semantica-cli bundle} writes: {@code manifest.json} and {@code <product>/<language>.json}.
+	 * The folder {@code semantica-cli bundle} writes, read with the default templates: {@code manifest.json} and
+	 * {@code <product>/<language>.json}.
 	 */
-	PATHS,
+	STANDARD,
 	/**
-	 * A file depot's: the manifest at {@code @manifest} and each bundle at {@code sha256-<hash>/<language>.json}.
+	 * Files kept by their content, read with templates of their own: the manifest at {@code current} and each bundle
+	 * at {@code by-hash/<hash>/<language>.json}.
 	 */
-	DIGESTS
+	BY_HASH
 }

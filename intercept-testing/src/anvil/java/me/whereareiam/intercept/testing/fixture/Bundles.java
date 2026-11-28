@@ -24,10 +24,12 @@ public final class Bundles {
 			remote:
 			  enabled: true
 			  url: "http://${anvil.process.%s.host}:${anvil.process.%s.port}/"
-			  layout: %s
 			  product: test
 			""";
-	private static final String DEPOT_MANIFEST = "@manifest";
+	private static final String BY_HASH_SETTINGS = """
+			  manifest: "current"
+			  bundle: "by-hash/{hash}/{locale}.json"
+			""";
 
 	private static final Map<String, String> BUNDLES = new TreeMap<>(Map.of(
 			"en", "{\"remote.welcome\": \"Hello from the bundle, {player}!\"}",
@@ -42,15 +44,16 @@ public final class Bundles {
 	 */
 	public static String settings(RemoteBundles layout) {
 		if (layout == RemoteBundles.NONE) return "";
-		return SETTINGS.formatted(Containers.BUNDLES, Containers.BUNDLES, layout.name());
+		String settings = SETTINGS.formatted(Containers.BUNDLES, Containers.BUNDLES);
+		return layout == RemoteBundles.BY_HASH ? settings + BY_HASH_SETTINGS : settings;
 	}
 
 	/**
 	 * Returns the files the web server serves, by their path.
 	 *
 	 * @param layout how the files lie
-	 * @return {@code manifest.json} and {@code test/<language>.json} for {@link RemoteBundles#PATHS};
-	 * {@code @manifest} and {@code sha256-<hash>/<language>.json} for {@link RemoteBundles#DIGESTS}
+	 * @return {@code manifest.json} and {@code test/<language>.json} for {@link RemoteBundles#STANDARD};
+	 * {@code current} and {@code by-hash/<hash>/<language>.json} for {@link RemoteBundles#BY_HASH}
 	 * @throws IllegalArgumentException for {@link RemoteBundles#NONE}
 	 */
 	public static Map<String, String> files(RemoteBundles layout) {
@@ -61,13 +64,13 @@ public final class Bundles {
 
 		Map<String, String> files = new LinkedHashMap<>();
 		switch (layout) {
-			case PATHS -> {
+			case STANDARD -> {
 				files.put("manifest.json", manifest);
 				BUNDLES.forEach((language, bundle) -> files.put("test/" + language + ".json", bundle));
 			}
-			case DIGESTS -> {
-				files.put(DEPOT_MANIFEST, manifest);
-				BUNDLES.forEach((language, bundle) -> files.put("sha256-" + sha256(bundle) + "/" + language + ".json", bundle));
+			case BY_HASH -> {
+				files.put("current", manifest);
+				BUNDLES.forEach((language, bundle) -> files.put("by-hash/" + sha256(bundle) + "/" + language + ".json", bundle));
 			}
 			case NONE -> throw new IllegalArgumentException("A network without remote bundles serves no files");
 		}

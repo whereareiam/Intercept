@@ -53,10 +53,10 @@ public final class Containers {
 	}
 
 	/**
-	 * A web server with the files of {@link Bundles}, laid out as a translations repository's CI publishes them or as a
-	 * file depot serves them.
+	 * A web server with the files of {@link Bundles}, laid out as a translations repository's CI publishes them or by
+	 * their hash.
 	 *
-	 * @param layout how the files lie, {@link RemoteBundles#PATHS} or {@link RemoteBundles#DIGESTS}
+	 * @param layout how the files lie, {@link RemoteBundles#STANDARD} or {@link RemoteBundles#BY_HASH}
 	 * @return the container
 	 */
 	public static ContainerProcess bundles(RemoteBundles layout) {

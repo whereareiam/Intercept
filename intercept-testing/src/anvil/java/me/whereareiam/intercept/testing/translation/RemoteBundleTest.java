@@ -11,25 +11,25 @@ import org.junit.jupiter.api.Test;
 import static me.whereareiam.intercept.testing.environment.InterceptNetwork.A;
 import static me.whereareiam.intercept.testing.environment.Platform.NEOFORGE;
 import static me.whereareiam.intercept.testing.environment.Platform.PAPER;
-import static me.whereareiam.intercept.testing.environment.RemoteBundles.DIGESTS;
-import static me.whereareiam.intercept.testing.environment.RemoteBundles.PATHS;
+import static me.whereareiam.intercept.testing.environment.RemoteBundles.BY_HASH;
+import static me.whereareiam.intercept.testing.environment.RemoteBundles.STANDARD;
 
 /**
  * Texts from the remote bundles of {@link me.whereareiam.intercept.testing.fixture.Bundles}, downloaded from a
- * web server, in the language the player chose: as a translations repository's CI writes them, and as a file depot
- * serves them by their digest.
+ * web server, in the language the player chose: as a translations repository's CI writes them, and at addresses of
+ * other templates.
  */
 @Tag("translation")
 class RemoteBundleTest {
 	@Test
-	@InterceptNetwork(platform = PAPER, remote = PATHS)
+	@InterceptNetwork(platform = PAPER, remote = STANDARD)
 	void textsComeFromTheRemoteBundles(ScenarioContext anvil) {
 		seesTheBundlesTexts(anvil);
 	}
 
 	@Test
-	@InterceptNetwork(platform = NEOFORGE, remote = DIGESTS)
-	void textsComeFromAFileDepot(ScenarioContext anvil) {
+	@InterceptNetwork(platform = NEOFORGE, remote = BY_HASH)
+	void textsComeFromBundlesAtOtherAddresses(ScenarioContext anvil) {
 		seesTheBundlesTexts(anvil);
 	}
 
