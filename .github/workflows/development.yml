@@ -32,3 +32,51 @@ jobs:
     with:
       commit: ${{ needs.verify.outputs.commit }}
       version: ${{ needs.verify.outputs.version }}
+
+  # The build as a pre-release named by its version, with the plugin and mod files and the changes since the previous
+  # pre-release. Made with the workflow's token, so it starts no release workflow.
+  prerelease:
+    name: Publish the pre-release
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - id: notes
+        uses: release-drafter/release-drafter@v7
+        with:
+          config-name: release-drafter-development.yml
+          commitish: ${{ needs.verify.outputs.commit }}
+          version: ${{ needs.verify.outputs.version }}
+          tag: ${{ needs.verify.outputs.version }}
+          name: Development build ${{ needs.verify.outputs.version }}
+          prerelease: true
+          dry-run: true
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: intercept-plugins-${{ needs.verify.outputs.version }}
+          path: distribution
+
+      - name: Publish the pre-release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          BODY: ${{ steps.notes.outputs.body }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" distribution/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT" \
+            --title "Development build $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
+          echo "id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" --jq .id)" >> "$GITHUB_OUTPUT"
+
+      - name: Group changes as the release draft does
+        uses: whereareiam/blockops/primitive/release/draft/regroup@v4
+        with:
+          release-id: ${{ steps.release.outputs.id }}
+          release-body: ${{ steps.notes.outputs.body }}
+          developer-prefixes: API

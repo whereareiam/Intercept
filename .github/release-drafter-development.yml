@@ -1,0 +1,12 @@
+# The notes of a development build's pre-release: the release's categories, changes since the previous pre-release.
+_extends: release-drafter.yml
+template: |
+  # Development build $RESOLVED_VERSION
+
+  A build for testing, not a release: install it fresh, nothing upgrades from it. Its Maven version is `$RESOLVED_VERSION`.
+
+  # Changelog
+
+  $CHANGES
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG
