@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.adapter.command.Replies;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.language.LanguageService;
+import me.whereareiam.semantica.Value;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.standard.StringParser;
@@ -60,12 +61,12 @@ public final class LanguageCommand {
 
 		Locale language = Locale.forLanguageTag(input.replace('_', '-'));
 		if (!languages.available().contains(language)) {
-			replies.send(source, "intercept.language.unavailable", Map.of("language", input, "languages", available()));
+			replies.send(source, "intercept.language.unavailable", Map.of("language", Value.text(input), "languages", Value.text(available())));
 			return;
 		}
 
 		languages.choose(player, language);
-		replies.send(source, "intercept.language.chosen", Map.of("language", language.getDisplayLanguage(language)));
+		replies.send(source, "intercept.language.chosen", Map.of("language", Value.text(language.getDisplayLanguage(language))));
 	}
 
 	private String available() {

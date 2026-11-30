@@ -37,8 +37,12 @@ public class Settings {
 	public static class Remote {
 		@Comment("Whether to download bundles; it needs a url and a product.")
 		private boolean enabled;
-		@Comment("Where the bundles and their manifest.json are served.")
+		@Comment("Where the bundles and their manifest are served.")
 		private @NotNull String url = "";
+		@Comment("The manifest's address below url; it may hold {product}.")
+		private @NotNull String manifest = "manifest.json";
+		@Comment("A bundle's address below url; it may hold {product}, {locale} and {hash}, and holds {locale} or {hash}.")
+		private @NotNull String bundle = "{product}/{locale}.json";
 		@Comment("The product whose bundles this server uses, such as the name of its game mode.")
 		private @NotNull String product = "";
 		@Comment("The key prefixes to keep, such as game or lobby; empty keeps all.")

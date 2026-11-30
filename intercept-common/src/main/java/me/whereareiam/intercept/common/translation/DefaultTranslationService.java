@@ -14,13 +14,14 @@ import me.whereareiam.intercept.model.config.Settings;
 import me.whereareiam.intercept.model.shared.SharedSnapshot;
 import me.whereareiam.intercept.translation.TranslationService;
 import me.whereareiam.semantica.common.Semantica;
-import me.whereareiam.semantica.Text;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.format.adventure.v5.AdventureRenderer;
 import me.whereareiam.semantica.format.adventure.v5.AdventureTranslator;
 import me.whereareiam.semantica.source.Source;
 import me.whereareiam.semantica.source.file.FileSource;
+import me.whereareiam.semantica.source.http.BundleLayout;
 import me.whereareiam.semantica.source.http.HttpSource;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
 import net.kyori.adventure.text.Component;
@@ -119,9 +120,10 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	}
 
 	@Override
-	public @NotNull Component render(@NotNull String key, @NotNull Map<String, ?> arguments, @NotNull Locale language) {
-		Text text = Text.of(key).with(arguments);
-		return renderer.render(semantica().resolve(text, language));
+	public @NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language) {
+		Message message = Message.of(key);
+		for (Map.Entry<String, String> argument : arguments.entrySet()) message = message.with(argument.getKey(), argument.getValue());
+		return renderer.render(semantica().resolve(message, language));
 	}
 
 	@Override
@@ -184,6 +186,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	private HttpSource remoteSource(Settings.Remote bundles) {
 		return HttpSource.builder(URI.create(bundles.getUrl()))
 				.product(bundles.getProduct())
+				.layout(BundleLayout.of(bundles.getManifest(), bundles.getBundle()))
 				.prefixes(bundles.getPrefixes().toArray(String[]::new))
 				.locales(languages())
 				.interval(bundles.getInterval())

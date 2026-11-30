@@ -27,11 +27,11 @@ public interface TranslationService {
 	 * }</pre>
 	 *
 	 * @param key       the key
-	 * @param arguments named arguments; values are strings, numbers, dates or components
+	 * @param arguments named arguments, each a text
 	 * @param language  the language to render in
 	 * @return the rendered text; the key itself when no layer has it
 	 */
-	@NotNull Component render(@NotNull String key, @NotNull Map<String, ?> arguments, @NotNull Locale language);
+	@NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language);
 
 	/**
 	 * Reloads every layer, including the remote bundles.

@@ -8,6 +8,7 @@ import me.whereareiam.intercept.adapter.command.Replies;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.model.message.PublishResult;
+import me.whereareiam.semantica.Value;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +44,7 @@ public final class PublishCommand {
 			result = messages.publish(source.name());
 		} catch (RuntimeException failure) {
 			logger.log(Level.WARNING, "Cannot publish", failure);
-			replies.send(source, "intercept.publish.failed", Map.of("reason", String.valueOf(failure.getMessage())));
+			replies.send(source, "intercept.publish.failed", Map.of("reason", Value.text(String.valueOf(failure.getMessage()))));
 			return;
 		}
 
@@ -53,10 +54,10 @@ public final class PublishCommand {
 		}
 
 		replies.send(source, "intercept.publish.done", Map.of(
-				"revision", result.getRevision(),
-				"changed", result.getChangedMessages(),
-				"removed", result.getRemovedMessages(),
-				"rules", result.getChangedRules()
+				"revision", Value.number(result.getRevision()),
+				"changed", Value.number(result.getChangedMessages()),
+				"removed", Value.number(result.getRemovedMessages()),
+				"rules", Value.number(result.getChangedRules())
 		));
 	}
 }
