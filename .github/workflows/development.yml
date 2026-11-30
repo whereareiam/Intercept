@@ -45,7 +45,7 @@ jobs:
       pull-requests: read
     steps:
       - id: notes
-        uses: whereareiam/devops/primitive/release/notes/compose@feat/release-prerelease-steps
+        uses: whereareiam/devops/primitive/release/notes/compose@v3
         with:
           commitish: ${{ needs.verify.outputs.commit }}
           version: ${{ needs.verify.outputs.version }}
@@ -57,14 +57,14 @@ jobs:
 
             A build for testing, not a release: install it fresh, nothing upgrades from it. Its Maven version is `${{ needs.verify.outputs.version }}`.
 
-      - uses: whereareiam/devops/primitive/release/prerelease/create@feat/release-prerelease-steps
+      - uses: whereareiam/devops/primitive/release/prerelease/create@v3
         with:
           tag: ${{ needs.verify.outputs.version }}
           commitish: ${{ needs.verify.outputs.commit }}
           title: Development build ${{ needs.verify.outputs.version }}
           body: ${{ steps.notes.outputs.body }}
 
-      - uses: whereareiam/devops/primitive/release/files/attach@feat/release-prerelease-steps
+      - uses: whereareiam/devops/primitive/release/files/attach@v3
         with:
           tag: ${{ needs.verify.outputs.version }}
           artifact: intercept-plugins-${{ needs.verify.outputs.version }}

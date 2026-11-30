@@ -86,7 +86,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: whereareiam/devops/primitive/release/files/attach@feat/release-prerelease-steps
+      - uses: whereareiam/devops/primitive/release/files/attach@v3
         with:
           tag: ${{ needs.resolve.outputs.tag }}
           artifact: intercept-plugins-${{ needs.verify.outputs.version }}
