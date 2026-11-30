@@ -86,15 +86,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v6
+      - uses: whereareiam/devops/primitive/release/files/attach@v3
         with:
-          name: intercept-plugins-${{ needs.verify.outputs.version }}
-          path: distribution
-
-      - name: Upload files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.resolve.outputs.tag }}
-        run: |
-          set -euo pipefail
-          gh release upload "$TAG" distribution/* --clobber --repo "$GITHUB_REPOSITORY"
+          tag: ${{ needs.resolve.outputs.tag }}
+          artifact: intercept-plugins-${{ needs.verify.outputs.version }}
