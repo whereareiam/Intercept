@@ -17,8 +17,6 @@ import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
-import me.whereareiam.semantica.format.adventure.v5.AdventureRenderer;
-import me.whereareiam.semantica.format.adventure.v5.AdventureTranslator;
 import me.whereareiam.semantica.source.Source;
 import me.whereareiam.semantica.source.file.FileSource;
 import me.whereareiam.semantica.source.http.BundleLayout;
@@ -47,8 +45,9 @@ import java.util.stream.Collectors;
  * Owns the one Semantica on this instance. Its layers, lowest first: Intercept's own defaults, the remote
  * bundles, the shared messages from the database and this server's {@code translations/local/}.
  *
- * <p>Its translator is registered in Adventure's {@link GlobalTranslator} as the authority, so the translators that
- * plugins register for their own keys step aside whenever the network has the key.</p>
+ * <p>Its translator, from the platform's {@link AdventureFormat}, is registered in Adventure's {@link GlobalTranslator}
+ * as the authority, so the translators that plugins register for their own keys step aside whenever the network has the
+ * key.</p>
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -60,12 +59,13 @@ public final class DefaultTranslationService implements TranslationService, Runt
 
 	private static final int LOCAL_PRIORITY = Layer.OVERRIDES + 100;
 	private static final String[] DEFAULT_FILES = {"en/intercept.yml"};
+	private static final TagPolicy TAGS = TagPolicy.defaults();
 
 	private final @NotNull Provider<Settings> settings;
 	private final @NotNull Configura configura;
 	private final @NotNull Folders folders;
 	private final @Named("intercept") @NotNull Logger logger;
-	private final AdventureRenderer renderer = AdventureRenderer.of(TagPolicy.defaults());
+	private final @NotNull AdventureFormat format;
 
 	private Semantica semantica;
 	private Translator translator;
@@ -87,13 +87,13 @@ public final class DefaultTranslationService implements TranslationService, Runt
 				.layer(Layer.owned(DEFAULTS, FileSource.of(defaults, configura), Layer.DEFAULTS))
 				.layer(Layer.owned(SHARED, new SharedSource(SharedSnapshot.EMPTY), Layer.OVERRIDES))
 				.layer(Layer.owned(LOCAL, FileSource.builder(folders.local(), configura).skip(Folders.RULES).build(), LOCAL_PRIORITY))
-				.check(renderer.check())
+				.check(format.check(TAGS))
 				.issues(issue -> logger.warning(issue.toString()))
 				.watch(true);
 
 		addRemote(builder, settings.getRemote());
 		semantica = builder.build();
-		translator = AdventureTranslator.authority(semantica, renderer);
+		translator = format.authority(semantica, TAGS);
 		GlobalTranslator.translator().addSource(translator);
 	}
 
@@ -123,7 +123,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	public @NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language) {
 		Message message = Message.of(key);
 		for (Map.Entry<String, String> argument : arguments.entrySet()) message = message.with(argument.getKey(), argument.getValue());
-		return renderer.render(semantica().resolve(message, language));
+		return format.render(TAGS, semantica().resolve(message, language));
 	}
 
 	@Override

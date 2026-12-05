@@ -24,8 +24,11 @@ jedis = "7.0.0"
 
 # adventure
 adventure = "5.2.0"
+# the Adventure the NeoForge mod nests and runs on: adventure-platform-neoforge, which other mods bring, and semantica's
+# format for Adventure 4 (4.25 or later) run on it too, as NeoForge loads the highest version a mod nests
+adventure-neoforge = "4.26.1"
+examination = "1.3.0"
 option = "1.1.0"
-jspecify = "1.0.0"
 icu4j = "79.1"
 slf4j = "2.0.17"
 
@@ -91,6 +94,7 @@ semantica-source-file = { group = "me.whereareiam.semantica", name = "source-fil
 semantica-source-http = { group = "me.whereareiam.semantica", name = "source-http", version.ref = "semantica" }
 semantica-format-common = { group = "me.whereareiam.semantica", name = "format-common", version.ref = "semantica" }
 semantica-format-adventure-common = { group = "me.whereareiam.semantica", name = "format-adventure-common", version.ref = "semantica" }
+semantica-format-adventure-v4 = { group = "me.whereareiam.semantica", name = "format-adventure-v4", version.ref = "semantica" }
 semantica-format-adventure-v5 = { group = "me.whereareiam.semantica", name = "format-adventure-v5", version.ref = "semantica" }
 jedis = { group = "redis.clients", name = "jedis", version.ref = "jedis" }
 
@@ -105,8 +109,9 @@ adventure-gson = { group = "net.kyori", name = "adventure-text-serializer-gson",
 adventure-json = { group = "net.kyori", name = "adventure-text-serializer-json", version.ref = "adventure" }
 adventure-commons = { group = "net.kyori", name = "adventure-text-serializer-commons", version.ref = "adventure" }
 adventure-key = { group = "net.kyori", name = "adventure-key", version.ref = "adventure" }
+examination-api = { group = "net.kyori", name = "examination-api", version.ref = "examination" }
+examination-string = { group = "net.kyori", name = "examination-string", version.ref = "examination" }
 option = { group = "net.kyori", name = "option", version.ref = "option" }
-jspecify = { group = "org.jspecify", name = "jspecify", version.ref = "jspecify" }
 icu4j = { group = "com.ibm.icu", name = "icu4j", version.ref = "icu4j" }
 slf4j = { group = "org.slf4j", name = "slf4j-api", version.ref = "slf4j" }
 
@@ -150,7 +155,7 @@ testcontainers-redis = { group = "com.redis", name = "testcontainers-redis", ver
 [bundles]
 
 adventure = ["adventure", "adventure-minimessage", "adventure-plain"]
-semantica = ["semantica-api", "semantica-common", "semantica-syntax-icu", "semantica-source-file", "semantica-source-http", "semantica-format-adventure-v5"]
+semantica = ["semantica-api", "semantica-common", "semantica-syntax-icu", "semantica-source-file", "semantica-source-http", "semantica-format-adventure-common"]
 cloud = ["cloud-core", "cloud-annotations"]
 
 [plugins]

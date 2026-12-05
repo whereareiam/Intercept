@@ -4,9 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.common.translation.AdventureFormat;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.semantica.Value;
-import me.whereareiam.semantica.format.adventure.v5.TextArgument;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.translation.GlobalTranslator;
@@ -20,13 +20,15 @@ import java.util.UUID;
 
 /**
  * Answers a command with one of Intercept's keys and named arguments, rendered through Adventure's global translator
- * in the language the source sees. Rendering here, rather than when the host sends it, keeps a reply right in the
- * same tick a player changes their language.
+ * in the language the source sees. The arguments come from the platform's {@link AdventureFormat}, so Intercept's
+ * authority reads them by name. Rendering here, rather than when the host sends it, keeps a reply right in the same
+ * tick a player changes their language.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class Replies {
 	private final @NotNull LanguageService languages;
+	private final @NotNull AdventureFormat format;
 
 	/**
 	 * Sends a key to a command's source.
@@ -37,7 +39,7 @@ public final class Replies {
 	 */
 	public void send(@NotNull CommandSource source, @NotNull String key, @NotNull Map<String, ? extends Value> arguments) {
 		List<ComponentLike> named = new ArrayList<>();
-		arguments.forEach((name, value) -> named.add(TextArgument.of(name, value)));
+		arguments.forEach((name, value) -> named.add(format.argument(name, value)));
 
 		UUID player = source.uniqueId();
 		Locale language = player == null ? source.language() : languages.effective(player, source.language());

@@ -6,11 +6,13 @@ import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.proxy.ProxyServer;
 import me.whereareiam.attache.LibraryManager;
 import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.common.translation.AdventureFormat;
 import me.whereareiam.intercept.interception.library.packetevents.PacketEventsInterception;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.library.LibraryLoader;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.platform.PlatformConfiguration;
+import me.whereareiam.intercept.platform.format.AdventureV5Format;
 import me.whereareiam.intercept.platform.library.AttacheLibraryLoader;
 import me.whereareiam.intercept.platform.velocity.command.VelocityCommandManagerProvider;
 import me.whereareiam.intercept.platform.logging.Slf4jHandler;
@@ -62,6 +64,11 @@ public final class VelocityConfiguration extends PlatformConfiguration {
 	@Override
 	protected @NotNull Class<? extends LibraryLoader> libraryLoader() {
 		return AttacheLibraryLoader.class;
+	}
+
+	@Override
+	protected @NotNull Class<? extends AdventureFormat> adventureFormat() {
+		return AdventureV5Format.class;
 	}
 
 	@Override

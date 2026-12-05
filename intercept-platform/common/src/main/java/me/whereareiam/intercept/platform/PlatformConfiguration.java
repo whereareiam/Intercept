@@ -6,6 +6,7 @@ import com.google.inject.name.Names;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.common.translation.AdventureFormat;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.library.LibraryLoader;
 import org.incendo.cloud.CommandManager;
@@ -15,8 +16,8 @@ import java.nio.file.Path;
 import java.util.logging.Logger;
 
 /**
- * What a platform has to provide: its folder, its logger, how it loads libraries, how it applies a chosen language
- * and the Cloud command manager Intercept's commands go on.
+ * What a platform has to provide: its folder, its logger, how it loads libraries, semantica's format of the Adventure
+ * it runs, how it applies a chosen language and the Cloud command manager Intercept's commands go on.
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class PlatformConfiguration extends AbstractModule {
@@ -28,6 +29,7 @@ public abstract class PlatformConfiguration extends AbstractModule {
 		bind(Path.class).annotatedWith(Names.named("dataPath")).toInstance(dataPath);
 		bind(Logger.class).annotatedWith(Names.named("intercept")).toInstance(logger);
 		bind(LibraryLoader.class).to(libraryLoader());
+		bind(AdventureFormat.class).to(adventureFormat());
 		bind(LanguageApplier.class).to(languageApplier());
 		bind(new TypeLiteral<CommandManager<CommandSource>>() {
 		}).toProvider(commandManager());
@@ -46,6 +48,14 @@ public abstract class PlatformConfiguration extends AbstractModule {
 	 * @return the loader's class
 	 */
 	protected abstract @NotNull Class<? extends LibraryLoader> libraryLoader();
+
+	/**
+	 * Returns semantica's format of the Adventure this platform runs, which the catalog's authority, its rendering and
+	 * the commands' named arguments use.
+	 *
+	 * @return the format's class
+	 */
+	protected abstract @NotNull Class<? extends AdventureFormat> adventureFormat();
 
 	/**
 	 * Returns how this platform makes a player see their chosen language.

@@ -6,7 +6,8 @@ plugins {
 dependencies {
     compileOnly(libs.bundles.cloud)
     compileOnly(libs.commandant)
-    compileOnly(libs.semantica.format.adventure.v5)
+    compileOnly(projects.interceptCommon)
+    compileOnly(libs.semantica.api)
 
     attache(libs.cloud.core)
     attache(libs.cloud.annotations)

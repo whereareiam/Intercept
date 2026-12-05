@@ -9,6 +9,10 @@ network's texts win for every key the network has, in the language each player c
 
 ## Send keys with named arguments
 
+Use semantica's Adventure format for the Adventure your server runs: `format-adventure-v5` (package
+`me.whereareiam.semantica.format.adventure.v5`) on Paper and Velocity, `format-adventure-v4` (package
+`me.whereareiam.semantica.format.adventure.v4`) on NeoForge. Both have the same classes; the examples use Adventure 5.
+
 ```java
 import me.whereareiam.semantica.format.adventure.v5.TextArgument;
 import net.kyori.adventure.text.Component;

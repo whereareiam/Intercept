@@ -22,6 +22,10 @@ neoForge {
  * me.whereareiam.intercept.library, out of every other mod's way. Adventure and semantica's core and Adventure format
  * are nested jars instead (NeoForge's Jar-in-Jar): every mod that ships them shares one copy, so they share Adventure's
  * global translator and semantica's TextArgument, which Intercept's authority depends on.
+ *
+ * NeoForge loads only the highest version a mod nests, and adventure-platform-neoforge, which other mods nest, runs on
+ * Adventure 4 only. So the mod nests Adventure 4 (adventure-neoforge in the catalog) and semantica's format for it, and
+ * its platform configuration gives the catalog that format.
  */
 val nested = listOf(
     libs.adventure.asProvider(),
@@ -31,8 +35,9 @@ val nested = listOf(
     libs.adventure.gson,
     libs.adventure.json,
     libs.adventure.commons,
+    libs.examination.api,
+    libs.examination.string,
     libs.option,
-    libs.jspecify,
     // Adventure's module requires JetBrains' annotations at run time.
     libs.annotations,
     libs.semantica.api,
@@ -40,7 +45,7 @@ val nested = listOf(
     libs.semantica.syntax.icu,
     libs.semantica.format.common,
     libs.semantica.format.adventure.common,
-    libs.semantica.format.adventure.v5,
+    libs.semantica.format.adventure.v4,
     libs.icu4j,
     // Cloud for NeoForge is a mod of its own, with Cloud's core nested in it.
     libs.cloud.neoforge,
@@ -55,6 +60,10 @@ val gameLibraries = mapOf(
 configurations.configureEach {
     resolutionStrategy.eachDependency {
         gameLibraries["${requested.group}:${requested.name}"]?.let { useVersion(it) }
+
+        // The mod compiles against, nests and runs on Adventure 4, whichever Adventure the catalog names.
+        if (requested.group == "net.kyori" && requested.name.startsWith("adventure"))
+            useVersion(libs.versions.adventure.neoforge.get())
     }
 }
 
@@ -82,7 +91,7 @@ val shade: Configuration by configurations.creating {
     exclude(group = "me.whereareiam.semantica", module = "syntax-icu")
     exclude(group = "me.whereareiam.semantica", module = "format-common")
     exclude(group = "me.whereareiam.semantica", module = "format-adventure-common")
-    exclude(group = "me.whereareiam.semantica", module = "format-adventure-v5")
+    exclude(group = "me.whereareiam.semantica", module = "format-adventure-v4")
 }
 
 dependencies {
