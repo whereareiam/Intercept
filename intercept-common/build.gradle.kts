@@ -16,9 +16,11 @@ dependencies {
     attache(libs.semantica.syntax.icu)
     attache(libs.semantica.source.file)
     attache(libs.semantica.source.http)
-    attache(libs.semantica.format.adventure.v5)
 
     testImplementation(libs.bundles.semantica)
+    // The catalog takes semantica's Adventure format from its platform; the tests use the one of Paper and Velocity.
+    testImplementation(projects.interceptPlatform.common)
+    testImplementation(libs.semantica.format.adventure.v5)
 }
 
 // Intercept's classes are compiled against the relocated names; Attache relocates the downloaded jars to match.
@@ -59,11 +61,6 @@ extensions.configure<AttacheExtension>("attache") {
     }
 
     library(libs.semantica.source.http) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.intercept.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.intercept.library.snakeyaml")
-    }
-
-    library(libs.semantica.format.adventure.v5) {
         relocate("com{}fasterxml{}jackson", "me.whereareiam.intercept.library.jackson")
         relocate("org{}yaml{}snakeyaml", "me.whereareiam.intercept.library.snakeyaml")
     }

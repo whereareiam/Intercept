@@ -4,6 +4,7 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.model.config.Settings;
+import me.whereareiam.intercept.platform.format.AdventureV5Format;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -55,7 +56,8 @@ class DefaultTranslationServiceTest {
 				() -> settings,
 				Configura.builder().format(Format.YAML).build(),
 				new Folders(dataPath),
-				logger
+				logger,
+				new AdventureV5Format()
 		);
 		translations.initialize();
 		try {

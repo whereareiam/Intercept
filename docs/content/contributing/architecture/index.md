@@ -57,6 +57,11 @@ bundles over HTTP, the shared layer from the database, and `translations/local/`
 Adventure's global translator as semantica's authority: every other semantica translator yields the keys the
 authority has, because Adventure keeps its translators in an unordered set.
 
+The catalog renders, checks markup and registers its authority through `AdventureFormat`, semantica's format of the
+Adventure the platform runs. A server loads one Adventure, so each platform's configuration picks the format:
+`AdventureV5Format` on Paper and Velocity, `AdventureV4Format` on NeoForge (both in `intercept-platform/common`). The
+commands' named arguments come from the same format, so the authority reads them.
+
 ## Publishing
 
 `translations/` and `translations/rules/` are a working copy of the shared layer; `.cache/shared/` holds the same revision untouched.
@@ -73,4 +78,6 @@ the effective locale. NeoForge: the Mixin renders every outgoing message in the 
 
 NeoForge has no Attache, so the mod carries its libraries, relocated below `me.whereareiam.intercept.library`.
 Adventure and semantica's core and Adventure format are nested jars, so every mod shares one copy of Adventure's
-global translator and of `TextArgument`.
+global translator and of `TextArgument`. NeoForge loads only the highest version a mod nests, and
+adventure-platform-neoforge, which other mods bring, runs on Adventure 4 only, so the mod nests Adventure 4.26.1 and
+`format-adventure-v4`, and compiles against that Adventure.
