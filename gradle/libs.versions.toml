@@ -16,7 +16,7 @@ configura = "2.1.0"
 commandant = "1.0.0"
 dialectica = "4.0.1"
 strata = "3.2.0"
-semantica = "dev-acdb74d"
+semantica = "0.0.1-dev.64+9729516"
 
 guice = "7.0.0"
 annotations = "26.0.1"
