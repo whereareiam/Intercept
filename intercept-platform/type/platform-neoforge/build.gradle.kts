@@ -191,6 +191,10 @@ tasks.named<ShadowJar>("shadowJar") {
     relocate("com.google.thirdparty", "me.whereareiam.intercept.library.guava.thirdparty")
     relocate("jakarta.inject", "me.whereareiam.intercept.library.inject")
 
+    // The shaded modules carry the Attache descriptors Paper and Velocity load their libraries by. Here those
+    // libraries are inside the jar already, and a server that runs Attache (another mod brings it) would read the
+    // descriptors and load them a second time, or refuse them where another mod asks for the same library.
+    exclude("META-INF/attache/**")
     exclude("META-INF/maven/**", "META-INF/versions/*/module-info.class", "module-info.class", "META-INF/*.kotlin_module")
 }
 
