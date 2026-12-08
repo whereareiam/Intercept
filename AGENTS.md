@@ -61,7 +61,7 @@ When changing behavior:
 - `me.whereareiam.intercept` keeps its name in every jar: other plugins compile against `intercept-api`, published as `me.whereareiam.intercept:api`, and meet the running Intercept's classes, so no platform relocates Intercept's own packages.
 - Paper and Velocity load libraries through Attache. Intercept's classes are compiled against relocated Guice, Guava, Jackson, SnakeYAML and Jdbi, so every library declared through Attache that uses them is relocated the same way in its build file.
 - A platform's entry class only names its host and Attache: the host verifies it before Attache has loaded Guice. Velocity builds it with its own Guice, so it is injected through `jakarta.inject`.
-- NeoForge has no Attache: the mod shades and relocates its libraries, and nests Adventure, semantica's core, its Adventure format, ICU and Cloud as Jar-in-Jar, unrelocated, so mods share them.
+- NeoForge has no Attache: the mod shades and relocates its libraries, leaves the shaded modules' Attache descriptors out (a server where another mod runs Attache would read them), and nests Adventure, semantica's core, its Adventure format, ICU and Cloud as Jar-in-Jar, unrelocated, so mods share them.
 - A server loads one Adventure: Paper and Velocity run Adventure 5 and `format-adventure-v5`; the NeoForge mod nests Adventure 4 (`adventure-neoforge` in the catalog, the version adventure-platform-neoforge and other mods run on) and `format-adventure-v4`, and compiles against it. Intercept's classes outside `intercept-platform/common` reach the format only through `AdventureFormat`: no other module compiles against `format-adventure-v4` or `format-adventure-v5`.
 - Never change signed player chat; interception handles system messages only.
 
