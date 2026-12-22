@@ -39,7 +39,7 @@ class RuleTest {
 				.publish();
 
 		onB.command("language de").sees(Texts.GERMAN_CHOSEN);
-		Administrator.on(anvil, B).tell("Alice", "Server restarts in 5 minutes");
-		onB.sees("Neustart in 5 Minuten.");
+		Administrator admin = Administrator.on(anvil, B);
+		onB.seesPublished("Neustart in 5 Minuten.", () -> admin.tell("Alice", "Server restarts in 5 minutes"));
 	}
 }

@@ -40,10 +40,10 @@ public enum Platform {
 	 * @return its platform
 	 */
 	public static Platform of(ScenarioContext anvil) {
-		if (!anvil.definition().getProxies().isEmpty()) return VELOCITY;
+		if (!anvil.definition().proxies().isEmpty()) return VELOCITY;
 
-		String id = anvil.definition().getServers().stream()
-				.map(MinecraftServer::getPlatform)
+		String id = anvil.definition().servers().stream()
+				.map(MinecraftServer::platform)
 				.findFirst()
 				.orElseThrow(() -> new IllegalStateException("The network has no servers"));
 		for (Platform platform : values())

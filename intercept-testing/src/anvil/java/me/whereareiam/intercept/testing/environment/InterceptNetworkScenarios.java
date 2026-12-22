@@ -23,8 +23,8 @@ import static me.whereareiam.intercept.testing.environment.InterceptNetwork.LOBB
 import static me.whereareiam.intercept.testing.environment.InterceptNetwork.LOBBY_B;
 
 /**
- * Builds the network an {@link InterceptNetwork} declaration describes. Paper 26.3 is pinned to build 205, since
- * Anvil does not see newer builds of 26.3 yet.
+ * Builds the network an {@link InterceptNetwork} declaration describes. The servers and proxies run the releases
+ * Intercept compiles against, each pinned to one build.
  */
 public final class InterceptNetworkScenarios implements AnvilScenarioFactory<InterceptNetwork> {
 	private static final Distribution PAPER = Distribution.remote("26.3", "205");

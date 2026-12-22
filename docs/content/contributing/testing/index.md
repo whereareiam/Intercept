@@ -3,9 +3,10 @@ title: Live tests
 description: Run the scenarios on real Paper, Velocity and NeoForge servers.
 ---
 
-`intercept-testing` starts the packaged plugin and mod on real servers through Anvil and drives simulated players
-through them. Each scenario gets a fresh network of two instances on one platform, sharing a PostgreSQL database and
-a Redis server in Docker containers, so the scenarios need Docker.
+`intercept-testing` starts the packaged plugin and mod on real servers through [Anvil](https://anvil.whereareiam.me)
+and drives simulated players through them. Each scenario gets a fresh network of two instances on one platform,
+sharing a PostgreSQL database and a Redis server in Docker containers, so the scenarios need Docker. Gradle downloads
+Anvil 3 from the Maven registry, in the version `gradle/libs.versions.toml` names.
 
 ```bash
 ./gradlew :intercept-testing:anvil
@@ -50,8 +51,8 @@ class PublishedMessageTest {
 				.write(Path.of("translations", "en", "test.yml"), "news: \"Fresh news for {player}\"\n")
 				.publish();
 
-		Administrator.on(anvil, B).tell("Alice", "<lang key=test.news player=Alice>");
-		onB.sees("Fresh news for Alice");
+		Administrator admin = Administrator.on(anvil, B);
+		onB.seesPublished("Fresh news for Alice", () -> admin.tell("Alice", "<lang key=test.news player=Alice>"));
 	}
 }
 ```
@@ -61,6 +62,14 @@ class PublishedMessageTest {
 with `remote.manifest` and `remote.bundle` of their own. `Administrator.tell` sends a system message as a plugin without translations would; on
 Velocity it comes from the Paper server behind the proxy, so it passes the proxy. The texts every network starts
 with are in `fixture/Texts`.
+
+A server runs a command after the work it already has, and Anvil does not wait for that. So follow every step with a
+wait for what it does:
+
+- `Player.sees` waits until the player's chat shows a text.
+- `Administrator.publish` returns once the instance reports the revision published.
+- `Player.seesPublished` is for a text the other instance published. An instance takes a publication up within
+  seconds, and only what its players see tells when, so the message is sent again until it shows the text.
 
 Scenarios run in parallel, two at most by default; set `intercept.scenarios.parallelism` in `gradle.properties`
 to change it. A failed scenario keeps its network under `intercept-testing/build/anvil/`; each process's

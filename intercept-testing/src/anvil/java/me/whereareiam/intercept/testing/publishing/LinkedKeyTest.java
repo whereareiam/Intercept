@@ -49,7 +49,7 @@ class LinkedKeyTest {
 				.publish();
 
 		onB.command("language de").sees(Texts.GERMAN_CHOSEN);
-		Administrator.on(anvil, B).tell("Alice", "<lang key=test.link name=Alice>");
-		onB.sees("Willkommen, Alice!");
+		Administrator admin = Administrator.on(anvil, B);
+		onB.seesPublished("Willkommen, Alice!", () -> admin.tell("Alice", "<lang key=test.link name=Alice>"));
 	}
 }
