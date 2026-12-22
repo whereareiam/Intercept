@@ -46,14 +46,16 @@ public interface MessageService {
 	/**
 	 * Returns the rule files in use: the shared ones followed by this server's local ones.
 	 *
-	 * @return the rule files, lowest precedence first
+	 * @return the rule files, lowest precedence first; the same list until the files are loaded again
 	 */
 	@NotNull List<RuleFile> rules();
 
 	/**
-	 * Calls a listener whenever the messages or rules in use change.
+	 * Calls a listener whenever the messages or rules in use change, whatever changed them: a publication, a reload, an
+	 * edited local file or a new remote bundle. The change is in use when the listener is called.
 	 *
-	 * @param listener the listener
+	 * @param listener the listener, called on the thread that made the change; other changes wait for it, so it should
+	 *                 return at once
 	 */
 	void onChange(@NotNull Runnable listener);
 }

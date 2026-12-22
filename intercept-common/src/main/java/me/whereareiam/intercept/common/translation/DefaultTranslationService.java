@@ -132,6 +132,16 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	}
 
 	/**
+	 * Calls a listener with every change of the catalog, whatever made it: another shared layer, a reload, an edited
+	 * file or a new remote bundle. The new texts are in use by then.
+	 *
+	 * @param listener the listener, called on the thread that made the change; other changes wait for it
+	 */
+	public void onChange(@NotNull Runnable listener) {
+		semantica().onChange(ignored -> listener.run());
+	}
+
+	/**
 	 * Replaces the shared layer with another revision.
 	 *
 	 * @param snapshot what the network shares
