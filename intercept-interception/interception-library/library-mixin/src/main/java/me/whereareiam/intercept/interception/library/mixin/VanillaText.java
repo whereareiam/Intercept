@@ -1,19 +1,24 @@
 package me.whereareiam.intercept.interception.library.mixin;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.interception.library.TextForm;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.ComponentSerialization;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 
 /**
- * The game's text, converted to Adventure's and back through their shared JSON form; NeoForge on Minecraft 1.21.1 has
- * no Adventure platform that converts directly. The game sends its keys unrendered, so they are rendered here, through
- * the global translator.
+ * The game's text, converted to Adventure's and back through the JSON tree both build; NeoForge on Minecraft 1.21.1
+ * has no Adventure platform that converts directly. The game sends its keys unrendered, so they are rendered here,
+ * through the global translator.
  */
 @RequiredArgsConstructor
 public final class VanillaText implements TextForm<net.minecraft.network.chat.Component> {
@@ -22,7 +27,9 @@ public final class VanillaText implements TextForm<net.minecraft.network.chat.Co
 
 	@Override
 	public @NotNull Component read(net.minecraft.network.chat.@NotNull Component text) {
-		return GsonComponentSerializer.gson().deserialize(net.minecraft.network.chat.Component.Serializer.toJson(text, registries));
+		JsonElement tree = ComponentSerialization.CODEC.encodeStart(json(), text).getOrThrow(JsonParseException::new);
+
+		return GsonComponentSerializer.gson().deserializeFromTree(tree);
 	}
 
 	@Override
@@ -32,11 +39,12 @@ public final class VanillaText implements TextForm<net.minecraft.network.chat.Co
 
 	@Override
 	public net.minecraft.network.chat.@NotNull Component write(@NotNull Component text) {
-		net.minecraft.network.chat.Component converted = net.minecraft.network.chat.Component.Serializer.fromJson(
-				GsonComponentSerializer.gson().serialize(text),
-				registries
-		);
+		JsonElement tree = GsonComponentSerializer.gson().serializeToTree(text);
 
-		return converted == null ? net.minecraft.network.chat.Component.empty() : converted;
+		return ComponentSerialization.CODEC.parse(json(), tree).getOrThrow(JsonParseException::new);
+	}
+
+	private DynamicOps<JsonElement> json() {
+		return registries.createSerializationContext(JsonOps.INSTANCE);
 	}
 }
