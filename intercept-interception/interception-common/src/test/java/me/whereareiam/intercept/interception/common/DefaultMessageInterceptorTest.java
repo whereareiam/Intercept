@@ -31,10 +31,11 @@ class DefaultMessageInterceptorTest {
 			""";
 
 	private final Interception interception = new Interception();
+	private final Rules rules = new Rules(List.of(new RuleFile("essentials.yml", RULES, false)));
 	private final DefaultMessageInterceptor interceptor = new DefaultMessageInterceptor(
 			new EchoTranslations(),
 			() -> interception,
-			new Rules(List.of(new RuleFile("essentials.yml", RULES, false))),
+			rules,
 			Configura.builder().format(Format.YAML).build(),
 			Logger.getAnonymousLogger()
 	);
@@ -74,6 +75,16 @@ class DefaultMessageInterceptorTest {
 		assertNull(interceptor.intercept(Surface.KICK, Component.text("You don't have permission: x"), Locale.ENGLISH));
 	}
 
+	@Test
+	void theNextMessageFollowsNewRuleFiles() {
+		Component message = Component.text("You don't have permission: x");
+		assertEquals("[en essentials.permission.missing permission=x]", plain(interceptor.intercept(Surface.CHAT, message, Locale.ENGLISH)));
+
+		rules.files = List.of(new RuleFile("essentials.yml", RULES.replace("permission.missing", "permission.denied"), false));
+
+		assertEquals("[en essentials.permission.denied permission=x]", plain(interceptor.intercept(Surface.CHAT, message, Locale.ENGLISH)));
+	}
+
 	private static String plain(Component component) {
 		return PlainTextComponentSerializer.plainText().serialize(component);
 	}
@@ -100,7 +111,13 @@ class DefaultMessageInterceptorTest {
 		}
 	}
 
-	private record Rules(List<RuleFile> files) implements MessageService {
+	private static final class Rules implements MessageService {
+		private List<RuleFile> files;
+
+		private Rules(List<RuleFile> files) {
+			this.files = files;
+		}
+
 		@Override
 		public @NotNull PublishResult publish(@NotNull String author) {
 			throw new UnsupportedOperationException();
