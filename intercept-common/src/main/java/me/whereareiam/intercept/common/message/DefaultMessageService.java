@@ -86,6 +86,7 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 
 	@Override
 	public void initialize() {
+		translations.onChange(this::changed);
 		loadShared();
 
 		replication.subscribe(RevisionPublished.class, published -> refresh(published.getRevision()));
@@ -195,6 +196,10 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 		if (!pending.isEmpty())
 			logger.info("Loaded shared revision " + latest.getRevision() + "; unpublished changes in messages/ and rules/ are kept");
 
+		changed();
+	}
+
+	private void changed() {
 		listeners.forEach(Runnable::run);
 	}
 
