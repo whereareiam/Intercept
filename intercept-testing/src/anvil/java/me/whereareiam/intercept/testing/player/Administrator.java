@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * What an administrator does on one instance of a test network: edits Intercept's files, publishes them and runs
- * console commands, and has a plugin without translations send a player a system message.
+ * console commands, and has a plugin without translations send players a system message.
  *
  * <pre>{@code
  * Administrator.on(anvil, InterceptNetwork.A)
@@ -81,15 +81,15 @@ public final class Administrator {
 	}
 
 	/**
-	 * Sends a player a system message, as a plugin without translations would: from the instance itself, or on
+	 * Sends players a system message, as a plugin without translations would: from the instance itself, or on
 	 * Velocity from the server behind the proxy.
 	 *
-	 * @param player the receiver's name
-	 * @param text   the message's text
+	 * @param receivers a player's name, or {@code @a} for everyone on that server
+	 * @param text      the message's text
 	 * @return this administrator
 	 */
-	public Administrator tell(String player, String text) {
-		run(platform.sender(instance), "tellraw " + player + " \"" + text + "\"");
+	public Administrator tell(String receivers, String text) {
+		run(platform.sender(instance), "tellraw " + receivers + " \"" + text + "\"");
 		return this;
 	}
 
