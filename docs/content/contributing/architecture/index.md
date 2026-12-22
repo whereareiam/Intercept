@@ -12,7 +12,7 @@ intercept-interception/
   interception-common             markers and rules
   interception                    wiring
   interception-library/
-    common                        what every packet library does with an outgoing message
+    common                        what every packet library does with an outgoing message, once per language
     library-packetevents          Paper and Velocity
     library-mixin                 NeoForge: a Mixin on the game's own packet sending
 intercept-adapter-command         /language and /intercept, through Cloud and Commandant
@@ -73,6 +73,17 @@ it to both copies and keeps unpublished edits on top.
 
 Paper: PacketEvents rewrites the locale of the client's settings and replays them when a choice changes. Velocity:
 the effective locale. NeoForge: the Mixin renders every outgoing message in the chosen language.
+
+## One translation for every receiver
+
+The receiver of a message only decides its language, so a packet library hands each message to `OutgoingMessages`, which
+reads its text once and translates it once per language, however many players it goes to. The library itself only says
+how its text becomes Adventure's and back (`TextForm`).
+
+The receivers find each other by the text's value, because a command such as `/tellraw @a` builds an equal text for every
+player. A text is kept for a twentieth of a second after its first receiver, and only the 64 newest are kept. Every change
+of the messages or rules in use (`MessageService.onChange`) starts over, so a text from before a reload is never sent
+after it. Translators of other plugins do not announce their changes, which is why no text is kept longer than that.
 
 ## NeoForge packaging
 

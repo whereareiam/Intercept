@@ -24,7 +24,7 @@ When changing behavior:
 - `intercept-common`
   The catalog (one Semantica with the layers defaults, remote, shared, local, registered as semantica's authority in Adventure's `GlobalTranslator` through `AdventureFormat`, the semantica format of the Adventure the platform runs), the shared messages and their folders (`translations/` with a folder per language and `all/` for the root locale, `translations/rules/`, `.cache/shared/`), polling and publishing, and players' languages.
 - `intercept-interception/*`
-  The interception family. `interception-api` holds `Surface` (chat, action bar, kick), `MessageInterceptor` and `interception.yml`; `interception-common` markers and rules; `interception` the wiring. `interception-library/common` is what every packet library does with an outgoing message; `library-packetevents` serves Paper and Velocity, `library-mixin` NeoForge through a Mixin on the game's packet sending.
+  The interception family. `interception-api` holds `Surface` (chat, action bar, kick), `MessageInterceptor` and `interception.yml`; `interception-common` markers and rules; `interception` the wiring. `interception-library/common` is what every packet library does with an outgoing message, and translates it once per language whatever the number of receivers; `library-packetevents` serves Paper and Velocity, `library-mixin` NeoForge through a Mixin on the game's packet sending.
 - `intercept-adapter-command`
   `/language` and `/intercept publish|reload`, on Cloud with Commandant's definitions from `commands.yml`.
 - `intercept-adapter-persistence/*`

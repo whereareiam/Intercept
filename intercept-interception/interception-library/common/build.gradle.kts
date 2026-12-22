@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     compileOnly(projects.interceptInterceptionApi)
+
+    testImplementation(projects.interceptInterceptionApi)
 }
