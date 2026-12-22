@@ -45,7 +45,7 @@ class PublishedMessageTest {
 				.write(Path.of("translations", "en", "test.yml"), "news: \"Fresh news for {player}\"\n")
 				.publish();
 
-		Administrator.on(anvil, B).tell("Alice", "<lang key=test.news player=Alice>");
-		onB.sees("Fresh news for Alice");
+		Administrator admin = Administrator.on(anvil, B);
+		onB.seesPublished("Fresh news for Alice", () -> admin.tell("Alice", "<lang key=test.news player=Alice>"));
 	}
 }

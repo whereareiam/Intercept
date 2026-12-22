@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.testing.player;
 
+import me.whereareiam.anvil.api.process.ConsoleWatch;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.dispatch.Dispatch;
 import me.whereareiam.intercept.testing.environment.Platform;
@@ -61,16 +62,22 @@ public final class Administrator {
 	}
 
 	/**
-	 * Sends the changes in {@code translations/} to every instance.
+	 * Sends the changes in {@code translations/} to every instance and waits until this one reports them published.
+	 * The other instance takes them up on its own time: see {@link Player#seesPublished(String, Runnable)}.
 	 *
 	 * @return this administrator
 	 */
 	public Administrator publish() {
-		return console("intercept publish");
+		ConsoleWatch output = anvil.processes().get(instance).console().watch();
+		console("intercept publish");
+		output.printed("Published revision", Player.SOON);
+
+		return this;
 	}
 
 	/**
-	 * Runs a command on the instance's console.
+	 * Runs a command on the instance's console. A server runs it after the work it already has, so wait for what the
+	 * command does.
 	 *
 	 * @param command the command, without its slash
 	 * @return this administrator
