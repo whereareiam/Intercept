@@ -46,6 +46,6 @@ public record NeoForgeCommandSource(@NotNull CommandSourceStack stack) implement
 
 	@Override
 	public void send(@NotNull Component message) {
-		stack.sendSystemMessage(VanillaText.vanilla(message, stack.registryAccess()));
+		stack.sendSystemMessage(new VanillaText(stack.registryAccess()).write(message));
 	}
 }

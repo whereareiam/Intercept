@@ -16,11 +16,13 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.interception.Surface;
 import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.interception.library.TextForm;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Translates outgoing system messages, action bars and disconnect reasons, and, where the platform asks for it,
@@ -31,52 +33,35 @@ import java.util.UUID;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class MessagePacketListener implements PacketListener {
-	private final @NotNull OutgoingMessages messages;
+	private static final TextForm<Component> RENDERED = new RenderedText();
+
+	private final @NotNull OutgoingMessages<Component> messages;
 	private final @NotNull ClientLocales locales;
 
 	@Override
 	public void onPacketSend(@NotNull PacketSendEvent event) {
-		UUID receiver = event.getUser().getUUID();
-		Locale client = locales.reported(receiver);
-
 		if (event.getPacketType() == PacketType.Play.Server.SYSTEM_CHAT_MESSAGE) {
 			WrapperPlayServerSystemChatMessage packet = new WrapperPlayServerSystemChatMessage(event);
 			Surface surface = packet.isOverlay() ? Surface.ACTION_BAR : Surface.CHAT;
-			Component rewritten = messages.rewrite(surface, packet.getMessage(), receiver, client);
-			if (rewritten == null) return;
-
-			packet.setMessage(rewritten);
-			event.markForReEncode(true);
+			translate(event, surface, packet.getMessage(), packet::setMessage);
 			return;
 		}
 
 		if (event.getPacketType() == PacketType.Play.Server.ACTION_BAR) {
 			WrapperPlayServerActionBar packet = new WrapperPlayServerActionBar(event);
-			Component rewritten = messages.rewrite(Surface.ACTION_BAR, packet.getActionBarText(), receiver, client);
-			if (rewritten == null) return;
-
-			packet.setActionBarText(rewritten);
-			event.markForReEncode(true);
+			translate(event, Surface.ACTION_BAR, packet.getActionBarText(), packet::setActionBarText);
 			return;
 		}
 
 		if (event.getPacketType() == PacketType.Play.Server.DISCONNECT) {
 			WrapperPlayServerDisconnect packet = new WrapperPlayServerDisconnect(event);
-			Component rewritten = messages.rewrite(Surface.KICK, packet.getReason(), receiver, client);
-			if (rewritten == null) return;
-
-			packet.setReason(rewritten);
-			event.markForReEncode(true);
+			translate(event, Surface.KICK, packet.getReason(), packet::setReason);
 			return;
 		}
 
 		if (event.getPacketType() == PacketType.Configuration.Server.DISCONNECT) {
 			WrapperConfigServerDisconnect packet = new WrapperConfigServerDisconnect(event);
-			Component rewritten = messages.rewrite(Surface.KICK, packet.getReason(), receiver, client);
-			if (rewritten == null) return;
-
-			packet.setReason(rewritten);
-			event.markForReEncode(true);
+			translate(event, Surface.KICK, packet.getReason(), packet::setReason);
 		}
 	}
 
@@ -108,5 +93,35 @@ public final class MessagePacketListener implements PacketListener {
 	@Override
 	public void onUserDisconnect(@NotNull UserDisconnectEvent event) {
 		if (event.getUser().getUUID() != null) locales.forget(event.getUser().getUUID());
+	}
+
+	private void translate(PacketSendEvent event, Surface surface, Component text, Consumer<Component> packet) {
+		UUID receiver = event.getUser().getUUID();
+		Locale language = messages.language(receiver, locales.reported(receiver));
+		Component translated = messages.translate(surface, text, RENDERED, language);
+		if (translated == null) return;
+
+		packet.accept(translated);
+		event.markForReEncode(true);
+	}
+
+	/**
+	 * PacketEvents decodes a packet's text as Adventure's, and the server rendered its keys before it sent them.
+	 */
+	private static final class RenderedText implements TextForm<Component> {
+		@Override
+		public @NotNull Component read(@NotNull Component text) {
+			return text;
+		}
+
+		@Override
+		public @NotNull Component render(@NotNull Component text, @NotNull Locale language) {
+			return text;
+		}
+
+		@Override
+		public @NotNull Component write(@NotNull Component text) {
+			return text;
+		}
 	}
 }
