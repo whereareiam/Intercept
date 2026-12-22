@@ -13,6 +13,7 @@ import me.whereareiam.intercept.interception.common.rule.Rule;
 import me.whereareiam.intercept.interception.common.rule.RuleFileReader;
 import me.whereareiam.intercept.interception.config.Interception;
 import me.whereareiam.intercept.message.MessageService;
+import me.whereareiam.intercept.model.message.RuleFile;
 import me.whereareiam.intercept.translation.TranslationService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
@@ -39,7 +40,7 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 	private final MessageService messages;
 	private final Map<String, MarkerFormat> formats = new ConcurrentHashMap<>();
 
-	private volatile List<Rule> rules;
+	private volatile CompiledRules compiled;
 
 	@Inject
 	public DefaultMessageInterceptor(
@@ -53,7 +54,6 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 		this.interception = interception;
 		this.messages = messages;
 		this.reader = new RuleFileReader(configura, logger);
-		messages.onChange(() -> rules = null);
 	}
 
 	@Override
@@ -99,13 +99,22 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 		return matcher.find() ? rule.arguments(matcher) : Map.of();
 	}
 
+	// The service keeps one list of files until it loads them again, so another list means other rules.
 	private List<Rule> rules() {
-		List<Rule> current = rules;
-		if (current == null) {
-			current = reader.read(messages.rules());
-			rules = current;
+		List<RuleFile> files = messages.rules();
+		CompiledRules current = compiled;
+		if (current == null || current.files() != files) {
+			current = new CompiledRules(files, reader.read(files));
+			compiled = current;
 		}
 
-		return current;
+		return current.rules();
+	}
+
+	/**
+	 * The rules of one load of the files. Kept together, so rules read from files that are no longer in use, by a
+	 * thread that was slower than the reload, are never taken for the current ones.
+	 */
+	private record CompiledRules(@NotNull List<RuleFile> files, @NotNull List<Rule> rules) {
 	}
 }
