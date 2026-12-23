@@ -85,10 +85,15 @@ Every folder with a `build.gradle.kts` is a module, named after its path: `inter
 ## Build, Test, And Validation
 
 - `./gradlew test`
+- `./gradlew :check` (the code checks: Toolkit's Shipshape, a `verify<Category>` task per subject, and `verifyArchitecture`; Gradle itself has to run on Java 25, whose parser some rules read the sources with)
 - `./gradlew pluginJars`
-- `./gradlew test assembleDistribution` (the quick part of the CI checks)
+- `./gradlew test :check assembleDistribution` (the quick part of the CI checks)
 - `./gradlew integrationTest` (tests that start containers)
 - `./gradlew :intercept-testing:anvil` (every scenario), or one suite: `anvilInterceptionTest`, `anvilLanguageTest`, `anvilTranslationTest`, `anvilPublishingTest` (they need Docker; Anvil 3 comes from the Maven registry, in the version of the catalog)
+
+The code checks are binding: change the code a finding names. The root build file exempts a place only where the rule cannot hold, such as one that must catch whatever another plugin throws, and states the reason.
+
+Unit tests take Intercept's own contracts from the test fixtures of `intercept-api` (`InMemoryLanguageService`, `RecordingMessageService` and the like); Mockito stands in for the server and for libraries only.
 
 Live tests:
 
@@ -118,7 +123,7 @@ See `docs/content/contributing/testing/`.
 
 ### Pull Request Checks
 
-- Every pull request gets the metadata check (title and label) and the checks: `test` and `assembleDistribution`, `integrationTest`, and one job per scenario suite (`interception`, `language`, `translation`, `publishing`).
+- Every pull request gets the metadata check (title and label) and the checks: `test`, the code checks (`:check`) and `assembleDistribution`, `integrationTest`, and one job per scenario suite (`interception`, `language`, `translation`, `publishing`).
 - The `dev` ruleset requires every one of these checks, so no pull request merges with a failing or missing check unless an administrator bypasses it.
 - Dependabot groups minor and patch updates into one pull request per ecosystem, and a major update gets a pull request of its own. Our own libraries (`me.whereareiam*`) share one pull request, major updates included. `dependabot-auto-merge.yml` turns on auto-merge for a pull request without a major update, so it merges once the checks pass; one with a major update waits for review. The merge goes through a GitHub App, because a merge by `GITHUB_TOKEN` would not start the workflows of the push to `dev`; its `MERGE_APP_CLIENT_ID` and `MERGE_APP_PRIVATE_KEY` are Dependabot secrets, since a run Dependabot starts gets no Actions secrets. When the checks gain or rename a job, update the required checks of the ruleset.
 - Label a pull request with exactly one of `feature`, `change`, `bug`, `dependencies`, or with `skip-changelog`; `major` may accompany a category.

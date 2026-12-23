@@ -57,10 +57,10 @@ jobs:
           java-version: "25"
           toolchain-versions: "21"
 
-      - name: Build and test
+      - name: Build, test and check the code
         env:
           VERSION: ${{ steps.identity.outputs.version }}
-        run: ./gradlew --no-daemon test assembleDistribution
+        run: ./gradlew --no-daemon test :check assembleDistribution
 
       - uses: whereareiam/devops/primitive/report/junit/publish@v3
         if: always()
