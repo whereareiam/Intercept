@@ -157,7 +157,8 @@ dependencies {
     for (library in nested) jarJar(library) { isTransitive = false }
 }
 
-// NeoForge reads a mod's version as a number; a development build such as "dev" or "dev-1a2b3c4" becomes 0.0.0-dev.
+// NeoForge reads a mod's version as a number; a build that names no release, such as "dev" on a developer's machine or
+// "pr-28" in a pull request's checks, becomes 0.0.0-dev.
 val modVersion = provider {
     val version = project.version.toString()
     if (version.first().isDigit()) version else "0.0.0-$version"
