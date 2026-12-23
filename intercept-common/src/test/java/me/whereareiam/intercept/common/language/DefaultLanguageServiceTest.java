@@ -3,7 +3,7 @@ package me.whereareiam.intercept.common.language;
 import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.language.InMemoryLanguageStore;
 import me.whereareiam.intercept.language.InMemoryLanguageStore.Report;
-import me.whereareiam.intercept.language.LanguageStore.Stored;
+import me.whereareiam.intercept.language.model.StoredLanguages;
 import me.whereareiam.intercept.replication.RecordingReplicationService;
 import me.whereareiam.intercept.replication.model.LanguageChosen;
 import org.junit.jupiter.api.AfterEach;
@@ -251,7 +251,7 @@ class DefaultLanguageServiceTest {
 		languages.choose(ALICE, GERMAN);
 
 		assertNothingChosen();
-		assertEquals(new Stored(GERMAN, null), store.find(ALICE));
+		assertEquals(new StoredLanguages(GERMAN, null), store.find(ALICE));
 		assertEquals(List.of(new LanguageChosen(ALICE, GERMAN)), replication.getPublished());
 	}
 
@@ -262,7 +262,7 @@ class DefaultLanguageServiceTest {
 		languages.choose(ALICE, GERMAN);
 
 		assertChosen(GERMAN);
-		assertEquals(new Stored(GERMAN, null), store.find(ALICE));
+		assertEquals(new StoredLanguages(GERMAN, null), store.find(ALICE));
 		assertEquals(Map.of(ALICE, GERMAN), applied);
 		assertEquals(List.of(new LanguageChosen(ALICE, GERMAN)), replication.getPublished());
 	}
@@ -272,7 +272,7 @@ class DefaultLanguageServiceTest {
 		assertThrows(IllegalArgumentException.class, () -> languages.choose(ALICE, FRENCH));
 
 		assertNothingChosen();
-		assertEquals(Stored.NOTHING, store.find(ALICE));
+		assertEquals(StoredLanguages.NONE, store.find(ALICE));
 	}
 
 	private void assertChosen(Locale language) {

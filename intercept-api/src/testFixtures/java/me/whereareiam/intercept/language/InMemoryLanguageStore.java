@@ -1,6 +1,7 @@
 package me.whereareiam.intercept.language;
 
 import lombok.Getter;
+import me.whereareiam.intercept.language.model.StoredLanguages;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -18,7 +19,7 @@ public final class InMemoryLanguageStore implements LanguageStore {
 	private static final Runnable NOTHING = () -> {
 	};
 
-	private final Map<UUID, Stored> players = new ConcurrentHashMap<>();
+	private final Map<UUID, StoredLanguages> players = new ConcurrentHashMap<>();
 	private final AtomicReference<Runnable> duringNextRead = new AtomicReference<>(NOTHING);
 	private final AtomicReference<Runnable> duringNextReport = new AtomicReference<>(NOTHING);
 
@@ -50,8 +51,8 @@ public final class InMemoryLanguageStore implements LanguageStore {
 	}
 
 	@Override
-	public @NotNull Stored find(@NotNull UUID uniqueId) {
-		Stored stored = players.getOrDefault(uniqueId, Stored.NOTHING);
+	public @NotNull StoredLanguages find(@NotNull UUID uniqueId) {
+		StoredLanguages stored = players.getOrDefault(uniqueId, StoredLanguages.NONE);
 		duringNextRead.getAndSet(NOTHING).run();
 
 		return stored;
@@ -59,19 +60,27 @@ public final class InMemoryLanguageStore implements LanguageStore {
 
 	@Override
 	public void saveChoice(@NotNull UUID uniqueId, @NotNull Locale language) {
-		players.merge(uniqueId, new Stored(language, null), (stored, added) -> new Stored(language, stored.reported()));
+		players.merge(
+				uniqueId,
+				new StoredLanguages(language, null),
+				(stored, added) -> new StoredLanguages(language, stored.getReported())
+		);
 	}
 
 	@Override
 	public void deleteChoice(@NotNull UUID uniqueId) {
-		players.computeIfPresent(uniqueId, (id, stored) -> new Stored(null, stored.reported()));
+		players.computeIfPresent(uniqueId, (id, stored) -> new StoredLanguages(null, stored.getReported()));
 	}
 
 	@Override
 	public void saveReported(@NotNull UUID uniqueId, @NotNull Locale language) {
 		duringNextReport.getAndSet(NOTHING).run();
 
-		players.merge(uniqueId, new Stored(null, language), (stored, added) -> new Stored(stored.chosen(), language));
+		players.merge(
+				uniqueId,
+				new StoredLanguages(null, language),
+				(stored, added) -> new StoredLanguages(stored.getChosen(), language)
+		);
 		reports.add(new Report(uniqueId, language));
 	}
 

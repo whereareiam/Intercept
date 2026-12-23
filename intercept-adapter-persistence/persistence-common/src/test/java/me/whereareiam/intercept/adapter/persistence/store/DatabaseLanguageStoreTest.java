@@ -2,7 +2,7 @@ package me.whereareiam.intercept.adapter.persistence.store;
 
 import me.whereareiam.intercept.adapter.persistence.DefaultDatabaseService;
 import me.whereareiam.intercept.adapter.persistence.TestDatabases;
-import me.whereareiam.intercept.language.LanguageStore.Stored;
+import me.whereareiam.intercept.language.model.StoredLanguages;
 import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,10 +30,10 @@ class DatabaseLanguageStoreTest {
 		inStore(type, store -> {
 			store.saveChoice(ALICE, Locale.GERMAN);
 			store.saveChoice(ALICE, BRAZILIAN);
-			assertEquals(new Stored(BRAZILIAN, null), store.find(ALICE));
+			assertEquals(new StoredLanguages(BRAZILIAN, null), store.find(ALICE));
 
 			store.deleteChoice(ALICE);
-			assertEquals(Stored.NOTHING, store.find(ALICE));
+			assertEquals(StoredLanguages.NONE, store.find(ALICE));
 		});
 	}
 
@@ -44,7 +44,7 @@ class DatabaseLanguageStoreTest {
 			store.saveReported(ALICE, Locale.GERMANY);
 			store.saveReported(ALICE, BRAZILIAN);
 
-			assertEquals(new Stored(null, BRAZILIAN), store.find(ALICE));
+			assertEquals(new StoredLanguages(null, BRAZILIAN), store.find(ALICE));
 		});
 	}
 
@@ -54,13 +54,13 @@ class DatabaseLanguageStoreTest {
 		inStore(type, store -> {
 			store.saveChoice(ALICE, Locale.GERMAN);
 			store.saveReported(ALICE, Locale.US);
-			assertEquals(new Stored(Locale.GERMAN, Locale.US), store.find(ALICE));
+			assertEquals(new StoredLanguages(Locale.GERMAN, Locale.US), store.find(ALICE));
 
 			store.saveChoice(ALICE, BRAZILIAN);
-			assertEquals(new Stored(BRAZILIAN, Locale.US), store.find(ALICE));
+			assertEquals(new StoredLanguages(BRAZILIAN, Locale.US), store.find(ALICE));
 
 			store.deleteChoice(ALICE);
-			assertEquals(new Stored(null, Locale.US), store.find(ALICE));
+			assertEquals(new StoredLanguages(null, Locale.US), store.find(ALICE));
 		});
 	}
 
@@ -70,7 +70,7 @@ class DatabaseLanguageStoreTest {
 		inStore(type, store -> {
 			store.deleteChoice(ALICE);
 
-			assertEquals(Stored.NOTHING, store.find(ALICE));
+			assertEquals(StoredLanguages.NONE, store.find(ALICE));
 		});
 	}
 

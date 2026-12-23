@@ -7,6 +7,7 @@ import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntity;
 import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntityColumns;
 import me.whereareiam.intercept.language.LanguageStore;
+import me.whereareiam.intercept.language.model.StoredLanguages;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,11 +24,14 @@ public final class DatabaseLanguageStore implements LanguageStore {
 	private final @NotNull DatabaseService database;
 
 	@Override
-	public @NotNull Stored find(@NotNull UUID uniqueId) {
+	public @NotNull StoredLanguages find(@NotNull UUID uniqueId) {
 		return StoreAccess.get("read the languages of " + uniqueId, () -> languages()
 				.find(uniqueId)
-				.map(entity -> new Stored(locale(entity.getChosenLanguage()), locale(entity.getReportedLanguage())))
-				.orElse(Stored.NOTHING));
+				.map(entity -> new StoredLanguages(
+						locale(entity.getChosenLanguage()),
+						locale(entity.getReportedLanguage())
+				))
+				.orElse(StoredLanguages.NONE));
 	}
 
 	@Override
