@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.jetbrains.annotations.NotNull;
@@ -28,8 +29,8 @@ import java.util.UUID;
  * to the interceptor in the player's language, as {@link VanillaText}. A message nothing changed is sent as it was, so
  * the client renders the game's own keys itself.
  *
- * <p>A player is kicked from the world or while the game configures their client, and both reasons are translated. A
- * login that is refused before that keeps its reason as it is.</p>
+ * <p>A player is kicked from the world or while the game configures their client, or their login is refused before that,
+ * and all three reasons are translated.</p>
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -63,6 +64,10 @@ public final class PacketTranslation implements RuntimeLifecycle {
 				Component reason = current.translate(Surface.KICK, disconnect.reason(), connection);
 				yield reason == null ? packet : new ClientboundDisconnectPacket(reason);
 			}
+			case ClientboundLoginDisconnectPacket refusal -> {
+				Component reason = current.translate(Surface.KICK, refusal.getReason(), connection);
+				yield reason == null ? packet : new ClientboundLoginDisconnectPacket(reason);
+			}
 			default -> packet;
 		};
 	}
@@ -93,17 +98,17 @@ public final class PacketTranslation implements RuntimeLifecycle {
 	/**
 	 * The player at the other end of a connection.
 	 *
-	 * @param uniqueId   who they are
+	 * @param uniqueId   who they are, or {@code null} until the game has verified their login
 	 * @param registries the registries of their server
 	 */
-	private record Receiver(@NotNull UUID uniqueId, @NotNull RegistryAccess registries) {
+	private record Receiver(@Nullable UUID uniqueId, @NotNull RegistryAccess registries) {
 		private static @Nullable Receiver of(@Nullable PacketListener listener) {
 			return switch (listener) {
 				case ServerGamePacketListenerImpl game -> {
 					ServerPlayer player = game.player;
 					yield new Receiver(player.getUUID(), player.registryAccess());
 				}
-				case ConfiguringPlayer player -> new Receiver(player.intercept$uniqueId(), player.intercept$registryAccess());
+				case JoiningPlayer player -> new Receiver(player.intercept$uniqueId(), player.intercept$registryAccess());
 				case null, default -> null;
 			};
 		}
