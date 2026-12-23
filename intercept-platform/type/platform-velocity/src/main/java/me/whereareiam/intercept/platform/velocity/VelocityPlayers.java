@@ -2,12 +2,12 @@ package me.whereareiam.intercept.platform.velocity;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.google.inject.name.Named;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
 import com.velocitypowered.api.event.player.PlayerSettingsChangedEvent;
+import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +30,7 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 	private static final short AFTER_OTHER_PLUGINS = Short.MIN_VALUE + 1;
 
 	private final @NotNull ProxyServer proxy;
-	private final @Named("plugin") @NotNull Object plugin;
+	private final @NotNull PluginContainer container;
 	private final @NotNull LanguageService languages;
 	// The connections languages were loaded for. Velocity tells the end of logins it refused before that as well.
 	private final Set<Player> loaded = ConcurrentHashMap.newKeySet();
@@ -42,16 +42,16 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 
 	@Override
 	public void initialize() {
-		proxy.getEventManager().register(plugin, this);
+		proxy.getEventManager().register(container, this);
 	}
 
 	@Override
 	public void shutdown() {
-		proxy.getEventManager().unregisterListener(plugin, this);
+		proxy.getEventManager().unregisterListener(container, this);
 	}
 
 	@Subscribe(priority = AFTER_OTHER_PLUGINS)
-	public void onLogin(LoginEvent event) {
+	public void onLogin(@NotNull LoginEvent event) {
 		try {
 			languages.load(event.getPlayer().getUniqueId());
 		} finally {
@@ -60,18 +60,18 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 	}
 
 	@Subscribe
-	public void onPostLogin(PostLoginEvent event) {
+	public void onPostLogin(@NotNull PostLoginEvent event) {
 		languages.chosen(event.getPlayer().getUniqueId()).ifPresent(event.getPlayer()::setEffectiveLocale);
 	}
 
 	// Handled at once, so the first message after the client's settings is in its language already.
 	@Subscribe(async = false)
-	public void onSettingsChanged(PlayerSettingsChangedEvent event) {
+	public void onSettingsChanged(@NotNull PlayerSettingsChangedEvent event) {
 		languages.report(event.getPlayer().getUniqueId(), event.getPlayerSettings().getLocale());
 	}
 
 	@Subscribe(priority = AFTER_OTHER_PLUGINS)
-	public void onDisconnect(DisconnectEvent event) {
+	public void onDisconnect(@NotNull DisconnectEvent event) {
 		if (loaded.remove(event.getPlayer())) languages.unload(event.getPlayer().getUniqueId());
 	}
 }

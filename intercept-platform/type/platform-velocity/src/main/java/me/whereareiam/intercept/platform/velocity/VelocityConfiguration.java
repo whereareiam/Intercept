@@ -1,8 +1,8 @@
 package me.whereareiam.intercept.platform.velocity;
 
 import com.github.retrooper.packetevents.event.PacketListener;
+import com.google.inject.Provider;
 import com.google.inject.multibindings.Multibinder;
-import com.google.inject.name.Names;
 import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.proxy.ProxyServer;
 import me.whereareiam.attache.LibraryManager;
@@ -13,11 +13,11 @@ import me.whereareiam.intercept.interception.library.packetevents.PacketEventsIn
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.library.LibraryLoader;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
+import me.whereareiam.intercept.platform.AttacheLibraryLoader;
 import me.whereareiam.intercept.platform.PlatformConfiguration;
+import me.whereareiam.intercept.platform.Slf4jHandler;
 import me.whereareiam.intercept.platform.format.AdventureV5Format;
-import me.whereareiam.intercept.platform.library.AttacheLibraryLoader;
 import me.whereareiam.intercept.platform.velocity.command.VelocityCommandManagerProvider;
-import me.whereareiam.intercept.platform.logging.Slf4jHandler;
 import org.incendo.cloud.CommandManager;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -30,13 +30,11 @@ import java.nio.file.Path;
  * passing through it are translated as well.
  */
 public final class VelocityConfiguration extends PlatformConfiguration {
-	private final Object plugin;
 	private final ProxyServer proxy;
 	private final PluginContainer container;
 	private final LibraryManager libraries;
 
 	public VelocityConfiguration(
-			@NotNull Object plugin,
 			@NotNull ProxyServer proxy,
 			@NotNull PluginContainer container,
 			@NotNull Logger logger,
@@ -44,7 +42,6 @@ public final class VelocityConfiguration extends PlatformConfiguration {
 			@NotNull LibraryManager libraries
 	) {
 		super(dataPath, Slf4jHandler.logger(logger));
-		this.plugin = plugin;
 		this.proxy = proxy;
 		this.container = container;
 		this.libraries = libraries;
@@ -52,7 +49,6 @@ public final class VelocityConfiguration extends PlatformConfiguration {
 
 	@Override
 	protected void configurePlatform() {
-		bind(Object.class).annotatedWith(Names.named("plugin")).toInstance(plugin);
 		bind(ProxyServer.class).toInstance(proxy);
 		bind(PluginContainer.class).toInstance(container);
 		bind(LibraryManager.class).toInstance(libraries);
@@ -82,7 +78,7 @@ public final class VelocityConfiguration extends PlatformConfiguration {
 	}
 
 	@Override
-	protected @NotNull Class<? extends com.google.inject.Provider<CommandManager<CommandSource>>> commandManager() {
+	protected @NotNull Class<? extends Provider<CommandManager<CommandSource>>> commandManager() {
 		return VelocityCommandManagerProvider.class;
 	}
 }

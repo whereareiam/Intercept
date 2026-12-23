@@ -20,7 +20,7 @@ public final class NeoForgeCommandManagerProvider implements Provider<CommandMan
 		if (manager == null) {
 			manager = new NeoForgeServerCommandManager<>(
 					ExecutionCoordinator.simpleCoordinator(),
-					SenderMapper.create(NeoForgeCommandSource::new, source -> ((NeoForgeCommandSource) source).stack())
+					SenderMapper.create(NeoForgeCommandSource::new, source -> ((NeoForgeCommandSource) source).getStack())
 			);
 		}
 

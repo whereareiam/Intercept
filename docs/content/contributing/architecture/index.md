@@ -21,7 +21,7 @@ intercept-adapter-replication/    Redis
 intercept-integration/
   integration-placeholderapi      %intercept_language%
 intercept-platform/
-  common                          what a platform provides, and the injector
+  common                          what a platform provides, and Intercept's start and stop with its server
   bundle                          Paper and Velocity in one jar
   type/platform-paper|velocity|neoforge
 intercept-testing                 Anvil scenarios
@@ -46,9 +46,9 @@ module and started in the phases of `StartupPhase`, in this order:
 | `CONNECTIONS` | players joining and leaving, the commands; the API reports Intercept ready |
 
 Within a phase, lifecycles start in the order they were bound. When one fails, the ones started before it, and the
-failed one, stop in reverse and the plugin does not start. Building a lifecycle does no I/O: a file is read through
-its provider, which reads it in `CONFIGURATION` and refuses to be read earlier, so a part injects the provider and
-reads the values when it starts.
+failed one, stop in reverse, and the server runs on without Intercept: `PlatformRuntime` logs why, and Paper disables
+the plugin. Building a lifecycle does no I/O: a file is read through its provider, which reads it in `CONFIGURATION` and
+refuses to be read earlier, so a part injects the provider and reads the values when it starts.
 
 ## The catalog
 

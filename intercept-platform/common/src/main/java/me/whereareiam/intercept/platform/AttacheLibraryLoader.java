@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.platform.library;
+package me.whereareiam.intercept.platform;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

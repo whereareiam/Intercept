@@ -2,12 +2,12 @@ package me.whereareiam.intercept.platform.velocity;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.google.inject.name.Named;
 import com.velocitypowered.api.event.ResultedEvent.ComponentResult;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent.PreLoginComponentResult;
+import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.proxy.ProxyServer;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.interception.Surface;
@@ -29,7 +29,7 @@ import java.util.UUID;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class RefusedLogins implements RuntimeLifecycle {
 	private final @NotNull ProxyServer proxy;
-	private final @Named("plugin") @NotNull Object plugin;
+	private final @NotNull PluginContainer container;
 	private final @NotNull OutgoingMessages<Component> messages;
 
 	@Override
@@ -39,12 +39,12 @@ public final class RefusedLogins implements RuntimeLifecycle {
 
 	@Override
 	public void initialize() {
-		proxy.getEventManager().register(plugin, this);
+		proxy.getEventManager().register(container, this);
 	}
 
 	@Override
 	public void shutdown() {
-		proxy.getEventManager().unregisterListener(plugin, this);
+		proxy.getEventManager().unregisterListener(container, this);
 	}
 
 	// Who logs in is only claimed here, so nothing is read for them and the reason is in the default language.

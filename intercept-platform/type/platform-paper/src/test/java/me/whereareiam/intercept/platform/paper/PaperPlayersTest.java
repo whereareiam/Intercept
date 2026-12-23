@@ -6,7 +6,7 @@ import io.papermc.paper.connection.PlayerGameConnection;
 import io.papermc.paper.connection.PlayerLoginConnection;
 import io.papermc.paper.threadedregions.scheduler.AsyncScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import me.whereareiam.intercept.language.LanguageService;
+import me.whereareiam.intercept.language.InMemoryLanguageService;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
@@ -24,6 +24,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -32,13 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,11 +48,11 @@ class PaperPlayersTest {
 	@Mock
 	private Plugin plugin;
 	@Mock
-	private LanguageService languages;
-	@Mock
 	private AsyncScheduler scheduler;
 	@Captor
 	private ArgumentCaptor<Consumer<ScheduledTask>> later;
+
+	private final InMemoryLanguageService languages = new InMemoryLanguageService(Locale.ENGLISH);
 
 	private PaperPlayers players;
 
@@ -67,12 +64,12 @@ class PaperPlayersTest {
 	@Test
 	void aChoiceIsUnloadedOnceItsConnectionHasEnded() {
 		PlayerLoginConnection connection = logIn(ALICE);
-		verify(languages).load(ALICE);
+		assertLoaded(ALICE);
 
 		end(connection, ALICE);
 		tellEnded(ALICE);
 
-		verify(languages).unload(ALICE);
+		assertLoaded();
 	}
 
 	@Test
@@ -81,39 +78,37 @@ class PaperPlayersTest {
 		PlayerLoginConnection current = logIn(ALICE);
 
 		end(old, ALICE);
-		verify(languages).unload(ALICE);
+		assertLoaded(ALICE);
 
 		end(current, ALICE);
-		verify(languages, times(2)).unload(ALICE);
+		assertLoaded();
 	}
 
 	@Test
 	void theEndOfARefusedLoginLeavesThePlayerWhoIsOn() {
 		logIn(ALICE);
 		PlayerLoginConnection refused = refuse(ALICE, FROM_HOME);
+		assertLoaded(ALICE, ALICE);
 
 		end(refused, ALICE);
 
-		verify(languages, times(2)).load(ALICE);
-		verify(languages).unload(ALICE);
+		assertLoaded(ALICE);
 	}
 
 	// The packets tell the end at once. Paper can tell it as well, when the game had begun to verify the login.
 	@Test
 	void aRefusedLoginIsUnloadedOnceItsAddressIsLeft() {
 		PlayerLoginConnection refused = refuse(ALICE, FROM_HOME);
-		verify(languages).load(ALICE);
-
 		players.loginEnded(FROM_HOME);
-		verify(languages, never()).unload(ALICE);
+		assertLoaded(ALICE);
 
 		when(refused.isConnected()).thenReturn(false);
 		players.loginEnded(FROM_WORK);
-		verify(languages, never()).unload(ALICE);
+		assertLoaded(ALICE);
 
 		players.loginEnded(FROM_HOME);
 		tellEnded(ALICE);
-		verify(languages).unload(ALICE);
+		assertLoaded();
 	}
 
 	@Test
@@ -146,11 +141,10 @@ class PaperPlayersTest {
 		when(bob.isConnected()).thenReturn(false);
 
 		end(alice, ALICE);
-		verify(languages).unload(ALICE);
-		verify(languages, never()).unload(BOB);
+		assertLoaded(BOB);
 
 		tellEnded(BOB);
-		verify(languages).unload(BOB);
+		assertLoaded();
 	}
 
 	@Test
@@ -160,19 +154,22 @@ class PaperPlayersTest {
 
 		players.onPreLogin(preLogin(ALICE, connection));
 
-		verify(languages).unload(ALICE);
+		assertLoaded();
 	}
 
 	@Test
 	void aChoiceThatCannotBeReadIsUnloadedAllTheSame() {
 		PlayerLoginConnection connection = connection();
-		doThrow(new IllegalStateException("The database is down")).when(languages).load(ALICE);
 		AsyncPlayerPreLoginEvent event = preLogin(ALICE, connection);
+		languages.duringNextLoad(() -> {
+			throw new IllegalStateException("The database is down");
+		});
 
 		assertThrows(IllegalStateException.class, () -> players.onPreLogin(event));
-		end(connection, ALICE);
+		assertLoaded(ALICE);
 
-		verify(languages).unload(ALICE);
+		end(connection, ALICE);
+		assertLoaded();
 	}
 
 	@Test
@@ -190,14 +187,18 @@ class PaperPlayersTest {
 
 		players.initialize();
 		verify(scheduler).runNow(eq(plugin), later.capture());
-		verifyNoInteractions(languages);
+		assertLoaded();
 
 		later.getValue().accept(mock(ScheduledTask.class));
-		verify(languages).load(ALICE);
-		verify(languages, never()).unload(ALICE);
+		assertLoaded(ALICE);
 
 		end(connection, ALICE);
-		verify(languages).unload(ALICE);
+		assertLoaded();
+	}
+
+	// A player is here once for each connection their choice is loaded for.
+	private void assertLoaded(UUID... players) {
+		assertEquals(List.of(players), languages.getLoaded());
 	}
 
 	private PlayerLoginConnection logIn(UUID player) {
