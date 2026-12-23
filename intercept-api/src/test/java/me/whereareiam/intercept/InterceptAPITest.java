@@ -1,21 +1,24 @@
 package me.whereareiam.intercept;
 
+import me.whereareiam.intercept.language.InMemoryLanguageService;
+import me.whereareiam.intercept.language.LanguageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
 
 @DisplayName("Intercept API")
 class InterceptAPITest {
-	private final InterceptAPI intercept = mock(InterceptAPI.class);
+	private final LanguageService languages = new InMemoryLanguageService(Locale.ENGLISH);
+	private final InterceptAPI intercept = () -> languages;
 
 	@AfterEach
 	void unregister() {
@@ -84,7 +87,7 @@ class InterceptAPITest {
 		assertThrows(IllegalStateException.class, InterceptAPI::markReady);
 		InterceptAPI.register(intercept);
 
-		assertThrows(IllegalStateException.class, () -> InterceptAPI.register(mock(InterceptAPI.class)));
+		assertThrows(IllegalStateException.class, () -> InterceptAPI.register(() -> languages));
 
 		InterceptAPI.unregister();
 		assertEquals(Optional.empty(), InterceptAPI.find());
