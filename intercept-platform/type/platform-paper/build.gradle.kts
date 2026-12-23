@@ -29,6 +29,8 @@ dependencies {
     compileOnly(libs.semantica.format.adventure.common)
 
     testImplementation(projects.interceptInterceptionApi)
+    testImplementation(testFixtures(projects.interceptApi))
+    testImplementation(testFixtures(projects.libraryPacketevents))
     testImplementation(libs.paper)
     testImplementation(libs.packetevents.api)
     testImplementation(libs.semantica.format.adventure.common)
