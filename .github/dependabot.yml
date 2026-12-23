@@ -1,9 +1,20 @@
 version: 2
+registries:
+  # Dependabot reaches only the hosts on GitHub's list and those declared here. None of these needs a login.
+  whereareiam:
+    type: maven-repository
+    url: https://registry.whereareiam.me/maven/packages
+  neoforged:
+    type: maven-repository
+    url: https://maven.neoforged.net/releases
 updates:
   # Minor and patch updates arrive together in one pull request, which merges itself once the checks pass;
   # every major update gets a pull request of its own and waits for review.
   - package-ecosystem: "gradle"
     directory: "/"
+    registries:
+      - whereareiam
+      - neoforged
     schedule:
       interval: "weekly"
     commit-message:
