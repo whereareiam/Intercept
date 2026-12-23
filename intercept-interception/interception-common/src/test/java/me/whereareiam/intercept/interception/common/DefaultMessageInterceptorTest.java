@@ -63,6 +63,37 @@ class DefaultMessageInterceptorTest {
 	}
 
 	@Test
+	void aMarkerInTheReasonOfABanIsReplaced() {
+		Component until = Component.translatable("multiplayer.disconnect.banned.expiration", Component.text("tomorrow"));
+		Component ban = Component.translatable("multiplayer.disconnect.banned.reason", Component.text("<lang key=ban.griefing>"));
+
+		Component result = interceptor.intercept(Surface.KICK, ban.append(until), Locale.GERMAN);
+
+		assertEquals(
+				Component.translatable("multiplayer.disconnect.banned.reason", Component.text("[de ban.griefing]")).append(until),
+				result
+		);
+	}
+
+	@Test
+	void aRuleReplacesTheArgumentItMatches() {
+		Component result = interceptor.intercept(
+				Surface.CHAT,
+				Component.translatable("chat.type.admin", Component.text("Server"), Component.text("You don't have permission: x")),
+				Locale.ENGLISH
+		);
+
+		assertEquals(
+				Component.translatable(
+						"chat.type.admin",
+						Component.text("Server"),
+						Component.text("[en essentials.permission.missing permission=x]")
+				),
+				result
+		);
+	}
+
+	@Test
 	void aMessageWithoutMarkersOrRulesAndATurnedOffSurfaceAreLeftAlone() {
 		assertNull(interceptor.intercept(Surface.CHAT, Component.text("Hello"), Locale.ENGLISH));
 
