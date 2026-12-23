@@ -21,9 +21,6 @@ import java.util.UUID;
 @Table(LanguageEntity.TABLE)
 public class LanguageEntity {
 	public static final String TABLE = "intercept_language";
-	public static final String CHOSEN = "chosen_language";
-	public static final String REPORTED = "reported_language";
-	public static final String CHANGED_AT = "changed_at";
 
 	@Id
 	private UUID uniqueId;

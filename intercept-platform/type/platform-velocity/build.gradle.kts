@@ -1,9 +1,7 @@
-import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
-
 plugins {
+    alias(libs.plugins.attache)
     id("module-host")
     id("packaging-platform-jar")
-    alias(libs.plugins.attache)
 }
 
 platform {
@@ -12,30 +10,22 @@ platform {
 }
 
 dependencies {
-    implementation(projects.libraryPacketevents)
+    attache(libs.cloud.velocity)
+    // Semantica's format of Adventure 5, which Velocity runs.
+    attache(libs.semantica.format.adventure.v5)
+
     implementation(projects.interceptionLibraryCommon)
+    implementation(projects.libraryPacketevents)
     implementation(libs.attache.common)
     implementation(libs.attache.velocity)
 
     compileOnly(projects.interceptInterceptionApi)
-    compileOnly(libs.velocity)
-    compileOnly(libs.packetevents.api)
     compileOnly(libs.cloud.core)
-    compileOnly(libs.cloud.velocity)
-
-    attache(libs.cloud.velocity)
-    attache(libs.semantica.format.adventure.v5)
+    compileOnly(libs.packetevents.api)
+    compileOnly(libs.velocity)
 
     testImplementation(projects.interceptInterceptionApi)
     testImplementation(libs.velocity)
-}
-
-// Semantica's format of Adventure 5, which Velocity runs, relocated like the semantica libraries of intercept-common.
-extensions.configure<AttacheExtension>("attache") {
-    library(libs.semantica.format.adventure.v5) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.intercept.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.intercept.library.snakeyaml")
-    }
 }
 
 tasks.processResources {

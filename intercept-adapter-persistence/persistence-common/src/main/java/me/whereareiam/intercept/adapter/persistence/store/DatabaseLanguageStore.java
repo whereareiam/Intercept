@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntity;
+import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntityColumns;
 import me.whereareiam.intercept.persistence.LanguageStore;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
 import org.jetbrains.annotations.NotNull;
@@ -32,22 +33,22 @@ public final class DatabaseLanguageStore implements LanguageStore {
 	@Override
 	public void saveChoice(@NotNull UUID uniqueId, @NotNull Locale language) {
 		LanguageEntity entity = new LanguageEntity(uniqueId, language.toLanguageTag(), null, System.currentTimeMillis());
-		languages().upsert(entity, LanguageEntity.CHOSEN, LanguageEntity.CHANGED_AT);
+		languages().upsert(entity, LanguageEntityColumns.CHOSEN_LANGUAGE, LanguageEntityColumns.CHANGED_AT);
 	}
 
 	@Override
 	public void deleteChoice(@NotNull UUID uniqueId) {
 		languages()
 				.update(uniqueId)
-				.set(LanguageEntity.CHOSEN, null)
-				.set(LanguageEntity.CHANGED_AT, System.currentTimeMillis())
+				.set(LanguageEntityColumns.CHOSEN_LANGUAGE, null)
+				.set(LanguageEntityColumns.CHANGED_AT, System.currentTimeMillis())
 				.execute();
 	}
 
 	@Override
 	public void saveReported(@NotNull UUID uniqueId, @NotNull Locale language) {
 		LanguageEntity entity = new LanguageEntity(uniqueId, null, language.toLanguageTag(), System.currentTimeMillis());
-		languages().upsert(entity, LanguageEntity.REPORTED, LanguageEntity.CHANGED_AT);
+		languages().upsert(entity, LanguageEntityColumns.REPORTED_LANGUAGE, LanguageEntityColumns.CHANGED_AT);
 	}
 
 	private EntityAccess<LanguageEntity> languages() {

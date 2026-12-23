@@ -149,7 +149,8 @@ after it. Translators of other plugins do not announce their changes, which is w
 
 ## NeoForge packaging
 
-NeoForge has no Attache, so the mod carries its libraries, relocated below `me.whereareiam.intercept.library`.
+The mod carries its libraries instead of loading them through Attache, relocated below
+`me.whereareiam.intercept.library`.
 Adventure and semantica's core and Adventure format are nested jars, so every mod shares one copy of Adventure's
 global translator and of `TextArgument`. NeoForge loads only the highest version a mod nests, and
 adventure-platform-neoforge, which other mods bring, runs on Adventure 4 only, so the mod nests Adventure 4.26.1 and

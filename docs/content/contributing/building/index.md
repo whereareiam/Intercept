@@ -14,8 +14,8 @@ everything else on Java 21.
 one) and `-NEOFORGE.jar`. `./gradlew assembleDistribution` collects them in `build/distribution/` under their release
 names.
 
-While semantica has no release, Intercept builds against `me.whereareiam.semantica:*:dev` from your local Maven
-repository: build semantica's branch with `./gradlew publishToMavenLocal` first.
+Gradle downloads every library. To try a change of one of them, publish it with `./gradlew publishToMavenLocal` and name
+its version in `gradle/libs.versions.toml`: Gradle looks in your local Maven repository first.
 
 Run the unit tests with `./gradlew test`. Tests tagged `integration` start containers and run in
 `./gradlew integrationTest`.

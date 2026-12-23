@@ -5,7 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.Commandant;
-import me.whereareiam.commandant.CommandantKeys;
+import me.whereareiam.commandant.key.CommandantKeys;
 import me.whereareiam.intercept.adapter.command.definition.CommandDefinition;
 import me.whereareiam.intercept.adapter.command.definition.CommandDefinitionAdapter;
 import me.whereareiam.intercept.adapter.command.definition.Commands;
@@ -56,7 +56,8 @@ public final class InterceptCommands implements RuntimeLifecycle {
 	public void shutdown() {
 	}
 
-	// A subcommand of /intercept is named after its first alias; Commandant applies every alias of a root command.
+	// Commandant gives a root command what its definition says: every alias, the permission and the usage. A subcommand of
+	// /intercept is named after its first alias and takes its permission here.
 	private void register(
 			CommandManager<CommandSource> manager,
 			String id,
@@ -70,15 +71,13 @@ public final class InterceptCommands implements RuntimeLifecycle {
 		Command.Builder<CommandSource> builder = parents.isEmpty()
 				? manager.commandBuilder(name)
 				: manager.commandBuilder(parents.getFirst()).literal(name);
-		builder = builder.meta(CommandantKeys.DEFINITION_ID, id);
-		if (!definition.getPermission().isEmpty()) builder = builder.permission(definition.getPermission());
-
-		Command<CommandSource> command = body.apply(builder).build();
+		builder = body.apply(builder.meta(CommandantKeys.DEFINITION_ID, id));
 		if (parents.isEmpty()) {
-			Commandant.process(command, manager).withDefinition(definition, adapter).register();
+			Commandant.process(builder.build(), manager).withDefinition(definition, adapter).register();
 			return;
 		}
 
-		manager.command(command);
+		if (!definition.getPermission().isEmpty()) builder = builder.permission(definition.getPermission());
+		manager.command(builder);
 	}
 }
