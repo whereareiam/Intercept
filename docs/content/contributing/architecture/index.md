@@ -74,6 +74,30 @@ it to both copies and keeps unpublished edits on top.
 Paper: PacketEvents rewrites the locale of the client's settings and replays them when a choice changes. Velocity:
 the effective locale. NeoForge: the Mixin renders every outgoing message in the chosen language.
 
+## When a choice is read
+
+A player's choice is read from the database while they log in, and never on the server's thread. Only their own login
+waits for it, and everything they are sent afterwards can be in the chosen language. Each platform has a place of its
+own for that, and for forgetting the choice:
+
+| Platform | The login waits in | The connection has ended at |
+| --- | --- | --- |
+| Paper | `AsyncPlayerPreLoginEvent` | `PlayerConnectionCloseEvent`, once the connection itself is closed |
+| Velocity | `LoginEvent` | `DisconnectEvent` |
+| NeoForge | `LoginVerificationMixin`, which holds the game's verification of the login until the choice is read | `DisconnectionMixin`, when the game handles the end of the connection |
+
+NeoForge has no event during the login that can wait. Its first one, `RegisterConfigurationTasksEvent`, comes after
+checks that can turn a player away already, such as the one for missing mods.
+
+A choice is kept for a connection, not for a player. Someone who logs in again before their last connection has ended
+has two of them for a moment, and the end of the old one must not take the choice from the new one. So a platform
+calls `LanguageService.load` once for every connection and `unload` once when that connection has ended, however far
+the login came. `DefaultLanguageService` counts them and forgets the player with the last. While it reads a choice, a
+newer one can arrive from another instance; it keeps whichever was learned last.
+
+When the database does not answer, the login waits for `pool.connectionTimeout` (10 seconds by default). The failure
+is logged, and the player joins in their client's language.
+
 ## Kicks
 
 A player can be sent away in three phases of their connection, and the packet libraries translate the reason in two:
@@ -81,12 +105,11 @@ A player can be sent away in three phases of their connection, and the packet li
 | Phase | For example | Paper and Velocity | NeoForge |
 | --- | --- | --- | --- |
 | Playing | `/kick`, a plugin or mod that kicks | in the chosen language | in the chosen language |
-| Configuration, just before the world | a plugin or mod that turns the player away there | in the chosen language | in the client's language |
+| Configuration, just before the world | a plugin or mod that turns the player away there | in the chosen language | in the chosen language |
 | Login | the whitelist, a ban, a full server | not translated | not translated |
 
-The game refuses a login with a packet of its own, before the client has told its language. Paper and Velocity read a
-player's choice as they log in, but NeoForge only when they enter the world, so it is not known there during
-configuration.
+Every platform reads a player's choice as they log in, so it is known from the configuration on. The game refuses a
+login with a packet of its own, before the client has told its language.
 
 ## One translation for every receiver
 

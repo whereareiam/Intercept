@@ -62,3 +62,6 @@ given a mock in tests.
 
 A choice is the same on every server of the network: Intercept replicates it, so a player keeps their language when
 they switch servers.
+
+Intercept reads a choice while the player logs in and keeps it until their connection has ended, so you can ask for it
+when they join and when they quit. For anyone else, such as a player on another server, `chosen` returns empty.

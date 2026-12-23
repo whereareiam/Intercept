@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.whereareiam.intercept.platform.neoforge.hook",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "DisconnectionMixin",
+    "LoginVerificationMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
