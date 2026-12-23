@@ -15,7 +15,6 @@ dependencies {
     attache(libs.semantica.format.adventure.v5)
 
     implementation(projects.interceptIntegration.integrationPlaceholderapi)
-    implementation(projects.interceptInterception.interceptionLibrary.common)
     implementation(projects.interceptInterception.interceptionLibrary.libraryPacketevents)
     implementation(libs.attache.common)
     implementation(libs.attache.paper)
@@ -29,6 +28,7 @@ dependencies {
     compileOnly(libs.semantica.format.adventure.common)
 
     testImplementation(projects.interceptInterception.interceptionApi)
+    testImplementation(projects.interceptInterception.interceptionCommon)
     testImplementation(testFixtures(projects.interceptApi))
     testImplementation(testFixtures(projects.interceptInterception.interceptionLibrary.libraryPacketevents))
     testImplementation(libs.packetevents.api)

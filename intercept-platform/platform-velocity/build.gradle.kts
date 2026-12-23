@@ -14,7 +14,6 @@ dependencies {
     // Semantica's format of Adventure 5, which Velocity runs.
     attache(libs.semantica.format.adventure.v5)
 
-    implementation(projects.interceptInterception.interceptionLibrary.common)
     implementation(projects.interceptInterception.interceptionLibrary.libraryPacketevents)
     implementation(libs.attache.common)
     implementation(libs.attache.velocity)
@@ -25,6 +24,7 @@ dependencies {
     compileOnly(libs.velocity)
 
     testImplementation(projects.interceptInterception.interceptionApi)
+    testImplementation(projects.interceptInterception.interceptionCommon)
     testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.velocity)
 }

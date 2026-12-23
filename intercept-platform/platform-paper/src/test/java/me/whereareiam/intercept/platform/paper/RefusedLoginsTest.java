@@ -5,7 +5,7 @@ import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.github.retrooper.packetevents.event.UserDisconnectEvent;
 import com.github.retrooper.packetevents.protocol.player.User;
 import io.papermc.paper.connection.PlayerLoginConnection;
-import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.interception.common.outgoing.DefaultOutgoingMessages;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.message.RecordingMessageService;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
@@ -61,7 +61,7 @@ class RefusedLoginsTest {
 		lenient().when(connection.getAddress()).thenReturn(FROM_HOME);
 
 		PaperPlayers players = new PaperPlayers(plugin, languages);
-		logins = new RefusedLogins(new OutgoingMessages<>(
+		logins = new RefusedLogins(new DefaultOutgoingMessages<>(
 				(surface, message, language) -> null,
 				languages,
 				new RecordingMessageService(),

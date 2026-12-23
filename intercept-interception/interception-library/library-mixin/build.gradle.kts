@@ -13,12 +13,11 @@ tasks.test {
 
 dependencies {
     compileOnly(projects.interceptInterception.interceptionApi)
-    compileOnly(projects.interceptInterception.interceptionLibrary.common)
     // The game brings its own Gson.
     compileOnly(libs.adventure.gson) { exclude(group = "com.google.code.gson") }
 
     testImplementation(projects.interceptInterception.interceptionApi)
-    testImplementation(projects.interceptInterception.interceptionLibrary.common)
+    testImplementation(projects.interceptInterception.interceptionCommon)
     testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.adventure.gson) { exclude(group = "com.google.code.gson") }
 }

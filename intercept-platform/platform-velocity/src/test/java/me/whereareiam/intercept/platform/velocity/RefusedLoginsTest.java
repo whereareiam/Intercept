@@ -8,8 +8,8 @@ import com.velocitypowered.api.plugin.PluginContainer;
 import com.velocitypowered.api.proxy.InboundConnection;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
-import me.whereareiam.intercept.interception.Surface;
-import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.interception.common.outgoing.DefaultOutgoingMessages;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.message.RecordingMessageService;
 import net.kyori.adventure.key.Key;
@@ -60,7 +60,7 @@ class RefusedLoginsTest {
 		texts.register("ban.griefing", Locale.GERMAN, new MessageFormat("Zerstörung"));
 		GlobalTranslator.translator().addSource(texts);
 
-		logins = new RefusedLogins(proxy, container, new OutgoingMessages<>(
+		logins = new RefusedLogins(proxy, container, new DefaultOutgoingMessages<>(
 				RefusedLoginsTest::intercept,
 				languages,
 				new RecordingMessageService(),

@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.interception;
 
+import me.whereareiam.intercept.interception.type.Surface;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

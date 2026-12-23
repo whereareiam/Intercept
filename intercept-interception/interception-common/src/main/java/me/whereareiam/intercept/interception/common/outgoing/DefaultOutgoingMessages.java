@@ -1,10 +1,12 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception.common.outgoing;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import me.whereareiam.intercept.interception.MessageInterceptor;
-import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.OutgoingMessages;
+import me.whereareiam.intercept.interception.TextForm;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.message.MessageService;
 import net.kyori.adventure.text.Component;
@@ -19,18 +21,13 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * What every packet library does with an outgoing system message: find the receiver's language and let the
- * interceptor translate the message. A failure leaves the message as it was, so neither a broken rule nor a text the
- * library cannot convert ever drops a message or keeps a player from being kicked.
- *
- * <p>The receiver only decides the language, so the players one message goes to share the work: its text is read once
- * and translated once per language. A change of the messages or rules in use starts over, so nobody gets a text from
- * before it.</p>
+ * The outgoing messages of one packet library. The texts sent a moment ago are kept, where the receivers of one message
+ * find each other.
  *
  * @param <T> the library's text
  */
 @Singleton
-public final class OutgoingMessages<T> {
+public final class DefaultOutgoingMessages<T> implements OutgoingMessages<T> {
 	private final MessageInterceptor interceptor;
 	private final LanguageService languages;
 	private final Logger logger;
@@ -39,7 +36,7 @@ public final class OutgoingMessages<T> {
 	private volatile RecentTexts<T> recent;
 
 	@Inject
-	public OutgoingMessages(
+	public DefaultOutgoingMessages(
 			@NotNull MessageInterceptor interceptor,
 			@NotNull LanguageService languages,
 			@NotNull MessageService messages,
@@ -48,7 +45,7 @@ public final class OutgoingMessages<T> {
 		this(interceptor, languages, messages, logger, System::nanoTime);
 	}
 
-	OutgoingMessages(
+	DefaultOutgoingMessages(
 			@NotNull MessageInterceptor interceptor,
 			@NotNull LanguageService languages,
 			@NotNull MessageService messages,
@@ -62,15 +59,7 @@ public final class OutgoingMessages<T> {
 		messages.onChange(() -> recent = new RecentTexts<>(clock));
 	}
 
-	/**
-	 * Translates one outgoing message for one of its receivers.
-	 *
-	 * @param surface  where it is shown
-	 * @param text     the message as the packet holds it
-	 * @param form     how the library's text is read and written
-	 * @param language the language the receiver sees, from {@link #language}
-	 * @return the translated message, or {@code null} to send the message unchanged
-	 */
+	@Override
 	public @Nullable T translate(
 			@NotNull Surface surface,
 			@NotNull T text,
@@ -81,12 +70,7 @@ public final class OutgoingMessages<T> {
 		return sent.translation(language, () -> translation(sent, language)).orElse(null);
 	}
 
-	/**
-	 * Returns the language a player sees.
-	 *
-	 * @param receiver the player, or {@code null} while the server does not know yet who is logging in
-	 * @return the language the messages to this player are in
-	 */
+	@Override
 	public @NotNull Locale language(@Nullable UUID receiver) {
 		return receiver == null ? languages.defaultLanguage() : languages.effective(receiver);
 	}

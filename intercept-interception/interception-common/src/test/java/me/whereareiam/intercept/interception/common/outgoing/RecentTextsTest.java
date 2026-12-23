@@ -1,6 +1,7 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception.common.outgoing;
 
-import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.TextForm;
+import me.whereareiam.intercept.interception.type.Surface;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -10,8 +11,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static me.whereareiam.intercept.interception.Surface.ACTION_BAR;
-import static me.whereareiam.intercept.interception.Surface.CHAT;
+import static me.whereareiam.intercept.interception.type.Surface.ACTION_BAR;
+import static me.whereareiam.intercept.interception.type.Surface.CHAT;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 

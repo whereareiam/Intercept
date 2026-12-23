@@ -9,9 +9,9 @@ import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServer
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.interception.Surface;
-import me.whereareiam.intercept.interception.library.AdventureText;
-import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.interception.OutgoingMessages;
+import me.whereareiam.intercept.interception.type.AdventureText;
+import me.whereareiam.intercept.interception.type.Surface;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 

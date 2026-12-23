@@ -1,8 +1,9 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception.common.outgoing;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.TextForm;
+import me.whereareiam.intercept.interception.type.Surface;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;

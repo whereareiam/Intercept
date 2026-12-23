@@ -6,8 +6,8 @@ import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperCon
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerActionBar;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDisconnect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage;
-import me.whereareiam.intercept.interception.Surface;
-import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.interception.common.outgoing.DefaultOutgoingMessages;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.message.RecordingMessageService;
 import net.kyori.adventure.text.Component;
@@ -29,7 +29,7 @@ class MessagePacketListenerTest {
 
 	private final TestConnection connection = new TestConnection(ALICE);
 	private final InMemoryLanguageService languages = new InMemoryLanguageService(Locale.ENGLISH, Locale.GERMAN);
-	private final MessagePacketListener listener = new MessagePacketListener(new OutgoingMessages<>(
+	private final MessagePacketListener listener = new MessagePacketListener(new DefaultOutgoingMessages<>(
 			MessagePacketListenerTest::intercept,
 			languages,
 			new RecordingMessageService(),

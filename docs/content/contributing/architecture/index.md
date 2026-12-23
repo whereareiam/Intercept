@@ -8,10 +8,9 @@ intercept-api                     contracts several families share: languages, t
                                   persistence and replication ports, lifecycle, command sources
 intercept-common                  the catalog (one Semantica), shared messages and their folders, languages
 intercept-interception            wiring
-  interception-api                Surface, the interceptor, interception.yml
-  interception-common             markers and rules
+  interception-api                Surface, the interceptor, what a packet library works with, interception.yml
+  interception-common             markers, rules, and outgoing messages translated once per language
   interception-library/
-    common                        what every packet library does with an outgoing message, once per language
     library-packetevents          Paper and Velocity
     library-mixin                 NeoForge: a Mixin on the game's own packet sending
 intercept-adapter-command         /language and /intercept, through Cloud and Commandant

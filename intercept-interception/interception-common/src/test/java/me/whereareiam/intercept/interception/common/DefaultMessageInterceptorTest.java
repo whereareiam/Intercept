@@ -2,9 +2,9 @@ package me.whereareiam.intercept.interception.common;
 
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.intercept.interception.Surface;
 import me.whereareiam.intercept.interception.common.rule.RuleFileReader;
 import me.whereareiam.intercept.interception.config.Interception;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.message.RecordingMessageService;
 import me.whereareiam.intercept.model.message.RuleFile;
 import me.whereareiam.intercept.translation.PlainTranslationService;
