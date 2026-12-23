@@ -3,8 +3,8 @@ package me.whereareiam.intercept.adapter.replication;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.intercept.model.replication.LanguageChosen;
-import me.whereareiam.intercept.model.replication.Replicated;
 import me.whereareiam.intercept.model.replication.ReloadRequested;
+import me.whereareiam.intercept.model.replication.Replicated;
 import me.whereareiam.intercept.model.replication.RevisionPublished;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -17,21 +17,20 @@ import java.util.UUID;
  * message type: {@code <instance> language <uuid> <tag or ->}.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class MessageCodec {
+final class MessageLineMapper {
 	private static final String NONE = "-";
 
 	/**
-	 * Encodes a message.
+	 * Writes a message.
 	 *
 	 * @param instance the sending instance
 	 * @param message  the message
 	 * @return the line
 	 */
-	public static @NotNull String encode(@NotNull String instance, @NotNull Replicated message) {
+	static @NotNull String toLine(@NotNull String instance, @NotNull Replicated message) {
 		String body = switch (message) {
 			case RevisionPublished published -> "revision " + published.getRevision();
-			case LanguageChosen chosen -> "language " + chosen.getUniqueId() + " "
-					+ (chosen.getLanguage() == null ? NONE : chosen.getLanguage().toLanguageTag());
+			case LanguageChosen chosen -> "language " + chosen.getUniqueId() + " " + tag(chosen.getLanguage());
 			case ReloadRequested ignored -> "reload";
 		};
 
@@ -39,34 +38,31 @@ public final class MessageCodec {
 	}
 
 	/**
-	 * Decodes a line.
+	 * Reads a line.
 	 *
 	 * @param line the line
-	 * @return the sender and the message, or {@code null} for a line of an unknown type
+	 * @return the message and its sender, or {@code null} for a line of an unknown type
+	 * @throws IllegalArgumentException when a field of a known type cannot be read
 	 */
-	public static @Nullable Decoded decode(@NotNull String line) {
+	static @Nullable ReceivedMessage fromLine(@NotNull String line) {
 		String[] fields = line.split(" ");
 		if (fields.length < 2) return null;
 
 		Replicated message = switch (fields[1]) {
 			case "revision" -> fields.length == 3 ? new RevisionPublished(Long.parseLong(fields[2])) : null;
-			case "language" -> fields.length == 4 ? new LanguageChosen(
-					UUID.fromString(fields[2]),
-					NONE.equals(fields[3]) ? null : Locale.forLanguageTag(fields[3])
-			) : null;
+			case "language" -> fields.length == 4 ? new LanguageChosen(UUID.fromString(fields[2]), language(fields[3])) : null;
 			case "reload" -> new ReloadRequested();
 			default -> null;
 		};
 
-		return message == null ? null : new Decoded(fields[0], message);
+		return message == null ? null : new ReceivedMessage(fields[0], message);
 	}
 
-	/**
-	 * A received message and the instance that sent it.
-	 *
-	 * @param instance the sender
-	 * @param message  the message
-	 */
-	public record Decoded(@NotNull String instance, @NotNull Replicated message) {
+	private static String tag(@Nullable Locale language) {
+		return language == null ? NONE : language.toLanguageTag();
+	}
+
+	private static @Nullable Locale language(String tag) {
+		return NONE.equals(tag) ? null : Locale.forLanguageTag(tag);
 	}
 }

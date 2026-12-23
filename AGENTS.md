@@ -30,7 +30,7 @@ When changing behavior:
 - `intercept-adapter-persistence/*`
   `persistence-api` (published: `DatabaseService`, `DatabaseSchema`, `persistence.yml`), `persistence-common` (connection, Dialectica entities, the Strata schema stream `intercept`, the stores), `persistence` (wiring). Tables are declared only with Dialectica; reads and writes go through `EntityAccess`, with hand-written Jdbi only for lists through the entity mapper and the revision's atomic increment. Intercept was never released, so its schema has no migrations yet.
 - `intercept-adapter-replication/*`
-  `replication-api` (published: `ReplicationTransport`, `replication.yml`), `replication-common` (Redis transport, the line codec, `TransportReplicationService`), `replication` (wiring).
+  `replication-api` (published: `ReplicationTransport`, `replication.yml`), `replication-common` (Redis transport, `MessageLineMapper` between a message and its line, `TransportReplicationService`), `replication` (wiring).
 - `intercept-integration/integration-placeholderapi`
   `%intercept_language%` on Paper.
 - `intercept-platform/*`

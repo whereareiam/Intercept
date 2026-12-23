@@ -12,7 +12,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-class MessageCodecTest {
+class MessageLineMapperTest {
 	private static final UUID ALICE = UUID.fromString("10920508-d5d8-3eed-93d2-92f193afe7d7");
 
 	@Test
@@ -25,14 +25,14 @@ class MessageCodecTest {
 
 	@Test
 	void aLineOfAnUnknownTypeIsIgnored() {
-		assertNull(MessageCodec.decode("lobby-1 weather sunny"));
-		assertNull(MessageCodec.decode("lobby-1"));
+		assertNull(MessageLineMapper.fromLine("lobby-1 weather sunny"));
+		assertNull(MessageLineMapper.fromLine("lobby-1"));
 	}
 
 	private static void roundTrip(Replicated message) {
-		MessageCodec.Decoded decoded = MessageCodec.decode(MessageCodec.encode("lobby-1", message));
+		ReceivedMessage received = MessageLineMapper.fromLine(MessageLineMapper.toLine("lobby-1", message));
 
-		assertEquals("lobby-1", decoded.instance());
-		assertEquals(message, decoded.message());
+		assertEquals("lobby-1", received.getInstance());
+		assertEquals(message, received.getMessage());
 	}
 }
