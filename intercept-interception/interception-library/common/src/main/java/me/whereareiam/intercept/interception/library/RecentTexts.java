@@ -34,9 +34,10 @@ final class RecentTexts<T> {
 	 *
 	 * @param surface where the text is shown
 	 * @param text    the text in the receiver's packet
+	 * @param form    how the text is read and written
 	 * @return the text and its translations so far
 	 */
-	@NotNull SentText<T> find(@NotNull Surface surface, @NotNull T text) {
+	@NotNull SentText<T> find(@NotNull Surface surface, @NotNull T text, @NotNull TextForm<T> form) {
 		int hash = text.hashCode();
 
 		synchronized (newestFirst) {
@@ -44,10 +45,10 @@ final class RecentTexts<T> {
 			while (!newestFirst.isEmpty() && now - newestFirst.getLast().getSentAt() >= LIFETIME) newestFirst.removeLast();
 
 			for (SentText<T> sent : newestFirst)
-				if (sent.matches(surface, text, hash)) return sent;
+				if (sent.matches(surface, text, form, hash)) return sent;
 
 			if (newestFirst.size() == LIMIT) newestFirst.removeLast();
-			SentText<T> added = new SentText<>(surface, text, hash, now);
+			SentText<T> added = new SentText<>(surface, text, form, hash, now);
 			newestFirst.addFirst(added);
 
 			return added;

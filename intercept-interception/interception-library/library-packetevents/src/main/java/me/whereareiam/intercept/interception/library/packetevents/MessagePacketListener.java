@@ -11,8 +11,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.library.AdventureText;
 import me.whereareiam.intercept.interception.library.OutgoingMessages;
-import me.whereareiam.intercept.interception.library.TextForm;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,8 +27,6 @@ import java.util.function.Consumer;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class MessagePacketListener implements PacketListener {
-	private static final TextForm<Component> RENDERED = new RenderedText();
-
 	private final @NotNull OutgoingMessages<Component> messages;
 
 	@Override
@@ -60,30 +58,10 @@ public final class MessagePacketListener implements PacketListener {
 
 	private void translate(PacketSendEvent event, Surface surface, Component text, Consumer<Component> packet) {
 		Locale language = messages.language(event.getUser().getUUID());
-		Component translated = messages.translate(surface, text, RENDERED, language);
+		Component translated = messages.translate(surface, text, AdventureText.RENDERED, language);
 		if (translated == null) return;
 
 		packet.accept(translated);
 		event.markForReEncode(true);
-	}
-
-	/**
-	 * PacketEvents decodes a packet's text as Adventure's, and the server rendered its keys before it sent them.
-	 */
-	private static final class RenderedText implements TextForm<Component> {
-		@Override
-		public @NotNull Component read(@NotNull Component text) {
-			return text;
-		}
-
-		@Override
-		public @NotNull Component render(@NotNull Component text, @NotNull Locale language) {
-			return text;
-		}
-
-		@Override
-		public @NotNull Component write(@NotNull Component text) {
-			return text;
-		}
 	}
 }

@@ -28,6 +28,7 @@ final class SentText<T> {
 
 	private final @Getter @NotNull Surface surface;
 	private final @NotNull T text;
+	private final @Getter @NotNull TextForm<T> form;
 	// The game's texts can be changed after they were sent. The hash from then tells such a text from this one.
 	private final int hash;
 	private final @Getter long sentAt;
@@ -39,20 +40,20 @@ final class SentText<T> {
 	 *
 	 * @param surface where the other text is shown
 	 * @param text    the other text
+	 * @param form    how the other text is read and written
 	 * @param hash    the other text's hash now
 	 * @return whether both are the same text
 	 */
-	boolean matches(@NotNull Surface surface, @NotNull T text, int hash) {
-		return this.hash == hash && this.surface == surface && this.text.equals(text);
+	boolean matches(@NotNull Surface surface, @NotNull T text, @NotNull TextForm<T> form, int hash) {
+		return this.hash == hash && this.surface == surface && this.form.equals(form) && this.text.equals(text);
 	}
 
 	/**
 	 * Returns the text in Adventure, read on the first call.
 	 *
-	 * @param form how the library's text is read
 	 * @return the text before any translation
 	 */
-	@NotNull Component read(@NotNull TextForm<T> form) {
+	@NotNull Component read() {
 		Component known = original;
 		if (known != null) return known;
 
