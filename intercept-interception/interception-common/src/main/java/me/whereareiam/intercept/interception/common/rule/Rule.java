@@ -3,7 +3,7 @@ package me.whereareiam.intercept.interception.common.rule;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 

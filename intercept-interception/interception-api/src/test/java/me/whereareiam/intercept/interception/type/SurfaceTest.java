@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.interception;
+package me.whereareiam.intercept.interception.type;
 
 import org.junit.jupiter.api.Test;
 

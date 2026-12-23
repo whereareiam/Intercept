@@ -8,7 +8,7 @@ import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.exception.ConfigException;
-import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.model.message.RuleFile;
 import org.jetbrains.annotations.NotNull;
 

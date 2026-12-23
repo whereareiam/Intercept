@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception;
 
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;

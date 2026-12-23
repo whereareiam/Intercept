@@ -6,7 +6,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.interception.library.TextForm;
+import me.whereareiam.intercept.interception.TextForm;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.json.JSONOptions;

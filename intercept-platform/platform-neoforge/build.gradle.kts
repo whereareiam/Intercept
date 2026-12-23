@@ -86,7 +86,7 @@ val shade: Configuration = configurations.create("shade") {
 }
 
 dependencies {
-    implementation(projects.interceptInterception.interceptionLibrary.common)
+    implementation(projects.interceptInterception.interceptionCommon)
     implementation(projects.interceptInterception.interceptionLibrary.libraryMixin)
     implementation(libs.bundles.persistence)
     implementation(libs.commandant)
@@ -115,7 +115,6 @@ dependencies {
     shade(projects.interceptCommon)
     shade(projects.interceptInterception)
     shade(projects.interceptPlatform.platformCommon)
-    shade(projects.interceptInterception.interceptionLibrary.common)
     shade(projects.interceptInterception.interceptionLibrary.libraryMixin)
     shade(libs.bundles.persistence)
     shade(libs.commandant)

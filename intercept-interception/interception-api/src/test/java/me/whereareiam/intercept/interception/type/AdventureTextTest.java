@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception.type;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;

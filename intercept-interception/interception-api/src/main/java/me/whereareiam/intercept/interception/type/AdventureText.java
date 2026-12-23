@@ -1,5 +1,6 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception.type;
 
+import me.whereareiam.intercept.interception.TextForm;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.translation.GlobalTranslator;
 import org.jetbrains.annotations.NotNull;

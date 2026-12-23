@@ -1,6 +1,7 @@
-package me.whereareiam.intercept.interception.library;
+package me.whereareiam.intercept.interception.common.outgoing;
 
 import me.whereareiam.intercept.interception.MessageInterceptor;
+import me.whereareiam.intercept.interception.TextForm;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.message.RecordingMessageService;
 import net.kyori.adventure.text.Component;
@@ -23,7 +24,7 @@ import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
-import static me.whereareiam.intercept.interception.Surface.CHAT;
+import static me.whereareiam.intercept.interception.type.Surface.CHAT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * ends the sharing of a text.
  */
 @Timeout(30)
-class OutgoingMessagesTest {
+class DefaultOutgoingMessagesTest {
 	private static final int RECEIVERS = 200;
 
 	private final Strings strings = new Strings();
@@ -46,7 +47,7 @@ class OutgoingMessagesTest {
 
 	private final InMemoryLanguageService languages = new InMemoryLanguageService(Locale.ITALIAN, Locale.FRENCH);
 	private final RecordingMessageService service = new RecordingMessageService();
-	private final OutgoingMessages<String> messages = new OutgoingMessages<>((surface, message, language) -> {
+	private final DefaultOutgoingMessages<String> messages = new DefaultOutgoingMessages<>((surface, message, language) -> {
 		intercepted.incrementAndGet();
 		return interceptor.intercept(surface, message, language);
 	}, languages, service, logger(), () -> 0);

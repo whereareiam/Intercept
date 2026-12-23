@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.interception.library.mixin;
 
-import me.whereareiam.intercept.interception.Surface;
-import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.interception.common.outgoing.DefaultOutgoingMessages;
+import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.message.RecordingMessageService;
 import net.minecraft.core.RegistryAccess;
@@ -37,7 +37,7 @@ class PacketTranslationTest {
 	private static final Component MARKER = Component.literal("<lang key=welcome>");
 
 	private final InMemoryLanguageService languages = new InMemoryLanguageService(Locale.ENGLISH, Locale.GERMAN);
-	private final PacketTranslation translation = new PacketTranslation(new OutgoingMessages<>(
+	private final PacketTranslation translation = new PacketTranslation(new DefaultOutgoingMessages<>(
 			PacketTranslationTest::intercept,
 			languages,
 			new RecordingMessageService(),
