@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.language.LanguageStore;
+import me.whereareiam.intercept.language.model.StoredLanguages;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import me.whereareiam.intercept.replication.ReplicationService;
@@ -96,7 +97,7 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 		players.compute(uniqueId, (id, known) -> (known == null ? Known.NOTHING : known).load());
 
 		long asked = clock.incrementAndGet();
-		LanguageStore.Stored stored = store.find(uniqueId);
+		StoredLanguages stored = store.find(uniqueId);
 		players.computeIfPresent(uniqueId, (id, known) -> known.read(stored, asked));
 	}
 
@@ -154,8 +155,8 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 		}
 
 		// What the client reported to this instance is newer than what is stored of an earlier visit.
-		private Known read(LanguageStore.Stored stored, long asked) {
-			return learn(stored.chosen(), asked).report(reported == null ? stored.reported() : reported);
+		private Known read(StoredLanguages stored, long asked) {
+			return learn(stored.getChosen(), asked).report(reported == null ? stored.getReported() : reported);
 		}
 
 		// What was learned later stays, whichever arrives first.

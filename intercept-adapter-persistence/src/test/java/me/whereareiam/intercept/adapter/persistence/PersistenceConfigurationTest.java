@@ -4,6 +4,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import me.whereareiam.intercept.common.Intercept;
 import me.whereareiam.intercept.language.LanguageStore;
+import me.whereareiam.intercept.language.model.StoredLanguages;
 import me.whereareiam.intercept.lifecycle.TestHost;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,7 +28,7 @@ class PersistenceConfigurationTest {
 
 		run(languages -> languages.saveChoice(player, Locale.GERMAN));
 
-		run(languages -> assertEquals(new LanguageStore.Stored(Locale.GERMAN, null), languages.find(player)));
+		run(languages -> assertEquals(new StoredLanguages(Locale.GERMAN, null), languages.find(player)));
 		assertTrue(Files.exists(dataPath.resolve("intercept.db")));
 	}
 
