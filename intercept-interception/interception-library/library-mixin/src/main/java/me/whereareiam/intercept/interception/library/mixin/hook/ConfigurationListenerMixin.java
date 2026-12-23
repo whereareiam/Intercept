@@ -1,6 +1,6 @@
 package me.whereareiam.intercept.interception.library.mixin.hook;
 
-import me.whereareiam.intercept.interception.library.mixin.ConfiguringPlayer;
+import me.whereareiam.intercept.interception.library.mixin.JoiningPlayer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.server.MinecraftServer;
@@ -16,7 +16,7 @@ import java.util.UUID;
  * Lets the game's configuration listener tell who its player is and what a message to them needs.
  */
 @Mixin(ServerConfigurationPacketListenerImpl.class)
-public abstract class ConfigurationListenerMixin extends ServerCommonPacketListenerImpl implements ConfiguringPlayer {
+public abstract class ConfigurationListenerMixin extends ServerCommonPacketListenerImpl implements JoiningPlayer {
 	private ConfigurationListenerMixin(MinecraftServer server, Connection connection, CommonListenerCookie cookie) {
 		super(server, connection, cookie);
 	}
