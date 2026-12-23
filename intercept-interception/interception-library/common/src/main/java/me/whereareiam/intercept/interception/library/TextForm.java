@@ -10,6 +10,8 @@ import java.util.Locale;
  * step as rarely as it can: a text is read once for all its receivers, and rendered and written once per language. A
  * step that cannot be taken throws an unchecked exception, and the message is sent as it was.
  *
+ * <p>Receivers share a text only in equal forms, so forms that are made for each receiver compare by value.</p>
+ *
  * @param <T> the library's text
  */
 public interface TextForm<T> {

@@ -77,8 +77,8 @@ public final class OutgoingMessages<T> {
 			@NotNull TextForm<T> form,
 			@NotNull Locale language
 	) {
-		SentText<T> sent = recent.find(surface, text);
-		return sent.translation(language, () -> translation(sent, form, language)).orElse(null);
+		SentText<T> sent = recent.find(surface, text, form);
+		return sent.translation(language, () -> translation(sent, language)).orElse(null);
 	}
 
 	/**
@@ -91,9 +91,10 @@ public final class OutgoingMessages<T> {
 		return receiver == null ? languages.defaultLanguage() : languages.effective(receiver);
 	}
 
-	private Optional<T> translation(SentText<T> sent, TextForm<T> form, Locale language) {
+	private Optional<T> translation(SentText<T> sent, Locale language) {
+		TextForm<T> form = sent.getForm();
 		try {
-			Component original = sent.read(form);
+			Component original = sent.read();
 			Component rendered = form.render(original, language);
 			Component intercepted = intercept(sent.getSurface(), rendered, language);
 			Component result = intercepted == null ? rendered : intercepted;
