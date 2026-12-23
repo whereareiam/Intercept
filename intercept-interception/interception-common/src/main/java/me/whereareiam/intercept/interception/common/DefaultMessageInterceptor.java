@@ -3,12 +3,10 @@ package me.whereareiam.intercept.interception.common;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import com.google.inject.name.Named;
-import me.whereareiam.configura.Configura;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.interception.MessageInterceptor;
 import me.whereareiam.intercept.interception.Surface;
-import me.whereareiam.intercept.interception.common.marker.Marker;
-import me.whereareiam.intercept.interception.common.marker.MarkerFormat;
+import me.whereareiam.intercept.interception.common.rule.Replacement;
 import me.whereareiam.intercept.interception.common.rule.Rule;
 import me.whereareiam.intercept.interception.common.rule.RuleFileReader;
 import me.whereareiam.intercept.interception.config.Interception;
@@ -26,7 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
 
 /**
@@ -35,28 +32,15 @@ import java.util.regex.Matcher;
  * knows, such as the reason of a ban.
  */
 @Singleton
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class DefaultMessageInterceptor implements MessageInterceptor {
-	private final TranslationService translations;
-	private final Provider<Interception> interception;
-	private final RuleFileReader reader;
-	private final MessageService messages;
+	private final @NotNull TranslationService translations;
+	private final @NotNull Provider<Interception> interception;
+	private final @NotNull RuleFileReader reader;
+	private final @NotNull MessageService messages;
 	private final Map<String, MarkerFormat> formats = new ConcurrentHashMap<>();
 
 	private volatile CompiledRules compiled;
-
-	@Inject
-	public DefaultMessageInterceptor(
-			@NotNull TranslationService translations,
-			@NotNull Provider<Interception> interception,
-			@NotNull MessageService messages,
-			@NotNull Configura configura,
-			@Named("intercept") @NotNull Logger logger
-	) {
-		this.translations = translations;
-		this.interception = interception;
-		this.messages = messages;
-		this.reader = new RuleFileReader(configura, logger);
-	}
 
 	@Override
 	public @Nullable Component intercept(@NotNull Surface surface, @NotNull Component message, @NotNull Locale language) {
@@ -71,15 +55,13 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 	}
 
 	private @Nullable Component replaceMarkers(Component text, MarkerFormat format, Locale language) {
-		if (!format.pattern().matcher(plain(text)).find()) return null;
+		if (!format.getPattern().matcher(plain(text)).find()) return null;
 
 		return text.replaceText(TextReplacementConfig.builder()
-				.match(format.pattern())
-				.replacement((result, builder) -> {
-					Matcher matcher = format.pattern().matcher(result.group());
-					Marker marker = matcher.matches() ? Marker.parse(matcher.group(1)) : null;
-
-					return marker == null ? builder : translations.render(message(marker.key(), marker.arguments()), language);
+				.match(format.getPattern())
+				.replacement((marker, builder) -> {
+					Message message = format.read(marker);
+					return message == null ? builder : translations.render(message, language);
 				})
 				.build());
 	}
@@ -88,15 +70,15 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 		String plain = plain(text);
 
 		for (Rule rule : rules()) {
-			if (!rule.surfaces().contains(surface)) continue;
+			if (!rule.getSurfaces().contains(surface)) continue;
 
-			Matcher matcher = rule.pattern().matcher(plain);
-			if (!matcher.find()) continue;
+			Matcher match = rule.getPattern().matcher(plain);
+			if (!match.find()) continue;
 
-			if (rule.whole()) return translations.render(message(rule.key(), rule.arguments(matcher)), language);
+			if (rule.getReplacement() == Replacement.WHOLE) return translations.render(rule.message(match), language);
 			return text.replaceText(TextReplacementConfig.builder()
-					.match(rule.pattern())
-					.replacement((result, builder) -> translations.render(message(rule.key(), arguments(rule, result.group())), language))
+					.match(rule.getPattern())
+					.replacement((part, builder) -> translations.render(rule.message(part), language))
 					.build());
 		}
 
@@ -105,18 +87,6 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 
 	private static String plain(Component text) {
 		return PlainTextComponentSerializer.plainText().serialize(text);
-	}
-
-	private static Message message(String key, Map<String, String> arguments) {
-		Message message = Message.of(key);
-		for (Map.Entry<String, String> argument : arguments.entrySet()) message = message.with(argument.getKey(), argument.getValue());
-
-		return message;
-	}
-
-	private static Map<String, String> arguments(Rule rule, String matched) {
-		Matcher matcher = rule.pattern().matcher(matched);
-		return matcher.find() ? rule.arguments(matcher) : Map.of();
 	}
 
 	// The service keeps one list of files until it loads them again, so another list means other rules.
