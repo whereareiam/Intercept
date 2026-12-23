@@ -1,9 +1,10 @@
-package me.whereareiam.intercept.persistence.database;
+package me.whereareiam.intercept.persistence.database.config;
 
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import me.whereareiam.configura.feature.comment.api.annotation.Comment;
+import me.whereareiam.intercept.persistence.database.type.DatabaseEncryption;
 import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,6 +25,8 @@ public class Persistence {
 	private @NotNull String username = "intercept";
 	@ToString.Exclude
 	private @NotNull String password = "";
+	@Comment("How the connection to MYSQL or POSTGRES is encrypted: NONE, UNVERIFIED (with any certificate) or VERIFIED.")
+	private @NotNull DatabaseEncryption encryption = DatabaseEncryption.NONE;
 	private @NotNull Pool pool = new Pool();
 
 	/**

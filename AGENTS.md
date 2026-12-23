@@ -88,7 +88,7 @@ Every folder with a `build.gradle.kts` is a module, named after its path: `inter
 - `./gradlew :check` (the code checks: Toolkit's Shipshape, a `verify<Category>` task per subject, and `verifyArchitecture`; Gradle itself has to run on Java 25, whose parser some rules read the sources with)
 - `./gradlew pluginJars`
 - `./gradlew test :check assembleDistribution` (the quick part of the CI checks)
-- `./gradlew integrationTest` (tests that start containers)
+- `./gradlew integrationTest` (tests that start containers: MySQL 8.4, MariaDB 11.8, PostgreSQL 17 and Redis)
 - `./gradlew :intercept-testing:anvil` (every scenario), or one suite: `anvilInterceptionTest`, `anvilLanguageTest`, `anvilTranslationTest`, `anvilPublishingTest` (they need Docker; Anvil 3 comes from the Maven registry, in the version of the catalog)
 
 The code checks are binding: change the code a finding names. The root build file exempts a place only where the rule cannot hold, such as one that must catch whatever another plugin throws, and states the reason.

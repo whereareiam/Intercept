@@ -9,6 +9,12 @@ No layer has the key in any language. Check the file's path: `translations/en/es
 `essentials.motd`, while `translations/essentials.yml`, directly in the folder, is not read. A file must sit inside a
 language folder.
 
+## Intercept does not start, and the log says the database accepts only secure connections
+
+The database server insists on encryption, while `encryption` in `persistence.yml` is `NONE`. MySQL and MariaDB call it
+`insecure transport`, PostgreSQL `no encryption`. Set `UNVERIFIED` or `VERIFIED`, see
+[Several servers](../guides/network/index.md#encrypt-the-connection-to-the-database).
+
 ## A published text does not appear on another server
 
 - Check that both servers use the same database in `persistence.yml`.

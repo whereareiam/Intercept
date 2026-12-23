@@ -1,13 +1,15 @@
 package me.whereareiam.intercept.adapter.persistence;
 
 import com.zaxxer.hikari.HikariConfig;
-import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.config.Persistence;
+import me.whereareiam.intercept.persistence.database.type.DatabaseEncryption;
 import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataSourceFactoryTest {
 	@Test
@@ -27,15 +29,22 @@ class DataSourceFactoryTest {
 	}
 
 	@Test
-	void aMySqlConnectionIsNotEncryptedAndKeepsOptionsNamedWithTheDatabase() {
+	void optionsNamedWithTheDatabaseStayInTheUrl() {
 		Persistence persistence = new Persistence();
 		persistence.setType(DatabaseType.MYSQL);
 		persistence.setPort(3306);
-		persistence.setDatabase("intercept?allowPublicKeyRetrieval=true");
+		persistence.setDatabase("intercept?sslMode=trust");
+
+		assertEquals("jdbc:mariadb://localhost:3306/intercept?sslMode=trust", DataSourceFactory.url(persistence, Path.of("/srv")));
+	}
+
+	@Test
+	void aFileHasNoEncryptionToConfigure() {
+		Persistence persistence = new Persistence();
+		persistence.setEncryption(DatabaseEncryption.VERIFIED);
 
 		HikariConfig config = DataSourceFactory.config(persistence, Path.of("/srv"));
 
-		assertEquals("jdbc:mariadb://localhost:3306/intercept?allowPublicKeyRetrieval=true", config.getJdbcUrl());
-		assertEquals("disable", config.getDataSourceProperties().getProperty("sslMode"));
+		assertTrue(config.getDataSourceProperties().isEmpty());
 	}
 }

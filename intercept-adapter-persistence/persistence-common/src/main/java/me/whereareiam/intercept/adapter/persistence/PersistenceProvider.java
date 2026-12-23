@@ -7,7 +7,7 @@ import com.google.inject.name.Named;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.type.StartupPhase;
-import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.config.Persistence;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

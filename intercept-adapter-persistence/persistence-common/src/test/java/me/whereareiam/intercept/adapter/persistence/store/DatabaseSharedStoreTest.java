@@ -1,13 +1,12 @@
 package me.whereareiam.intercept.adapter.persistence.store;
 
 import me.whereareiam.intercept.adapter.persistence.DefaultDatabaseService;
-import me.whereareiam.intercept.adapter.persistence.TestDatabases;
+import me.whereareiam.intercept.adapter.persistence.testing.TestDatabase;
 import me.whereareiam.intercept.exception.StoreException;
 import me.whereareiam.intercept.message.model.SharedChanges;
 import me.whereareiam.intercept.message.model.SharedMessage;
 import me.whereareiam.intercept.message.model.SharedRule;
 import me.whereareiam.intercept.message.model.SharedSnapshot;
-import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -31,9 +30,9 @@ class DatabaseSharedStoreTest {
 	Path folder;
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void aPublicationRaisesTheRevisionAndReplacesRows(DatabaseType type) {
-		DefaultDatabaseService database = TestDatabases.open(type, folder);
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void aPublicationRaisesTheRevisionAndReplacesRows(TestDatabase kind) {
+		DefaultDatabaseService database = kind.open(folder);
 		try {
 			DatabaseSharedStore store = new DatabaseSharedStore(database);
 			assertEquals(0, store.revision());
@@ -65,9 +64,9 @@ class DatabaseSharedStoreTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void aMessageForEveryLanguageKeepsItsLanguage(DatabaseType type) {
-		DefaultDatabaseService database = TestDatabases.open(type, folder);
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void aMessageForEveryLanguageKeepsItsLanguage(TestDatabase kind) {
+		DefaultDatabaseService database = kind.open(folder);
 		try {
 			DatabaseSharedStore store = new DatabaseSharedStore(database);
 			SharedMessage link = new SharedMessage(
@@ -88,9 +87,9 @@ class DatabaseSharedStoreTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void emptyChangesLeaveTheRevision(DatabaseType type) {
-		DefaultDatabaseService database = TestDatabases.open(type, folder);
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void emptyChangesLeaveTheRevision(TestDatabase kind) {
+		DefaultDatabaseService database = kind.open(folder);
 		try {
 			DatabaseSharedStore store = new DatabaseSharedStore(database);
 
@@ -102,7 +101,7 @@ class DatabaseSharedStoreTest {
 
 	@Test
 	void aDatabaseThatIsGoneIsAStoreThatFails() {
-		DefaultDatabaseService database = TestDatabases.open(DatabaseType.H2, folder);
+		DefaultDatabaseService database = TestDatabase.H2.open(folder);
 		DatabaseSharedStore store = new DatabaseSharedStore(database);
 		database.jdbi().useHandle(handle -> handle.execute("DROP TABLE intercept_shared_message"));
 

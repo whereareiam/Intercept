@@ -1,9 +1,8 @@
 package me.whereareiam.intercept.adapter.persistence.store;
 
 import me.whereareiam.intercept.adapter.persistence.DefaultDatabaseService;
-import me.whereareiam.intercept.adapter.persistence.TestDatabases;
+import me.whereareiam.intercept.adapter.persistence.testing.TestDatabase;
 import me.whereareiam.intercept.language.model.StoredLanguages;
-import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,9 +24,9 @@ class DatabaseLanguageStoreTest {
 	Path folder;
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void aChoiceIsStoredReplacedAndRemoved(DatabaseType type) {
-		inStore(type, store -> {
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void aChoiceIsStoredReplacedAndRemoved(TestDatabase kind) {
+		inStore(kind, store -> {
 			store.saveChoice(ALICE, Locale.GERMAN);
 			store.saveChoice(ALICE, BRAZILIAN);
 			assertEquals(new StoredLanguages(BRAZILIAN, null), store.find(ALICE));
@@ -38,9 +37,9 @@ class DatabaseLanguageStoreTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void aReportedLanguageIsStoredAndReplaced(DatabaseType type) {
-		inStore(type, store -> {
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void aReportedLanguageIsStoredAndReplaced(TestDatabase kind) {
+		inStore(kind, store -> {
 			store.saveReported(ALICE, Locale.GERMANY);
 			store.saveReported(ALICE, BRAZILIAN);
 			assertEquals(new StoredLanguages(null, BRAZILIAN), store.find(ALICE));
@@ -51,9 +50,9 @@ class DatabaseLanguageStoreTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void oneLanguageIsStoredWithoutTouchingTheOther(DatabaseType type) {
-		inStore(type, store -> {
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void oneLanguageIsStoredWithoutTouchingTheOther(TestDatabase kind) {
+		inStore(kind, store -> {
 			store.saveChoice(ALICE, Locale.GERMAN);
 			store.saveReported(ALICE, Locale.US);
 			assertEquals(new StoredLanguages(Locale.GERMAN, Locale.US), store.find(ALICE));
@@ -67,17 +66,17 @@ class DatabaseLanguageStoreTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void nothingIsStoredOfAPlayerWhoWasNeverHere(DatabaseType type) {
-		inStore(type, store -> {
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void nothingIsStoredOfAPlayerWhoWasNeverHere(TestDatabase kind) {
+		inStore(kind, store -> {
 			store.deleteChoice(ALICE);
 
 			assertEquals(StoredLanguages.NONE, store.find(ALICE));
 		});
 	}
 
-	private void inStore(DatabaseType type, Consumer<DatabaseLanguageStore> test) {
-		DefaultDatabaseService database = TestDatabases.open(type, folder);
+	private void inStore(TestDatabase kind, Consumer<DatabaseLanguageStore> test) {
+		DefaultDatabaseService database = kind.open(folder);
 		try {
 			test.accept(new DatabaseLanguageStore(database));
 		} finally {

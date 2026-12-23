@@ -8,7 +8,7 @@ changes arrive at once.
 
 ## Set up
 
-1. Create a PostgreSQL or MySQL database that every server can reach.
+1. Create a PostgreSQL, MySQL or MariaDB database that every server can reach.
 2. On every server, set it in `persistence.yml`:
 
    ```yaml
@@ -29,6 +29,25 @@ changes arrive at once.
    ```
 
 4. Give each server its own `instance` name in `settings.yml`, so the log tells them apart.
+
+## Encrypt the connection to the database
+
+`encryption` in `persistence.yml` says how Intercept connects to the database server:
+
+| `encryption` | Connection | Use it when |
+| --- | --- | --- |
+| `NONE` (default) | not encrypted | the database is on the same machine or in a network you trust |
+| `UNVERIFIED` | encrypted, with any certificate | the server insists on encryption, but its certificate cannot be checked |
+| `VERIFIED` | encrypted, with a certificate that is checked | the connection crosses a network you do not control |
+
+`UNVERIFIED` keeps others from reading along, but does not notice when another server pretends to be yours.
+
+`VERIFIED` needs a certificate that Java trusts and that names `host`. Java trusts the public certificate authorities by
+itself. If your database uses a certificate of its own, or of your hosting provider, put that certificate in a Java trust
+store and name the store in the server's start command, with `-Djavax.net.ssl.trustStore` and
+`-Djavax.net.ssl.trustStorePassword`. Java then trusts the certificates of that store instead of the public ones, for
+everything the server does. MariaDB 11.4 and newer needs no trust store: it proves its certificate with the user's
+password.
 
 ## What is shared
 

@@ -8,8 +8,6 @@ description: Every setting of persistence.yml.
 `SQLITE` and `H2` are files of one server. A network needs `MYSQL` (MySQL or MariaDB) or `POSTGRES`, shared by every
 server.
 
-The connection to `MYSQL` is not encrypted, so keep that database in a network you trust.
-
 </Setting>
 
 <Setting name="file" depth={2} takes="a path" default="`intercept.db`" affects="the file of `SQLITE` or `H2`, relative to Intercept's folder">
@@ -26,11 +24,19 @@ The connection to `MYSQL` is not encrypted, so keep that database in a network y
 
 <Setting name="username" depth={2} takes="a name" default="`intercept`" affects="the user Intercept connects as">
 
-A MariaDB user that signs in through PAM cannot be used, because its password would travel unencrypted.
+A MariaDB user that signs in through PAM needs an [encrypted](#encryption) connection, because its password is sent as it
+is.
 
 </Setting>
 
 <Setting name="password" depth={2} takes="a password" default='`""`' affects="the user's password" flag="warning">
+</Setting>
+
+<Setting name="encryption" depth={2} takes="`NONE`, `UNVERIFIED` or `VERIFIED`" default="`NONE`" affects="whether the connection to `MYSQL` or `POSTGRES` is encrypted">
+
+`UNVERIFIED` accepts any certificate. `VERIFIED` accepts one that Java trusts and that names `host`. See
+[Encrypt the connection to the database](../../admins/guides/network/index.md#encrypt-the-connection-to-the-database).
+
 </Setting>
 
 <Setting name="pool.maximumSize" depth={3} takes="a number" default="`4`" affects="the most connections Intercept opens" flag="advanced">
