@@ -96,6 +96,7 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
 				.asset(asset("packetevents-velocity", AssetSource.artifact("packetevents-velocity"), Path.of("plugins", "packetevents.jar")))
 				.asset(asset("intercept-velocity", AssetSource.artifact("intercept-velocity"), Path.of("plugins", "Intercept.jar")))
+				.asset(asset("probe-velocity", AssetSource.artifact("probe-velocity"), Path.of("plugins", "probe.jar")))
 				.cache(libraries(network));
 
 		return MinecraftProxy.builder()

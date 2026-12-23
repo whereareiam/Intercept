@@ -30,6 +30,7 @@ public final class Player {
 	public static final Duration SOON = Duration.ofSeconds(30);
 
 	private static final Duration AGAIN = Duration.ofSeconds(1);
+	private static final String ENGLISH = "en_us";
 
 	private final SimulatedPlayer player;
 	private final Messages messages;
@@ -51,7 +52,20 @@ public final class Player {
 	 * @return the connected player
 	 */
 	public static Player join(ScenarioContext anvil, String name, String instance) {
-		return logIn(anvil, name, instance).enters(SimulatedPlayer.DEFAULT_TIMEOUT);
+		return join(anvil, name, instance, ENGLISH);
+	}
+
+	/**
+	 * Connects a player whose game is in another language than English, and waits until they are in the world.
+	 *
+	 * @param anvil    the network
+	 * @param name     the player's name
+	 * @param instance the server or proxy to connect to
+	 * @param language the game's code of its language, such as {@code de_de}
+	 * @return the connected player
+	 */
+	public static Player join(ScenarioContext anvil, String name, String instance, String language) {
+		return logIn(anvil, name, instance, language).enters(SimulatedPlayer.DEFAULT_TIMEOUT);
 	}
 
 	/**
@@ -64,12 +78,17 @@ public final class Player {
 	 * @return the player, who is logging in
 	 */
 	public static Player logIn(ScenarioContext anvil, String name, String instance) {
+		return logIn(anvil, name, instance, ENGLISH);
+	}
+
+	private static Player logIn(ScenarioContext anvil, String name, String instance, String language) {
 		// Anvil tells its players apart by a name of their own, so every connection of a player gets one.
 		int connection = anvil.players().all().size() + 1;
 		SimulatedPlayer player = anvil.players().create(PlayerOptions.builder()
 				.name(name + "-" + instance + "-" + connection)
 				.login(PlayerLogin.offline(name))
 				.connection(PlayerConnection.to(instance))
+				.language(language)
 				.build());
 		player.capability(Session.class).connect();
 

@@ -26,6 +26,11 @@ java {
 val probePaper: SourceSet = sourceSets.create("probePaper")
 
 /**
+ * The probe on Velocity: a plugin the scenarios install beside Intercept, which bans players as other plugins do.
+ */
+val probeVelocity: SourceSet = sourceSets.create("probeVelocity")
+
+/**
  * The probe on NeoForge: a mod the scenarios install beside Intercept, which needs nothing but the game.
  */
 val probeNeoForge: SourceSet = sourceSets.create("probeNeoForge")
@@ -43,6 +48,8 @@ dependencies {
     "probePaperImplementation"(libs.semantica.common)
     "probePaperImplementation"(libs.semantica.syntax.icu)
     "probePaperImplementation"(libs.semantica.format.adventure.v5) { exclude(group = "net.kyori") }
+
+    "probeVelocityCompileOnly"(libs.velocity)
 
     anvilCompileOnly(libs.lombok)
     anvilRuntimeOnly(libs.anvil.protocol.mcprotocol)
@@ -91,9 +98,11 @@ val packeteventsVelocity = release(
     "0a09d5d11907646cbc21f96a1db43f60b27fe5a582a69e425953e7c2905d37829dcc0ff4a48a274b949ca6692200e2586fd6003f80b80b018c404927eebb55b6"
 )
 
-// Paper runs on Java 25.
-tasks.named<JavaCompile>("compileProbePaperJava") {
-    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+// Paper and Velocity run on Java 25.
+listOf(probePaper, probeVelocity).forEach { probe ->
+    tasks.named<JavaCompile>(probe.compileJavaTaskName) {
+        javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+    }
 }
 
 val probePaperJar = tasks.register<Jar>("probePaperJar") {
@@ -102,6 +111,11 @@ val probePaperJar = tasks.register<Jar>("probePaperJar") {
     from(probePaper.runtimeClasspath.filter { it.name.endsWith(".jar") }.elements.map { jars -> jars.map { zipTree(it) } })
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class", "META-INF/versions/*/module-info.class")
+}
+
+val probeVelocityJar = tasks.register<Jar>("probeVelocityJar") {
+    archiveBaseName.set("probe-velocity")
+    from(probeVelocity.output)
 }
 
 val probeNeoForgeJar = tasks.register<Jar>("probeNeoForgeJar") {
@@ -138,6 +152,7 @@ anvil {
     artifact("packetevents-paper", packeteventsPaper)
     artifact("packetevents-velocity", packeteventsVelocity)
     artifact("probe-paper", probePaperJar)
+    artifact("probe-velocity", probeVelocityJar)
     artifact("probe-neoforge", probeNeoForgeJar)
 
     suites {

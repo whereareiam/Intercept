@@ -23,7 +23,7 @@ Or one suite at a time:
 
 | Suite | What its scenarios show | Platforms |
 | --- | --- | --- |
-| `interception` | a marker in a system message shows the chosen language; a broadcast reaches each player in theirs; a kick shows its reason in the chosen language, also when the player is turned away before they enter the world; a published rule translates a plugin's plain text on the other server | all; before the world on Paper and NeoForge; rules on Paper |
+| `interception` | a marker in a system message shows the chosen language; a broadcast reaches each player in theirs; a kick shows its reason in the chosen language, also when the player is turned away before they enter the world; a refused login shows its reason in the chosen language, or else in the one the player's game had on their last visit; a published rule translates a plugin's plain text on the other server | all; before the world on Paper and NeoForge; rules on Paper |
 | `language` | a language chosen on one instance applies on the other at once; a player who logs in twice keeps theirs; a player joins although the database cannot be reached | all |
 | `translation` | a translatable component rendered as it is sent; a plugin with its own translator leaves the network's keys to Intercept and keeps its others; texts from remote bundles, at the default addresses and at addresses of other templates | NeoForge; Paper; Paper and NeoForge |
 | `publishing` | a message published on one instance shown on the other; a plugin key linked in `translations/all/` shown in German on the other | all |
@@ -46,9 +46,10 @@ On GitHub, `build-cache.yml` saves both after a push to `dev`, and the scenario 
 `.github/actions/scenario-cache` lists the files that name the servers and libraries. A pull request that changes one of
 them, such as the version catalog, starts without the libraries, and each of its jobs downloads them once per server.
 
-Paper and NeoForge have the probe, a plugin or mod as Intercept meets others (`src/probePaper` and
-`src/probeNeoForge`). Told to, it turns a player away while the server configures their game. On Paper it also has a
-semantica translator of its own, and reads players' languages through Intercept's API.
+Every instance has the probe, a plugin or mod as Intercept meets others (`src/probePaper`, `src/probeVelocity` and
+`src/probeNeoForge`). Told to, it turns a player away while the server configures their game; on Velocity it bans them
+instead, which the proxy itself cannot. On Paper it also has a semantica translator of its own, and reads players'
+languages through Intercept's API.
 
 ## Writing a scenario
 
@@ -87,7 +88,8 @@ with are in `fixture/Texts`.
 
 `Player.join` waits until the player is in the world. `Player.logIn` only starts the login: follow it with `seesKick`
 or `isSentAway` when the instance turns the player away, or with `enters` when the login takes long. The same name is
-the same player, on another instance or once more on the same one.
+the same player, on another instance or once more on the same one. A player's game is in English unless `join` is given
+another language, such as `de_de`.
 
 A server runs a command after the work it already has, and Anvil does not wait for that. So follow every step with a
 wait for what it does:

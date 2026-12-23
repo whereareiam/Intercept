@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * What an administrator does on one instance of a test network: edits Intercept's files, publishes them and runs
- * console commands, and has a plugin without translations send players a system message, kick them or turn them away.
+ * console commands, and has a plugin without translations send players a system message, kick, ban or turn them away.
  *
  * <pre>{@code
  * Administrator.on(anvil, InterceptNetwork.A)
@@ -117,8 +117,22 @@ public final class Administrator {
 	}
 
 	/**
+	 * Bans a player who is on the instance: with the game's own command, or on Velocity, which has none, through the
+	 * probe, as a ban plugin would. They are sent away, and every login after that is refused. The game takes a name it
+	 * does not know for a Mojang account, so a player who was never on the instance is not banned.
+	 *
+	 * @param player the player's name
+	 * @param reason why, as a plugin without translations would write it
+	 * @return this administrator
+	 */
+	public Administrator ban(String player, String reason) {
+		String command = platform == Platform.VELOCITY ? "probe-ban" : "ban";
+		return console(command + " " + player + " " + reason, "Banned " + player);
+	}
+
+	/**
 	 * Has the probe turn a player away from now on, each time the instance configures their game before they enter the
-	 * world. Paper and NeoForge have the probe.
+	 * world. The probes of Paper and NeoForge can, Velocity's cannot.
 	 *
 	 * @param player the player's name
 	 * @param reason why, as a plugin without translations would write it
