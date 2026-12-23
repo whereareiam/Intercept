@@ -1,18 +1,13 @@
 package me.whereareiam.intercept.interception.library;
 
 import me.whereareiam.intercept.interception.MessageInterceptor;
-import me.whereareiam.intercept.language.LanguageService;
-import me.whereareiam.intercept.message.MessageService;
+import me.whereareiam.intercept.language.InMemoryLanguageService;
+import me.whereareiam.intercept.message.RecordingMessageService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,14 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * Sends strings to players who see English or German. The clock stands still, so only what the messages themselves do
  * ends the sharing of a text.
  */
-@ExtendWith(MockitoExtension.class)
 @Timeout(30)
 class OutgoingMessagesTest {
 	private static final int RECEIVERS = 200;
@@ -52,25 +44,12 @@ class OutgoingMessagesTest {
 	private volatile String catalog = "old";
 	private MessageInterceptor interceptor = (surface, message, language) -> null;
 
-	@Mock
-	private LanguageService languages;
-	@Mock
-	private MessageService service;
-
-	private OutgoingMessages<String> messages;
-	private Runnable change;
-
-	@BeforeEach
-	void create() {
-		messages = new OutgoingMessages<>((surface, message, language) -> {
-			intercepted.incrementAndGet();
-			return interceptor.intercept(surface, message, language);
-		}, languages, service, logger(), () -> 0);
-
-		ArgumentCaptor<Runnable> listener = ArgumentCaptor.forClass(Runnable.class);
-		verify(service).onChange(listener.capture());
-		change = listener.getValue();
-	}
+	private final InMemoryLanguageService languages = new InMemoryLanguageService(Locale.ITALIAN, Locale.FRENCH);
+	private final RecordingMessageService service = new RecordingMessageService();
+	private final OutgoingMessages<String> messages = new OutgoingMessages<>((surface, message, language) -> {
+		intercepted.incrementAndGet();
+		return interceptor.intercept(surface, message, language);
+	}, languages, service, logger(), () -> 0);
 
 	@Test
 	void aBroadcastIsReadOnceAndTranslatedOncePerLanguage() {
@@ -97,8 +76,7 @@ class OutgoingMessagesTest {
 	void aBroadcastAfterAChangeOfTheMessagesHasTheNewTexts() {
 		broadcast("joined");
 
-		catalog = "new";
-		change.run();
+		change("new");
 		broadcast("joined");
 
 		assertEquals(2, strings.reads.get());
@@ -112,8 +90,7 @@ class OutgoingMessagesTest {
 			Future<String> before = sender.submit(() -> translate("joined", Locale.GERMAN));
 			pause.reached.await();
 
-			catalog = "new";
-			change.run();
+			change("new");
 			pause.over.countDown();
 
 			assertEquals("de old joined", before.get());
@@ -190,11 +167,15 @@ class OutgoingMessagesTest {
 	@Test
 	void aReceiverSeesTheLanguageTheServiceKnowsAndTheDefaultBeforeTheyAreKnown() {
 		UUID receiver = UUID.randomUUID();
-		when(languages.effective(receiver)).thenReturn(Locale.GERMAN);
-		when(languages.defaultLanguage()).thenReturn(Locale.ITALIAN);
-
-		assertEquals(Locale.GERMAN, messages.language(receiver));
 		assertEquals(Locale.ITALIAN, messages.language(null));
+
+		languages.choose(receiver, Locale.FRENCH);
+		assertEquals(Locale.FRENCH, messages.language(receiver));
+	}
+
+	private void change(String catalog) {
+		this.catalog = catalog;
+		service.use(List.of());
 	}
 
 	private void broadcast(String text) {

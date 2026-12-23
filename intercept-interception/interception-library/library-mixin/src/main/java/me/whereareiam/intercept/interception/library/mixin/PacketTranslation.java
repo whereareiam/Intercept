@@ -92,6 +92,7 @@ public final class PacketTranslation implements RuntimeLifecycle {
 		if (receiver == null) return null;
 
 		Locale language = messages.language(receiver.uniqueId());
+
 		return messages.translate(surface, content, new VanillaText(receiver.registries()), language);
 	}
 
