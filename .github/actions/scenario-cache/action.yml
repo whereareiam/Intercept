@@ -1,0 +1,25 @@
+name: Set up the scenario cache
+description: >-
+  Restore what the live scenarios download: the servers, their prepared workspaces and the libraries Intercept loads
+  on them. A run on dev saves it for the others.
+
+inputs:
+  cache:
+    description: Cache policy of anvil-actions/setup. A run that starts only some of the servers uses read-only.
+    required: false
+    default: auto
+
+runs:
+  using: composite
+  steps:
+    - uses: whereareiam/anvil-actions/setup@v1
+      with:
+        cache: ${{ inputs.cache }}
+        # The files that decide what the servers download: the version catalog names Intercept's libraries, the
+        # scenario network the servers and the folders they keep. GitHub never rewrites a cache, so a folder that a
+        # change adds is only saved under a new key.
+        key-files: |
+          **/*.gradle.kts
+          **/gradle.properties
+          **/gradle/*.versions.toml
+          intercept-testing/src/anvil/java/**/environment/*.java

@@ -29,13 +29,13 @@ jobs:
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
 
-      - uses: whereareiam/anvil-actions/setup@v1
+      - uses: ./.github/actions/scenario-cache
 
       # Every cacheable task the checks run before their tests.
       - name: Compile the project, its tests and scenarios
         run: ./gradlew --no-daemon testClasses assembleDistribution anvilClasses :intercept-testing:probeJar
 
       # The marker scenarios run once on each platform, which starts every server the suites use, so Anvil saves
-      # them for the scenario jobs.
+      # them and Intercept's libraries for the scenario jobs.
       - name: Prepare the servers of the scenarios
         run: ./gradlew --no-daemon :intercept-testing:anvilInterceptionTest --tests '*MarkerTest*'

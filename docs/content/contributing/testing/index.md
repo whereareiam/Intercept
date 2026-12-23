@@ -40,6 +40,10 @@ On Paper and Velocity, Intercept downloads its libraries before it starts; the N
 the downloaded ones in `~/.anvil`, beside the servers, so only the first run on a machine needs the Maven repositories,
 and a later one only for a library that changed.
 
+On GitHub, `build-cache.yml` saves both after a push to `dev`, and the scenario jobs restore them.
+`.github/actions/scenario-cache` lists the files that name the servers and libraries. A pull request that changes one of
+them, such as the version catalog, starts without the libraries, and each of its jobs downloads them once per server.
+
 ## Writing a scenario
 
 Put it in the package of the behaviour it shows and tag the class with that suite. `ScenarioSuitesTest`, which
