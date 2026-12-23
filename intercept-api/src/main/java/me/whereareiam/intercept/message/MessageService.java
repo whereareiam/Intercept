@@ -9,16 +9,16 @@ import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
- * The messages and rules an administrator changes. Shared ones live in the database and in the {@code messages/} and
- * {@code rules/} folders of every server; local ones live in {@code local/} on one server.
+ * The messages and rules an administrator changes. Shared ones live in the database and in the folder
+ * {@code translations/} of every server; local ones live in {@code translations/local/} on one server.
  *
- * <p>Editing the shared folders changes nothing until {@link #publish(String)}; the other instances then reload the
+ * <p>Editing the shared folder changes nothing until {@link #publish(String)}; the other instances then reload the
  * shared layer when they see the new revision.</p>
  */
 public interface MessageService {
 	/**
-	 * Sends the changes made in this server's {@code messages/} and {@code rules/} folders to the network. Changes
-	 * that another server published in the meantime are kept; when both changed one key, this publication wins.
+	 * Sends the changes made in this server's folder {@code translations/} to the network. Changes that another server
+	 * published in the meantime are kept; when both changed one key, this publication wins.
 	 *
 	 * @param author who published, shown with each change
 	 * @return what changed

@@ -29,7 +29,7 @@ public class Settings {
 
 	/**
 	 * Translation bundles downloaded over HTTP, such as those an organisation's translations repository builds.
-	 * They rank above Intercept's and the plugins' own texts and below {@code messages/} and {@code local/messages/}.
+	 * They rank above Intercept's and the plugins' own texts and below all of {@code translations/}.
 	 */
 	@Getter
 	@Setter
