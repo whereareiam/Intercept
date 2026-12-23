@@ -8,17 +8,16 @@ import me.whereareiam.intercept.adapter.command.Replies;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.model.message.PublishResult;
-import me.whereareiam.semantica.Value;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * {@code /intercept publish} sends the changes in {@code messages/} and {@code rules/} to every server.
+ * {@code /intercept publish} sends the changes in {@code translations/} to every server.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -44,20 +43,19 @@ public final class PublishCommand {
 			result = messages.publish(source.name());
 		} catch (RuntimeException failure) {
 			logger.log(Level.WARNING, "Cannot publish", failure);
-			replies.send(source, "intercept.publish.failed", Map.of("reason", Value.text(String.valueOf(failure.getMessage()))));
+			replies.send(source, Message.of("intercept.publish.failed").with("reason", String.valueOf(failure.getMessage())));
 			return;
 		}
 
 		if (result.isEmpty()) {
-			replies.send(source, "intercept.publish.nothing", Map.of());
+			replies.send(source, Message.of("intercept.publish.nothing"));
 			return;
 		}
 
-		replies.send(source, "intercept.publish.done", Map.of(
-				"revision", Value.number(result.getRevision()),
-				"changed", Value.number(result.getChangedMessages()),
-				"removed", Value.number(result.getRemovedMessages()),
-				"rules", Value.number(result.getChangedRules())
-		));
+		replies.send(source, Message.of("intercept.publish.done")
+				.with("revision", result.getRevision())
+				.with("changed", result.getChangedMessages())
+				.with("removed", result.getRemovedMessages())
+				.with("rules", result.getChangedRules()));
 	}
 }

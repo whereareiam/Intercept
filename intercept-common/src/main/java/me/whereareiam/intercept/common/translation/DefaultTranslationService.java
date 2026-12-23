@@ -13,9 +13,9 @@ import me.whereareiam.intercept.lifecycle.StartupPhase;
 import me.whereareiam.intercept.model.config.Settings;
 import me.whereareiam.intercept.model.shared.SharedSnapshot;
 import me.whereareiam.intercept.translation.TranslationService;
-import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
+import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.source.Source;
 import me.whereareiam.semantica.source.file.FileSource;
@@ -35,7 +35,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -120,9 +119,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	}
 
 	@Override
-	public @NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language) {
-		Message message = Message.of(key);
-		for (Map.Entry<String, String> argument : arguments.entrySet()) message = message.with(argument.getKey(), argument.getValue());
+	public @NotNull Component render(@NotNull Message message, @NotNull Locale language) {
 		return format.render(TAGS, semantica().resolve(message, language));
 	}
 

@@ -8,12 +8,11 @@ import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.model.replication.ReloadRequested;
 import me.whereareiam.intercept.replication.ReplicationService;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.flag.CommandFlag;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Map;
 
 /**
  * {@code /intercept reload} rereads this server's messages and rules; with {@code --everywhere} every other server
@@ -43,11 +42,11 @@ public final class ReloadCommand {
 	private void execute(CommandContext<CommandSource> context) {
 		messages.reload();
 		if (!context.flags().isPresent(EVERYWHERE)) {
-			replies.send(context.sender(), "intercept.reload.done", Map.of());
+			replies.send(context.sender(), Message.of("intercept.reload.done"));
 			return;
 		}
 
 		replication.publish(new ReloadRequested());
-		replies.send(context.sender(), "intercept.reload.everywhere", Map.of());
+		replies.send(context.sender(), Message.of("intercept.reload.everywhere"));
 	}
 }

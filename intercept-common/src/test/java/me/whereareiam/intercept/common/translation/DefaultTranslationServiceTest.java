@@ -5,6 +5,7 @@ import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.model.config.Settings;
 import me.whereareiam.intercept.platform.format.AdventureV5Format;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -14,7 +15,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -78,6 +78,6 @@ class DefaultTranslationServiceTest {
 
 	private static String plain(DefaultTranslationService translations, Locale language) {
 		return PlainTextComponentSerializer.plainText()
-				.serialize(translations.render("identica.username.taken", Map.of("name", "Alex"), language));
+				.serialize(translations.render(Message.of("identica.username.taken").with("name", "Alex"), language));
 	}
 }

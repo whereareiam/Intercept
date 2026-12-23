@@ -59,8 +59,7 @@ authority has, because Adventure keeps its translators in an unordered set.
 
 The catalog renders, checks markup and registers its authority through `AdventureFormat`, semantica's format of the
 Adventure the platform runs. A server loads one Adventure, so each platform's configuration picks the format:
-`AdventureV5Format` on Paper and Velocity, `AdventureV4Format` on NeoForge (both in `intercept-platform/common`). The
-commands' named arguments come from the same format, so the authority reads them.
+`AdventureV5Format` on Paper and Velocity, `AdventureV4Format` on NeoForge (both in `intercept-platform/common`).
 
 ## Publishing
 

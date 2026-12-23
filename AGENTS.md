@@ -71,7 +71,7 @@ When changing behavior:
 
 ## Runtime And Library Conventions
 
-- Texts are semantica messages; commands answer with Intercept's keys rendered through Adventure's `GlobalTranslator` in the source's language.
+- Texts are semantica messages: commands answer with a `Message` of one of Intercept's keys, which `TranslationService` renders in the language the source sees.
 - Reuse the owner's libraries in their areas: `configura` (configuration files), `semantica` (catalog and formats), `commandant` (command definitions), `dialectica` and `strata` (tables and their streams), `attache` (runtime libraries).
 - Use Java 21 code; only Paper and Velocity modules compile for Java 25.
 - Follow `gradle/libs.versions.toml`; check the latest version of a new dependency instead of relying on memory.
