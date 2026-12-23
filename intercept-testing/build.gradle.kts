@@ -18,18 +18,18 @@ java {
 }
 
 /**
- * The probe: a plugin the Paper scenarios install beside Intercept, which owns a Semantica and registers its own
+ * The probe on Paper: a plugin the scenarios install beside Intercept, which owns a Semantica and registers its own
  * translator, as the network's other plugins do. It carries Semantica inside its jar, and reads players' languages
  * through Intercept's API, which it compiles against and leaves out of its jar.
  */
-val probe: SourceSet by sourceSets.creating
+val probePaper: SourceSet = sourceSets.create("probePaper")
 
 dependencies {
-    "probeCompileOnly"(projects.interceptApi)
-    "probeCompileOnly"(libs.paper)
-    "probeImplementation"(libs.semantica.common)
-    "probeImplementation"(libs.semantica.syntax.icu)
-    "probeImplementation"(libs.semantica.format.adventure.v5) { exclude(group = "net.kyori") }
+    "probePaperCompileOnly"(projects.interceptApi)
+    "probePaperCompileOnly"(libs.paper)
+    "probePaperImplementation"(libs.semantica.common)
+    "probePaperImplementation"(libs.semantica.syntax.icu)
+    "probePaperImplementation"(libs.semantica.format.adventure.v5) { exclude(group = "net.kyori") }
 
     anvilCompileOnly(libs.lombok)
     anvilRuntimeOnly(libs.anvil.protocol.mcprotocol)
@@ -78,15 +78,15 @@ val packeteventsVelocity = release(
     "0a09d5d11907646cbc21f96a1db43f60b27fe5a582a69e425953e7c2905d37829dcc0ff4a48a274b949ca6692200e2586fd6003f80b80b018c404927eebb55b6"
 )
 
-// The probe compiles against Paper, which runs on Java 25.
-tasks.named<JavaCompile>("compileProbeJava") {
+// Paper runs on Java 25.
+tasks.named<JavaCompile>("compileProbePaperJava") {
     javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(25)) })
 }
 
-val probeJar = tasks.register<Jar>("probeJar") {
-    archiveBaseName.set("probe")
-    from(probe.output)
-    from(probe.runtimeClasspath.filter { it.name.endsWith(".jar") }.elements.map { jars -> jars.map { zipTree(it) } })
+val probePaperJar = tasks.register<Jar>("probePaperJar") {
+    archiveBaseName.set("probe-paper")
+    from(probePaper.output)
+    from(probePaper.runtimeClasspath.filter { it.name.endsWith(".jar") }.elements.map { jars -> jars.map { zipTree(it) } })
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class", "META-INF/versions/*/module-info.class")
 }
@@ -119,7 +119,7 @@ anvil {
     artifact("intercept-neoforge", output(":platform-neoforge", "shadowRuntimeElements"))
     artifact("packetevents-paper", packeteventsPaper)
     artifact("packetevents-velocity", packeteventsVelocity)
-    artifact("probe", probeJar)
+    artifact("probe-paper", probePaperJar)
 
     suites {
         // Each suite runs the scenarios of its tag in anvil<Suite>Test, such as anvilPublishingTest.

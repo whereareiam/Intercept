@@ -1,5 +1,5 @@
 name: InterceptProbe
-main: me.whereareiam.intercept.testing.probe.ProbePlugin
+main: me.whereareiam.intercept.testing.probe.paper.ProbePlugin
 version: '1'
 api-version: '1.21'
 description: A plugin as the scenarios see others, with its own texts and its own translator.

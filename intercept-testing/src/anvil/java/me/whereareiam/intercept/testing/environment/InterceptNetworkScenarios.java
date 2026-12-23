@@ -77,7 +77,7 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
 				.asset(asset("packetevents-paper", AssetSource.artifact("packetevents-paper"), Path.of("plugins", "packetevents.jar")))
 				.asset(asset("intercept-paper", AssetSource.artifact("intercept-paper"), Path.of("plugins", "Intercept.jar")))
-				.asset(asset("probe", AssetSource.artifact("probe"), Path.of("plugins", "probe.jar")))
+				.asset(asset("probe-paper", AssetSource.artifact("probe-paper"), Path.of("plugins", "probe.jar")))
 				.cache(libraries(network));
 
 		return server(name, Platforms.PAPER, PAPER)

@@ -33,7 +33,7 @@ jobs:
 
       # Every cacheable task the checks run before their tests.
       - name: Compile the project, its tests and scenarios
-        run: ./gradlew --no-daemon testClasses assembleDistribution anvilClasses :intercept-testing:probeJar
+        run: ./gradlew --no-daemon testClasses assembleDistribution anvilClasses :intercept-testing:probePaperJar
 
       # The marker scenarios run once on each platform, which starts every server the suites use, so Anvil saves
       # them and Intercept's libraries for the scenario jobs. A push that changes nothing these scenarios depend on
