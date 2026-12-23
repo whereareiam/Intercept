@@ -23,15 +23,17 @@ Or one suite at a time:
 
 | Suite | What its scenarios show | Platforms |
 | --- | --- | --- |
-| `interception` | a marker in a system message shows the chosen language; a broadcast reaches each player in theirs; a kick shows its reason in the chosen language; a published rule translates a plugin's plain text on the other server | all; rules on Paper |
-| `language` | a language chosen on one instance applies on the other at once | all |
+| `interception` | a marker in a system message shows the chosen language; a broadcast reaches each player in theirs; a kick shows its reason in the chosen language, also when the player is turned away before they enter the world; a published rule translates a plugin's plain text on the other server | all; before the world on Paper and NeoForge; rules on Paper |
+| `language` | a language chosen on one instance applies on the other at once; a player who logs in twice keeps theirs; a player joins although the database cannot be reached | all |
 | `translation` | a translatable component rendered as it is sent; a plugin with its own translator leaves the network's keys to Intercept and keeps its others; texts from remote bundles, at the default addresses and at addresses of other templates | NeoForge; Paper; Paper and NeoForge |
 | `publishing` | a message published on one instance shown on the other; a plugin key linked in `translations/all/` shown in German on the other | all |
 
 ## What the servers start with
 
-Every server has a flat world. Paper lets a player in only once the chunks around the spawn exist, and generating them
-in a normal world can take a machine with few processors longer than a login may last.
+Every server has a flat world, and players see no further than two chunks. Paper lets a player in only once the chunks
+around the spawn exist, and generating them in a normal world can take a machine with few processors longer than a login
+may last. Minecraft 1.21.1 never finishes stopping while chunks are generated that a player has just left and entered
+again, so a login should need few of them.
 
 Velocity has no login limit. By default it refuses a login within three seconds of the last one from the same address,
 and every simulated player has the same address.
@@ -43,6 +45,10 @@ and a later one only for a library that changed.
 On GitHub, `build-cache.yml` saves both after a push to `dev`, and the scenario jobs restore them.
 `.github/actions/scenario-cache` lists the files that name the servers and libraries. A pull request that changes one of
 them, such as the version catalog, starts without the libraries, and each of its jobs downloads them once per server.
+
+Paper and NeoForge have the probe, a plugin or mod as Intercept meets others (`src/probePaper` and
+`src/probeNeoForge`). Told to, it turns a player away while the server configures their game. On Paper it also has a
+semantica translator of its own, and reads players' languages through Intercept's API.
 
 ## Writing a scenario
 
@@ -78,6 +84,10 @@ class PublishedMessageTest {
 with `remote.manifest` and `remote.bundle` of their own. `Administrator.tell` sends a system message as a plugin without translations would; on
 Velocity it comes from the Paper server behind the proxy, so it passes the proxy. The texts every network starts
 with are in `fixture/Texts`.
+
+`Player.join` waits until the player is in the world. `Player.logIn` only starts the login: follow it with `seesKick`
+or `isSentAway` when the instance turns the player away, or with `enters` when the login takes long. The same name is
+the same player, on another instance or once more on the same one.
 
 A server runs a command after the work it already has, and Anvil does not wait for that. So follow every step with a
 wait for what it does:

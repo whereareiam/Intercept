@@ -1,0 +1,10 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "interceptprobe"
+version = "1"
+displayName = "Intercept probe"
+description = "A mod as the scenarios see others, which turns players away before they enter the world"
+displayTest = "IGNORE_ALL_VERSION"

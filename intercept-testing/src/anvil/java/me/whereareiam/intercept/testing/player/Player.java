@@ -42,7 +42,8 @@ public final class Player {
 	}
 
 	/**
-	 * Connects a player to one instance. The same name on two instances is the same player, connected twice.
+	 * Connects a player to one instance and waits until they are in the world. The same name is the same player,
+	 * connected once more, on another instance or on the same one.
 	 *
 	 * @param anvil    the network
 	 * @param name     the player's name
@@ -50,16 +51,42 @@ public final class Player {
 	 * @return the connected player
 	 */
 	public static Player join(ScenarioContext anvil, String name, String instance) {
+		return logIn(anvil, name, instance).enters(SimulatedPlayer.DEFAULT_TIMEOUT);
+	}
+
+	/**
+	 * Starts a player's login to one instance and does not wait for how it ends: in the world, see
+	 * {@link #enters(Duration)}, or with the player sent away, see {@link #seesKick(String)} and {@link #isSentAway()}.
+	 *
+	 * @param anvil    the network
+	 * @param name     the player's name
+	 * @param instance the server or proxy to connect to
+	 * @return the player, who is logging in
+	 */
+	public static Player logIn(ScenarioContext anvil, String name, String instance) {
+		// Anvil tells its players apart by a name of their own, so every connection of a player gets one.
+		int connection = anvil.players().all().size() + 1;
 		SimulatedPlayer player = anvil.players().create(PlayerOptions.builder()
-				.name(name + "-" + instance)
+				.name(name + "-" + instance + "-" + connection)
 				.login(PlayerLogin.offline(name))
-				.connection(PlayerConnection.builder().target(instance).build())
+				.connection(PlayerConnection.to(instance))
 				.build());
-		Session session = player.capability(Session.class);
-		session.connect();
-		session.connected();
+		player.capability(Session.class).connect();
 
 		return new Player(player);
+	}
+
+	/**
+	 * Waits until the player is in the world.
+	 *
+	 * @param time how long their login may take
+	 * @return this player
+	 */
+	public Player enters(Duration time) {
+		player.capability(Session.class).connected(time);
+		watch = messages.watch();
+
+		return this;
 	}
 
 	/**
@@ -113,12 +140,21 @@ public final class Player {
 	}
 
 	/**
-	 * Waits until the player is kicked and checks the reason their client shows.
+	 * Waits until the player is sent away and checks the reason their client shows.
 	 *
 	 * @param text a text the reason contains
 	 */
 	public void seesKick(String text) {
-		String reason = player.capability(Session.class).kicked(SOON);
+		String reason = isSentAway();
 		assertTrue(reason.contains(text), "Expected \"" + text + "\" in the reason \"" + reason + "\"");
+	}
+
+	/**
+	 * Waits until the player is sent away, for whatever reason.
+	 *
+	 * @return the reason their client shows
+	 */
+	public String isSentAway() {
+		return player.capability(Session.class).kicked(SOON);
 	}
 }

@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * What an administrator does on one instance of a test network: edits Intercept's files, publishes them and runs
- * console commands, and has a plugin without translations send players a system message or kick them.
+ * console commands, and has a plugin without translations send players a system message, kick them or turn them away.
  *
  * <pre>{@code
  * Administrator.on(anvil, InterceptNetwork.A)
@@ -68,11 +68,7 @@ public final class Administrator {
 	 * @return this administrator
 	 */
 	public Administrator publish() {
-		ConsoleWatch output = anvil.processes().get(instance).console().watch();
-		console("intercept publish");
-		output.printed("Published revision", Player.SOON);
-
-		return this;
+		return console("intercept publish", "Published revision");
 	}
 
 	/**
@@ -84,6 +80,14 @@ public final class Administrator {
 	 */
 	public Administrator console(String command) {
 		run(instance, command);
+		return this;
+	}
+
+	private Administrator console(String command, String answer) {
+		ConsoleWatch output = anvil.processes().get(instance).console().watch();
+		console(command);
+		output.printed(answer, Player.SOON);
+
 		return this;
 	}
 
@@ -110,6 +114,18 @@ public final class Administrator {
 	public Administrator kick(String player, String reason) {
 		run(platform.sender(instance), "kick " + player + " " + reason);
 		return this;
+	}
+
+	/**
+	 * Has the probe turn a player away from now on, each time the instance configures their game before they enter the
+	 * world. Paper and NeoForge have the probe.
+	 *
+	 * @param player the player's name
+	 * @param reason why, as a plugin without translations would write it
+	 * @return this administrator
+	 */
+	public Administrator turnAway(String player, String reason) {
+		return console("probe-turn-away " + player + " " + reason, "The probe turns " + player + " away.");
 	}
 
 	// The process's files take a workspace-relative path with forward slashes.

@@ -91,13 +91,13 @@ Live tests:
 
 - packages by behaviour (`interception`, `language`, `translation`, `publishing`), one class per behaviour; the class's tag is its suite, and `environment/ScenarioSuitesTest` checks every scenario is in exactly one
 - `@InterceptNetwork(platform = ..., remote = ...)` starts two instances on PostgreSQL and Redis containers (`environment/`); a scenario meant for every platform is one private method with a test per platform (`onPaper`, `onVelocity`, `onNeoForge`)
-- `player/Player` connects a player to one instance (the same name on two instances is one player), runs commands and waits for chat text; `player/Administrator` writes files into Intercept's folder, publishes, runs console commands and sends system messages as a plugin would
+- `player/Player` connects a player to one instance (the same name is one player, on two instances or twice on one), runs commands and waits for chat text; `player/Administrator` writes files into Intercept's folder, publishes, runs console commands and sends system messages as a plugin would
 - a server runs a command after Anvil has returned from it, so follow every step with a wait for what it does: `sees` for chat text; `publish` waits for the instance's own reply; `seesPublished` for a text the other instance published, which it takes up on its own time, so the message is sent again until it shows the text
-- every server has a flat world: a login on Paper waits for the chunks around the spawn, and a CI machine can need longer to generate a normal world's than a login may last
+- every server has a flat world and a view distance of two chunks: a login on Paper waits for the chunks around the spawn, and a CI machine can need longer to generate a normal world's than a login may last; Minecraft 1.21.1 never finishes stopping while chunks are generated that a player has just left and entered again
 - Velocity has no login limit, because every simulated player has the same address and a second one could not join within three seconds of the first
 - Paper and Velocity keep the libraries Intercept downloads between runs (`~/.anvil`): without them Intercept does not start, and Maven Central at times refuses a CI machine
 - `fixture/` holds the texts every network starts with and the remote bundles
-- the Paper network has the probe, a plugin with its own semantica translator, to show the authority at work
+- the Paper and NeoForge networks have the probe (`src/probePaper`, `src/probeNeoForge`), a plugin or mod as Intercept meets others: it turns a player away before they enter the world, and on Paper has its own semantica translator, to show the authority at work
 - a failed scenario keeps its network under `intercept-testing/build/anvil/`; read the `anvil-console.log` files there
 - add or update a scenario when a change affects what a player sees
 

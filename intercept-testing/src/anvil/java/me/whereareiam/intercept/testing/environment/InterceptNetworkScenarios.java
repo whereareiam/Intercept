@@ -111,7 +111,8 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 
 	private static MinecraftServer neoforge(String name, InterceptNetwork network) {
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
-				.asset(asset("intercept-neoforge", AssetSource.artifact("intercept-neoforge"), Path.of("mods", "intercept.jar")));
+				.asset(asset("intercept-neoforge", AssetSource.artifact("intercept-neoforge"), Path.of("mods", "intercept.jar")))
+				.asset(asset("probe-neoforge", AssetSource.artifact("probe-neoforge"), Path.of("mods", "probe.jar")));
 
 		return server(name, Platforms.NEOFORGE, NEOFORGE)
 				.workspace(intercept(plan, name, network).build())
@@ -121,12 +122,15 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 
 	// Paper lets a player in only once the chunks around the spawn exist. Generating them in a normal world can take a
 	// machine with few processors longer than a login may last; a flat world is made at once.
+	// Minecraft 1.21.1 never finishes stopping while chunks are generated that a player has just left and entered again.
+	// Players who see no further than two chunks leave next to none.
 	private static MinecraftServer.MinecraftServerBuilder server(String name, String platform, Distribution distribution) {
 		return MinecraftServer.builder()
 				.name(name)
 				.platform(platform)
 				.distribution(distribution)
-				.setting("level-type", "minecraft:flat");
+				.setting("level-type", "minecraft:flat")
+				.setting("view-distance", "2");
 	}
 
 	// On Paper and Velocity, Intercept does not start before Attache has its libraries, and Maven Central at times
