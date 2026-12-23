@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.model.shared;
 
-import lombok.NonNull;
 import lombok.Value;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 
@@ -13,8 +13,8 @@ public class SharedRule {
 	/**
 	 * The path inside {@code rules/}, such as {@code essentials.yml}.
 	 */
-	@NonNull String path;
-	@NonNull String content;
-	@NonNull String author;
-	@NonNull Instant changedAt;
+	@NotNull String path;
+	@NotNull String content;
+	@NotNull String author;
+	@NotNull Instant changedAt;
 }

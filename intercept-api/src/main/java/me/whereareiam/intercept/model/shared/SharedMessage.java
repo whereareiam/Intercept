@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.model.shared;
 
-import lombok.NonNull;
 import lombok.Value;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 import java.util.Locale;
@@ -11,13 +11,13 @@ import java.util.Locale;
  */
 @Value
 public class SharedMessage {
-	@NonNull Locale language;
-	@NonNull String key;
+	@NotNull Locale language;
+	@NotNull String key;
 	/**
 	 * The file in {@code messages/<language>/} it is written to, such as {@code essentials.yml}.
 	 */
-	@NonNull String file;
-	@NonNull String text;
-	@NonNull String author;
-	@NonNull Instant changedAt;
+	@NotNull String file;
+	@NotNull String text;
+	@NotNull String author;
+	@NotNull Instant changedAt;
 }

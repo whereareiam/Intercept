@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.model.shared;
 
-import lombok.NonNull;
 import lombok.Value;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Locale;
@@ -14,19 +14,31 @@ public class SharedChanges {
 	/**
 	 * Messages to add or replace.
 	 */
-	@NonNull List<SharedMessage> messages;
+	@NotNull List<SharedMessage> messages;
 	/**
 	 * Messages to remove.
 	 */
-	@NonNull List<MessageKey> removedMessages;
+	@NotNull List<MessageKey> removedMessages;
 	/**
 	 * Rule files to add or replace.
 	 */
-	@NonNull List<SharedRule> rules;
+	@NotNull List<SharedRule> rules;
 	/**
 	 * Paths of rule files to remove.
 	 */
-	@NonNull List<String> removedRules;
+	@NotNull List<String> removedRules;
+
+	public SharedChanges(
+			@NotNull List<SharedMessage> messages,
+			@NotNull List<MessageKey> removedMessages,
+			@NotNull List<SharedRule> rules,
+			@NotNull List<String> removedRules
+	) {
+		this.messages = List.copyOf(messages);
+		this.removedMessages = List.copyOf(removedMessages);
+		this.rules = List.copyOf(rules);
+		this.removedRules = List.copyOf(removedRules);
+	}
 
 	/**
 	 * Tells whether there is nothing to change.
@@ -42,7 +54,7 @@ public class SharedChanges {
 	 */
 	@Value
 	public static class MessageKey {
-		@NonNull Locale language;
-		@NonNull String key;
+		@NotNull Locale language;
+		@NotNull String key;
 	}
 }
