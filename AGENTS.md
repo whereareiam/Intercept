@@ -91,6 +91,7 @@ Live tests:
 - `@InterceptNetwork(platform = ..., remote = ...)` starts two instances on PostgreSQL and Redis containers (`environment/`); a scenario meant for every platform is one private method with a test per platform (`onPaper`, `onVelocity`, `onNeoForge`)
 - `player/Player` connects a player to one instance (the same name on two instances is one player), runs commands and waits for chat text; `player/Administrator` writes files into Intercept's folder, publishes, runs console commands and sends system messages as a plugin would
 - a server runs a command after Anvil has returned from it, so follow every step with a wait for what it does: `sees` for chat text; `publish` waits for the instance's own reply; `seesPublished` for a text the other instance published, which it takes up on its own time, so the message is sent again until it shows the text
+- Velocity has no login limit, because every simulated player has the same address and a second one could not join within three seconds of the first
 - `fixture/` holds the texts every network starts with and the remote bundles
 - the Paper network has the probe, a plugin with its own semantica translator, to show the authority at work
 - a failed scenario keeps its network under `intercept-testing/build/anvil/`; read the `anvil-console.log` files there
