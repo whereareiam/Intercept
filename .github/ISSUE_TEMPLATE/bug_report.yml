@@ -69,7 +69,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Put a message into messages/en/essentials.yml
+        1. Put a message into translations/en/essentials.yml
         2. Run /intercept publish ...
     validations:
       required: true

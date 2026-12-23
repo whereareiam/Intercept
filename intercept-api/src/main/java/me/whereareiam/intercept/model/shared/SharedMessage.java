@@ -14,7 +14,7 @@ public class SharedMessage {
 	@NotNull Locale language;
 	@NotNull String key;
 	/**
-	 * The file in {@code messages/<language>/} it is written to, such as {@code essentials.yml}.
+	 * The file in {@code translations/<language>/} it is written to, such as {@code essentials.yml}.
 	 */
 	@NotNull String file;
 	@NotNull String text;
