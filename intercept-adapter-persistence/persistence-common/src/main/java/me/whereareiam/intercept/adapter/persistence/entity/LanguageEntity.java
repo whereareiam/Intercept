@@ -8,6 +8,7 @@ import me.whereareiam.dialectica.entity.annotation.Id;
 import me.whereareiam.dialectica.entity.annotation.Length;
 import me.whereareiam.dialectica.entity.annotation.Nullable;
 import me.whereareiam.dialectica.entity.annotation.Table;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
@@ -23,7 +24,7 @@ public class LanguageEntity {
 	public static final String TABLE = "intercept_language";
 
 	@Id
-	private UUID uniqueId;
+	private @NotNull UUID uniqueId;
 	@Nullable
 	@Length(35)
 	private String chosenLanguage;

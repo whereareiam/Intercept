@@ -7,6 +7,7 @@ import lombok.Setter;
 import me.whereareiam.dialectica.entity.annotation.Id;
 import me.whereareiam.dialectica.entity.annotation.Length;
 import me.whereareiam.dialectica.entity.annotation.Table;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A message the network changed from the remote text.
@@ -21,14 +22,14 @@ public class SharedMessageEntity {
 
 	@Id
 	@Length(35)
-	private String language;
+	private @NotNull String language;
 	@Id
 	@Length(255)
-	private String messageKey;
+	private @NotNull String messageKey;
 	@Length(255)
-	private String file;
-	private String text;
+	private @NotNull String file;
+	private @NotNull String text;
 	@Length(64)
-	private String author;
+	private @NotNull String author;
 	private long changedAt;
 }

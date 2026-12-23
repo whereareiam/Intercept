@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.persistence.database;
+package me.whereareiam.intercept.persistence.database.type;
 
 /**
  * The databases Intercept stores in.
