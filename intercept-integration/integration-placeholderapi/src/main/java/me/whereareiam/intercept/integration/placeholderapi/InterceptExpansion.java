@@ -12,11 +12,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
-
 /**
- * {@code %intercept_language%} is the language a player sees, as a language tag; {@code %intercept_language_name%}
- * is its name in that language.
+ * Intercept's placeholders in PlaceholderAPI, which are the {@link LanguagePlaceholder}s of an online player.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -62,11 +59,8 @@ public final class InterceptExpansion extends PlaceholderExpansion implements Ru
 	public @Nullable String onRequest(@Nullable OfflinePlayer player, @NotNull String parameters) {
 		if (!(player instanceof Player online)) return null;
 
-		Locale language = languages.effective(online.getUniqueId());
-		return switch (parameters) {
-			case "language" -> language.toLanguageTag();
-			case "language_name" -> language.getDisplayLanguage(language);
-			default -> null;
-		};
+		return LanguagePlaceholder.of(parameters)
+				.map(placeholder -> placeholder.show(languages.effective(online.getUniqueId())))
+				.orElse(null);
 	}
 }
