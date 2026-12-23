@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -62,9 +61,7 @@ public final class RuleFileReader {
 			if (root == null || !root.isObject()) continue;
 
 			String prefix = stem(file.getPath());
-			Iterator<Map.Entry<String, JsonNode>> entries = root.fields();
-			while (entries.hasNext()) {
-				Map.Entry<String, JsonNode> entry = entries.next();
+			for (Map.Entry<String, JsonNode> entry : root.properties()) {
 				String id = prefix + "/" + entry.getKey();
 				try {
 					Definition definition = configura.mapper().treeToValue(entry.getValue(), Definition.class);

@@ -18,6 +18,9 @@ description: Every setting of replication.yml.
 </Setting>
 
 <Setting name="ssl" depth={2} takes="`true` or `false`" default="`false`" affects="whether the connection is encrypted">
+
+The server's certificate must be one Java trusts, and it must name `host`.
+
 </Setting>
 
 <Setting name="channel" depth={2} takes="a string" default="`intercept`" affects="the channel the servers of one network share" flag="advanced">

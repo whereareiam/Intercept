@@ -3,7 +3,6 @@ package me.whereareiam.intercept.platform.velocity;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
@@ -28,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class VelocityPlayers implements RuntimeLifecycle {
+	private static final short AFTER_OTHER_PLUGINS = Short.MIN_VALUE + 1;
+
 	private final @NotNull ProxyServer proxy;
 	private final @Named("plugin") @NotNull Object plugin;
 	private final @NotNull LanguageService languages;
@@ -49,7 +50,7 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 		proxy.getEventManager().unregisterListener(plugin, this);
 	}
 
-	@Subscribe(order = PostOrder.LAST)
+	@Subscribe(priority = AFTER_OTHER_PLUGINS)
 	public void onLogin(LoginEvent event) {
 		try {
 			languages.load(event.getPlayer().getUniqueId());
@@ -69,7 +70,7 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 		languages.report(event.getPlayer().getUniqueId(), event.getPlayerSettings().getLocale());
 	}
 
-	@Subscribe(order = PostOrder.LAST)
+	@Subscribe(priority = AFTER_OTHER_PLUGINS)
 	public void onDisconnect(DisconnectEvent event) {
 		if (loaded.remove(event.getPlayer())) languages.unload(event.getPlayer().getUniqueId());
 	}

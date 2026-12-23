@@ -29,8 +29,8 @@ import static me.whereareiam.intercept.testing.environment.InterceptNetwork.LOBB
  * Intercept compiles against, each pinned to one build.
  */
 public final class InterceptNetworkScenarios implements AnvilScenarioFactory<InterceptNetwork> {
-	private static final Distribution PAPER = Distribution.remote("26.3", "205");
-	private static final Distribution VELOCITY = Distribution.remote("4.3.1", "45");
+	private static final Distribution PAPER = Distribution.remote("26.3", "277");
+	private static final Distribution VELOCITY = Distribution.remote("4.4.1", "1");
 	private static final Distribution NEOFORGE = Distribution.remote("1.21.1", "21.1.252");
 
 	private static final String SETTINGS = """
