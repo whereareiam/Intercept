@@ -36,6 +36,7 @@ jobs:
         run: ./gradlew --no-daemon testClasses assembleDistribution anvilClasses :intercept-testing:probeJar
 
       # The marker scenarios run once on each platform, which starts every server the suites use, so Anvil saves
-      # them and Intercept's libraries for the scenario jobs.
+      # them and Intercept's libraries for the scenario jobs. A push that changes nothing these scenarios depend on
+      # would get their result from the Gradle cache, start no server and leave nothing to save; --rerun prevents it.
       - name: Prepare the servers of the scenarios
-        run: ./gradlew --no-daemon :intercept-testing:anvilInterceptionTest --tests '*MarkerTest*'
+        run: ./gradlew --no-daemon :intercept-testing:anvilInterceptionTest --tests '*MarkerTest*' --rerun
