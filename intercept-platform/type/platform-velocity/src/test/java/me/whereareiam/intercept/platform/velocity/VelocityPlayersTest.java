@@ -4,8 +4,10 @@ import com.velocitypowered.api.event.ResultedEvent.ComponentResult;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.DisconnectEvent.LoginStatus;
 import com.velocitypowered.api.event.connection.LoginEvent;
+import com.velocitypowered.api.event.player.PlayerSettingsChangedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.player.PlayerSettings;
 import me.whereareiam.intercept.language.LanguageService;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Locale;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -24,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class VelocityPlayersTest {
@@ -39,6 +43,16 @@ class VelocityPlayersTest {
 	@BeforeEach
 	void start() {
 		players = new VelocityPlayers(proxy, new Object(), languages);
+	}
+
+	@Test
+	void theLanguageOfAClientIsReported() {
+		PlayerSettings settings = mock(PlayerSettings.class);
+		when(settings.getLocale()).thenReturn(Locale.GERMANY);
+
+		players.onSettingsChanged(new PlayerSettingsChangedEvent(alice(), settings));
+
+		verify(languages).report(ALICE, Locale.GERMANY);
 	}
 
 	@Test

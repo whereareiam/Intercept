@@ -12,9 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Makes a login wait until {@link NeoForgePlayers} has read the player's chosen language. The game verifies a login
- * again on every tick until it has let the player in or refused them, so leaving a tick out delays this login and
- * nothing else.
+ * Makes a login wait until {@link NeoForgePlayers} has read the player's languages. The game verifies a login again on
+ * every tick until it has let the player in or refused them, so leaving a tick out delays this login and nothing else.
  */
 @Mixin(ServerLoginPacketListenerImpl.class)
 public abstract class LoginVerificationMixin {

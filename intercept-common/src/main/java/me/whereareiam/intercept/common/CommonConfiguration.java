@@ -12,6 +12,7 @@ import me.whereareiam.intercept.common.api.ApiLifecycle;
 import me.whereareiam.intercept.common.api.ReadyLifecycle;
 import me.whereareiam.intercept.common.config.SettingsProvider;
 import me.whereareiam.intercept.common.language.DefaultLanguageService;
+import me.whereareiam.intercept.common.language.ReportedLanguageWriter;
 import me.whereareiam.intercept.common.message.DefaultMessageService;
 import me.whereareiam.intercept.common.replication.LocalReplicationService;
 import me.whereareiam.intercept.common.translation.DefaultTranslationService;
@@ -42,6 +43,7 @@ public final class CommonConfiguration extends AbstractModule {
 		lifecycles.addBinding().to(SettingsProvider.class);
 		lifecycles.addBinding().to(DefaultTranslationService.class);
 		lifecycles.addBinding().to(DefaultMessageService.class);
+		lifecycles.addBinding().to(ReportedLanguageWriter.class);
 		lifecycles.addBinding().to(DefaultLanguageService.class);
 		lifecycles.addBinding().to(ApiLifecycle.class);
 		lifecycles.addBinding().to(ReadyLifecycle.class);

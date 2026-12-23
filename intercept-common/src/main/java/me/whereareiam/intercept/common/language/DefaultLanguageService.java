@@ -23,16 +23,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Keeps the choices of the players on this instance in memory, stores each choice and replicates it.
+ * Keeps the languages of the players on this instance in memory, stores what is new about them and replicates choices.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class DefaultLanguageService implements LanguageService, RuntimeLifecycle {
 	private final @NotNull LanguageStore store;
+	private final @NotNull ReportedLanguageWriter writer;
 	private final @NotNull LanguageApplier applier;
 	private final @NotNull ReplicationService replication;
 	private final @NotNull DefaultTranslationService translations;
-	private final Map<UUID, Choice> choices = new ConcurrentHashMap<>();
+	private final Map<UUID, Known> players = new ConcurrentHashMap<>();
 	// Puts what is learned about a choice in order: while the store is read, a newer choice can be made or arrive.
 	private final AtomicLong clock = new AtomicLong();
 
@@ -48,12 +49,17 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 
 	@Override
 	public void shutdown() {
-		choices.clear();
+		players.clear();
 	}
 
 	@Override
 	public @NotNull Optional<Locale> chosen(@NotNull UUID uniqueId) {
-		return Optional.ofNullable(choices.get(uniqueId)).map(Choice::language);
+		return Optional.ofNullable(players.get(uniqueId)).map(Known::chosen);
+	}
+
+	@Override
+	public @NotNull Locale effective(@NotNull UUID uniqueId) {
+		return Optional.ofNullable(players.get(uniqueId)).map(Known::effective).orElseGet(this::defaultLanguage);
 	}
 
 	@Override
@@ -61,7 +67,7 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 		if (!available().contains(language))
 			throw new IllegalArgumentException(language.toLanguageTag() + " is not one of the available languages");
 
-		store.save(uniqueId, language);
+		store.saveChoice(uniqueId, language);
 		learn(uniqueId, language);
 		applier.apply(uniqueId, language);
 		replication.publish(new LanguageChosen(uniqueId, language));
@@ -69,29 +75,45 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 
 	@Override
 	public void reset(@NotNull UUID uniqueId) {
-		store.delete(uniqueId);
+		store.deleteChoice(uniqueId);
 		learn(uniqueId, null);
 		applier.apply(uniqueId, null);
 		replication.publish(new LanguageChosen(uniqueId, null));
 	}
 
+	// The writer is told within the change, so the language reported last is the one stored last.
+	@Override
+	public void report(@NotNull UUID uniqueId, @NotNull Locale language) {
+		players.computeIfPresent(uniqueId, (id, known) -> {
+			if (language.equals(known.reported())) return known;
+
+			writer.write(id, language);
+			return known.report(language);
+		});
+	}
+
 	@Override
 	public void load(@NotNull UUID uniqueId) {
-		choices.compute(uniqueId, (id, choice) -> (choice == null ? Choice.NONE : choice).load());
+		players.compute(uniqueId, (id, known) -> (known == null ? Known.NOTHING : known).load());
 
 		long asked = clock.incrementAndGet();
-		Locale stored = store.find(uniqueId).orElse(null);
-		choices.computeIfPresent(uniqueId, (id, choice) -> choice.learn(stored, asked));
+		LanguageStore.Stored stored = store.find(uniqueId);
+		players.computeIfPresent(uniqueId, (id, known) -> known.read(stored, asked));
 	}
 
 	@Override
 	public void unload(@NotNull UUID uniqueId) {
-		choices.computeIfPresent(uniqueId, (id, choice) -> choice.unload());
+		players.computeIfPresent(uniqueId, (id, known) -> known.unload());
 	}
 
 	@Override
 	public @NotNull Set<Locale> available() {
 		return translations.languages();
+	}
+
+	@Override
+	public @NotNull Locale defaultLanguage() {
+		return translations.defaultLanguage();
 	}
 
 	// Another instance stored the choice already; this one only follows it for a player who is here.
@@ -105,31 +127,45 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 	private boolean learn(UUID uniqueId, @Nullable Locale language) {
 		long now = clock.incrementAndGet();
 
-		return choices.computeIfPresent(uniqueId, (id, choice) -> choice.learn(language, now)) != null;
+		return players.computeIfPresent(uniqueId, (id, known) -> known.learn(language, now)) != null;
 	}
 
 	/**
-	 * What this instance knows of a player's choice.
+	 * What this instance knows of a player's languages.
 	 *
-	 * @param language    the language they chose, or {@code null} while they follow their client
+	 * @param chosen      the language they chose, or {@code null} while they follow their client
 	 * @param learned     when that was learned, by the service's clock
-	 * @param connections how many of the player's connections it is loaded for
+	 * @param reported    the language their client reported last, or {@code null} while none is known
+	 * @param connections how many of the player's connections they are loaded for
 	 */
-	private record Choice(@Nullable Locale language, long learned, int connections) {
-		private static final Choice NONE = new Choice(null, 0, 0);
+	private record Known(@Nullable Locale chosen, long learned, @Nullable Locale reported, int connections) {
+		private static final Known NOTHING = new Known(null, 0, null, 0);
 
-		private Choice load() {
-			return new Choice(language, learned, connections + 1);
+		private @Nullable Locale effective() {
+			return chosen == null ? reported : chosen;
+		}
+
+		private Known load() {
+			return new Known(chosen, learned, reported, connections + 1);
 		}
 
 		// Nothing is left to know once the last connection has ended.
-		private @Nullable Choice unload() {
-			return connections > 1 ? new Choice(language, learned, connections - 1) : null;
+		private @Nullable Known unload() {
+			return connections > 1 ? new Known(chosen, learned, reported, connections - 1) : null;
+		}
+
+		// What the client reported to this instance is newer than what is stored of an earlier visit.
+		private Known read(LanguageStore.Stored stored, long asked) {
+			return learn(stored.chosen(), asked).report(reported == null ? stored.reported() : reported);
 		}
 
 		// What was learned later stays, whichever arrives first.
-		private Choice learn(@Nullable Locale language, long when) {
-			return when < learned ? this : new Choice(language, when, connections);
+		private Known learn(@Nullable Locale language, long when) {
+			return when < learned ? this : new Known(language, when, reported, connections);
+		}
+
+		private Known report(@Nullable Locale language) {
+			return new Known(chosen, learned, language, connections);
 		}
 	}
 }

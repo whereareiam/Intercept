@@ -68,7 +68,7 @@ public final class OutgoingMessages<T> {
 	 * @param surface  where it is shown
 	 * @param text     the message as the packet holds it
 	 * @param form     how the library's text is read and written
-	 * @param language the language the receiver sees, from {@link #language(UUID, Locale)}
+	 * @param language the language the receiver sees, from {@link #language}
 	 * @return the translated message, or {@code null} to send the message unchanged
 	 */
 	public @Nullable T translate(
@@ -84,12 +84,11 @@ public final class OutgoingMessages<T> {
 	/**
 	 * Returns the language a player sees.
 	 *
-	 * @param receiver the player, or {@code null} before the connection has a profile
-	 * @param client   the language the player's client reports
-	 * @return the chosen language, or the client's
+	 * @param receiver the player, or {@code null} while the server does not know yet who is logging in
+	 * @return the language the messages to this player are in
 	 */
-	public @NotNull Locale language(@Nullable UUID receiver, @NotNull Locale client) {
-		return receiver == null ? client : languages.effective(receiver, client);
+	public @NotNull Locale language(@Nullable UUID receiver) {
+		return receiver == null ? languages.defaultLanguage() : languages.effective(receiver);
 	}
 
 	private Optional<T> translation(SentText<T> sent, TextForm<T> form, Locale language) {

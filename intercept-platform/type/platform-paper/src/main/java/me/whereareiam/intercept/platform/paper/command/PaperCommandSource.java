@@ -8,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -25,11 +24,6 @@ public record PaperCommandSource(@NotNull CommandSourceStack stack) implements C
 	@Override
 	public @NotNull String name() {
 		return sender() instanceof Player player ? player.getName() : "console";
-	}
-
-	@Override
-	public @NotNull Locale language() {
-		return sender() instanceof Player player ? player.locale() : Locale.ENGLISH;
 	}
 
 	@Override

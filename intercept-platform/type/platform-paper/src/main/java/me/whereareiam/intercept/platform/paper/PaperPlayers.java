@@ -23,8 +23,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Reads a player's chosen language before they join, so the client settings they send next are already rewritten,
- * and forgets it when their connection has ended.
+ * Reads a player's languages before they join, so the client settings they send next are already rewritten, and forgets
+ * them when their connection has ended.
  *
  * <p>Paper tells whose connection has ended, but not which one. It also tells it for refused logins, and not at all
  * when a player leaves before the game verifies their login, which comes after the read. So the connections are asked
@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PaperPlayers implements Listener, RuntimeLifecycle {
 	private final @NotNull Plugin plugin;
 	private final @NotNull LanguageService languages;
-	// The connections a choice was loaded for, and the player of each.
+	// The connections languages were loaded for, and the player of each.
 	private final Map<PlayerConnection, UUID> loaded = new ConcurrentHashMap<>();
 
 	@Override

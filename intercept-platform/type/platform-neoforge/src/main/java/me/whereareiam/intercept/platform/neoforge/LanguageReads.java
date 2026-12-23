@@ -13,8 +13,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Reads the chosen language of every player who logs in, without holding up the thread that asks for it, and forgets
- * it when the connection it was read for has ended.
+ * Reads the languages of every player who logs in, without holding up the thread that asks for them, and forgets them
+ * when the connection they were read for has ended.
  *
  * @param <C> a player's connection
  */
@@ -26,8 +26,8 @@ final class LanguageReads<C> {
 	private final Map<C, Read> reads = new ConcurrentHashMap<>();
 
 	/**
-	 * Tells whether a player's choice is read, and starts reading it when their connection is asked about for the first
-	 * time. A read that failed is over as well: the player then sees their client's language.
+	 * Tells whether a player's languages are read, and starts reading them when their connection is asked about for the
+	 * first time. A read that failed is over as well: the player then sees their client's language.
 	 *
 	 * @param connection the connection the player logs in through
 	 * @param uniqueId   the player
@@ -68,7 +68,7 @@ final class LanguageReads<C> {
 	/**
 	 * The read for one connection.
 	 *
-	 * @param uniqueId the player whose choice is read
+	 * @param uniqueId the player whose languages are read
 	 * @param over     completes when the read has ended, successfully or not
 	 */
 	private record Read(@NotNull UUID uniqueId, @NotNull CompletableFuture<Void> over) {

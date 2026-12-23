@@ -6,7 +6,6 @@ import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -23,14 +22,6 @@ public record VelocityCommandSource(@NotNull com.velocitypowered.api.command.Com
 	@Override
 	public @NotNull String name() {
 		return source instanceof Player player ? player.getUsername() : "console";
-	}
-
-	@Override
-	public @NotNull Locale language() {
-		if (!(source instanceof Player player)) return Locale.ENGLISH;
-
-		Locale reported = player.getPlayerSettings().getLocale();
-		return reported == null ? Locale.ENGLISH : reported;
 	}
 
 	@Override

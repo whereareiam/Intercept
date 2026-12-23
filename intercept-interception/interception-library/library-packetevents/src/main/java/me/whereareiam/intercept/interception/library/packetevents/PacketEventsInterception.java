@@ -1,6 +1,8 @@
 package me.whereareiam.intercept.interception.library.packetevents;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.EventManager;
+import com.github.retrooper.packetevents.event.PacketListener;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.google.inject.Inject;
@@ -10,14 +12,18 @@ import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.StartupPhase;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 /**
- * Registers Intercept's packet listener with PacketEvents while Intercept runs.
+ * Registers the platform's packet listeners with PacketEvents while Intercept runs.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class PacketEventsInterception implements RuntimeLifecycle {
-	private final @NotNull MessagePacketListener listener;
-	private PacketListenerCommon registered;
+	private final @NotNull Set<PacketListener> listeners;
+	private final List<PacketListenerCommon> registered = new ArrayList<>();
 
 	@Override
 	public @NotNull StartupPhase phase() {
@@ -26,12 +32,13 @@ public final class PacketEventsInterception implements RuntimeLifecycle {
 
 	@Override
 	public void initialize() {
-		registered = PacketEvents.getAPI().getEventManager().registerListener(listener, PacketListenerPriority.HIGH);
+		EventManager events = PacketEvents.getAPI().getEventManager();
+		for (PacketListener listener : listeners) registered.add(events.registerListener(listener, PacketListenerPriority.HIGH));
 	}
 
 	@Override
 	public void shutdown() {
-		if (registered != null) PacketEvents.getAPI().getEventManager().unregisterListener(registered);
-		registered = null;
+		registered.forEach(PacketEvents.getAPI().getEventManager()::unregisterListener);
+		registered.clear();
 	}
 }

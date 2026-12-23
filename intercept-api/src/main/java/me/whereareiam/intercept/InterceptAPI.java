@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  *
  * <pre>{@code
  * Locale language = InterceptAPI.find()
- *         .flatMap(intercept -> intercept.languages().chosen(player.getUniqueId()))
+ *         .map(intercept -> intercept.languages().effective(player.getUniqueId()))
  *         .orElse(player.locale());
  * }</pre>
  *
@@ -91,10 +91,10 @@ public interface InterceptAPI {
 	}
 
 	/**
-	 * Returns the languages players chose: a player's choice is the same on every server of the network.
+	 * Returns the languages of players: the one a player chose is the same on every server of the network.
 	 *
 	 * <pre>{@code
-	 * Optional<Locale> chosen = intercept.languages().chosen(player.getUniqueId());
+	 * Locale language = intercept.languages().effective(player.getUniqueId());
 	 * }</pre>
 	 *
 	 * @return the language service

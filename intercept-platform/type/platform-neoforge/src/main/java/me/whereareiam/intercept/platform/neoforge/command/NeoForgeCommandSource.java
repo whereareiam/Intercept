@@ -2,14 +2,12 @@ package me.whereareiam.intercept.platform.neoforge.command;
 
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.interception.library.mixin.VanillaText;
-import me.whereareiam.semantica.format.adventure.MinecraftLocales;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -31,12 +29,6 @@ public record NeoForgeCommandSource(@NotNull CommandSourceStack stack) implement
 	public @NotNull String name() {
 		ServerPlayer player = stack.getPlayer();
 		return player == null ? "console" : player.getGameProfile().getName();
-	}
-
-	@Override
-	public @NotNull Locale language() {
-		ServerPlayer player = stack.getPlayer();
-		return player == null ? Locale.ENGLISH : MinecraftLocales.toLocale(player.clientInformation().language());
 	}
 
 	@Override

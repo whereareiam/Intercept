@@ -12,5 +12,4 @@ dependencies {
     compileOnly(projects.interceptionLibraryCommon)
     // The game brings its own Gson.
     compileOnly(libs.adventure.gson) { exclude(group = "com.google.code.gson") }
-    compileOnly(libs.semantica.format.adventure.common)
 }

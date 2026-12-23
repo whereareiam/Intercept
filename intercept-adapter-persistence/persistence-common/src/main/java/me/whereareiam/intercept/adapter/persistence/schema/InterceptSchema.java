@@ -10,7 +10,7 @@ import me.whereareiam.intercept.persistence.database.DatabaseSchema;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Intercept's own tables: what the network shares, its revision, and the languages players chose.
+ * Intercept's own tables: what the network shares, its revision, and players' languages.
  */
 public final class InterceptSchema implements DatabaseSchema {
 	@Override

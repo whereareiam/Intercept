@@ -1,7 +1,6 @@
 package me.whereareiam.intercept.interception.library.mixin;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.level.ClientInformation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -17,13 +16,6 @@ public interface ConfiguringPlayer {
 	 * @return the player's unique id
 	 */
 	@NotNull UUID intercept$uniqueId();
-
-	/**
-	 * Returns what the player's client told of itself, its language among it.
-	 *
-	 * @return the client's information; the game's defaults, with English, until the client has sent it
-	 */
-	@NotNull ClientInformation intercept$clientInformation();
 
 	/**
 	 * Returns the registries of the player's server, which the contents of a text refer to.
