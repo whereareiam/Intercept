@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -18,6 +19,7 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Timeout(10)
@@ -87,12 +89,11 @@ class ReportedLanguageWriterTest {
 		slowDownTheNextWrite();
 		writer.write(ALICE, Locale.GERMAN);
 		asked.acquire();
-		Thread.ofVirtual().start(() -> {
-			pause();
-			answers.release();
-		});
 
-		writer.shutdown();
+		Thread stopping = Thread.ofPlatform().start(writer::shutdown);
+		awaitThatItWaits(stopping);
+		answers.release();
+		stopping.join();
 
 		assertEquals(List.of(new Report(ALICE, Locale.GERMAN)), List.copyOf(store.getReports()));
 	}
@@ -105,12 +106,10 @@ class ReportedLanguageWriterTest {
 		});
 	}
 
-	private static void pause() {
-		try {
-			Thread.sleep(50);
-		} catch (InterruptedException interruption) {
-			Thread.currentThread().interrupt();
-		}
+	// A thread that ends instead has not waited for the write.
+	private static void awaitThatItWaits(Thread stopping) throws InterruptedException {
+		while (stopping.getState() != Thread.State.TIMED_WAITING)
+			assertFalse(stopping.join(Duration.ofMillis(1)), "It stopped while a language was being stored");
 	}
 
 	private Logger logger() {
