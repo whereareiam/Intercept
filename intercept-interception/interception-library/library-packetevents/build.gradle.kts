@@ -4,8 +4,8 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.interceptInterceptionApi)
-    compileOnly(projects.interceptionLibraryCommon)
+    compileOnly(projects.interceptInterception.interceptionApi)
+    compileOnly(projects.interceptInterception.interceptionLibrary.common)
     compileOnly(libs.packetevents.api)
 
     testFixturesCompileOnly(libs.annotations)
@@ -13,8 +13,8 @@ dependencies {
     testFixturesCompileOnly(libs.mockito.core)
     testFixturesCompileOnly(libs.packetevents.api)
 
-    testImplementation(projects.interceptInterceptionApi)
-    testImplementation(projects.interceptionLibraryCommon)
+    testImplementation(projects.interceptInterception.interceptionApi)
+    testImplementation(projects.interceptInterception.interceptionLibrary.common)
     testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.packetevents.api)
 }

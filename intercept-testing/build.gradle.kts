@@ -149,9 +149,9 @@ anvil {
         if (!System.getProperty("os.name").lowercase().contains("win")) processPriority.set("low")
     }
 
-    artifact("intercept-paper", output(":platform-paper", "shadowRuntimeElements"))
-    artifact("intercept-velocity", output(":platform-velocity", "shadowRuntimeElements"))
-    artifact("intercept-neoforge", output(":platform-neoforge", "shadowRuntimeElements"))
+    artifact("intercept-paper", output(":intercept-platform:platform-paper", "shadowRuntimeElements"))
+    artifact("intercept-velocity", output(":intercept-platform:platform-velocity", "shadowRuntimeElements"))
+    artifact("intercept-neoforge", output(":intercept-platform:platform-neoforge", "shadowRuntimeElements"))
     artifact("packetevents-paper", packeteventsPaper)
     artifact("packetevents-velocity", packeteventsVelocity)
     artifact("probe-paper", probePaperJar)

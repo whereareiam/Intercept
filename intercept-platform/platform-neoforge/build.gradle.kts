@@ -86,8 +86,8 @@ val shade: Configuration = configurations.create("shade") {
 }
 
 dependencies {
-    implementation(projects.interceptionLibraryCommon)
-    implementation(projects.libraryMixin)
+    implementation(projects.interceptInterception.interceptionLibrary.common)
+    implementation(projects.interceptInterception.interceptionLibrary.libraryMixin)
     implementation(libs.bundles.persistence)
     implementation(libs.commandant)
     implementation(libs.configura)
@@ -101,8 +101,8 @@ dependencies {
     implementation(libs.semantica.source.http)
     implementation(libs.sqlite)
 
-    compileOnly(projects.interceptAdapterPersistenceApi)
-    compileOnly(projects.interceptInterceptionApi)
+    compileOnly(projects.interceptAdapterPersistence.persistenceApi)
+    compileOnly(projects.interceptInterception.interceptionApi)
     compileOnly(libs.adventure.gson) { exclude(group = "com.google.code.gson") }
     compileOnly(libs.cloud.core)
     compileOnly(libs.cloud.neoforge) { isTransitive = false }
@@ -114,9 +114,9 @@ dependencies {
     shade(projects.interceptApi)
     shade(projects.interceptCommon)
     shade(projects.interceptInterception)
-    shade(projects.interceptPlatform.common)
-    shade(projects.interceptionLibraryCommon)
-    shade(projects.libraryMixin)
+    shade(projects.interceptPlatform.platformCommon)
+    shade(projects.interceptInterception.interceptionLibrary.common)
+    shade(projects.interceptInterception.interceptionLibrary.libraryMixin)
     shade(libs.bundles.persistence)
     shade(libs.commandant)
     shade(libs.configura)

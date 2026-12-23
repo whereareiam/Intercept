@@ -28,17 +28,17 @@ tasks.register("pluginJars") {
     description = "Builds the Paper and Velocity plugin jars, the bundle of both and the NeoForge mod."
 
     dependsOn(
-        ":platform-paper:shadowJar",
-        ":platform-velocity:shadowJar",
-        ":platform-neoforge:shadowJar",
-        ":intercept-platform:bundle:shadowJar"
+        ":intercept-platform:platform-paper:shadowJar",
+        ":intercept-platform:platform-velocity:shadowJar",
+        ":intercept-platform:platform-neoforge:shadowJar",
+        ":intercept-platform:platform-bundle:shadowJar"
     )
 }
 
 // Files a development build or a release ships; assembleDistribution writes them to build/distribution.
 toolkitDistribution {
-    file("BUNDLE", ":intercept-platform:bundle", "shadowJar")
-    file("PAPER", ":platform-paper", "shadowJar")
-    file("VELOCITY", ":platform-velocity", "shadowJar")
-    file("NEOFORGE", ":platform-neoforge", "shadowJar")
+    file("BUNDLE", ":intercept-platform:platform-bundle", "shadowJar")
+    file("PAPER", ":intercept-platform:platform-paper", "shadowJar")
+    file("VELOCITY", ":intercept-platform:platform-velocity", "shadowJar")
+    file("NEOFORGE", ":intercept-platform:platform-neoforge", "shadowJar")
 }

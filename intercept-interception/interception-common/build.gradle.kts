@@ -3,10 +3,10 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.interceptInterceptionApi)
+    compileOnly(projects.interceptInterception.interceptionApi)
     compileOnly(libs.semantica.api)
 
-    testImplementation(projects.interceptInterceptionApi)
+    testImplementation(projects.interceptInterception.interceptionApi)
     testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.semantica.api)
 }

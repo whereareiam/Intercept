@@ -6,9 +6,9 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.interceptAdapterReplicationApi)
+    compileOnly(projects.interceptAdapterReplication.replicationApi)
 
-    testImplementation(projects.interceptAdapterReplicationApi)
+    testImplementation(projects.interceptAdapterReplication.replicationApi)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.redis)
 }

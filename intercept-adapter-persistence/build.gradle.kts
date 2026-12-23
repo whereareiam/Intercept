@@ -3,8 +3,8 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.interceptAdapterPersistenceApi)
-    implementation(projects.interceptAdapterPersistenceCommon)
+    implementation(projects.interceptAdapterPersistence.persistenceApi)
+    implementation(projects.interceptAdapterPersistence.persistenceCommon)
 
     testImplementation(projects.interceptCommon)
     testImplementation(testFixtures(projects.interceptApi))
