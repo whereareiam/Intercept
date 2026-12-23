@@ -3,5 +3,5 @@
   "name": "InterceptProbe",
   "version": "1",
   "description": "A plugin as the scenarios see others, which bans players.",
-  "main": "me.whereareiam.intercept.testing.probe.velocity.ProbePlugin"
+  "main": "me.whereareiam.intercept.testing.probe.VelocityProbe"
 }

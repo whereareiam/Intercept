@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.testing.probe.velocity;
+package me.whereareiam.intercept.testing.probe;
 
 import com.google.inject.Inject;
 import com.velocitypowered.api.command.CommandManager;
@@ -17,13 +17,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * A plugin as Intercept meets them, which knows nothing of it. It bans players, which Velocity itself cannot: it sends
  * them away and refuses every login after that, with a reason it does not translate.
  */
-public final class ProbePlugin {
+public final class VelocityProbe {
 	private final ProxyServer proxy;
 	// The banned players, by name, and the reason each of them reads.
 	private final Map<String, Component> banned = new ConcurrentHashMap<>();
 
 	@Inject
-	public ProbePlugin(ProxyServer proxy) {
+	public VelocityProbe(ProxyServer proxy) {
 		this.proxy = proxy;
 	}
 
