@@ -131,6 +131,8 @@ dependencies {
     shade(libs.sqlite)
 
     for (library in nested) jarJar(library) { isTransitive = false }
+
+    testImplementation(testFixtures(projects.interceptApi))
 }
 
 // NeoForge reads a mod's version as a number; a build named after none, such as "pr-28" in a pull request's checks,

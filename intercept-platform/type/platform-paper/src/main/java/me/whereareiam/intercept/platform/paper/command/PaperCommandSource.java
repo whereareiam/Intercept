@@ -1,6 +1,8 @@
 package me.whereareiam.intercept.platform.paper.command;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.command.CommandSource;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -12,10 +14,15 @@ import java.util.UUID;
 
 /**
  * A Paper command source: the player or console behind Brigadier's source stack.
- *
- * @param stack the source stack Paper passes to commands
  */
-public record PaperCommandSource(@NotNull CommandSourceStack stack) implements CommandSource {
+@RequiredArgsConstructor
+public final class PaperCommandSource implements CommandSource {
+	/**
+	 * The source stack Paper passes to commands.
+	 */
+	@Getter
+	private final @NotNull CommandSourceStack stack;
+
 	@Override
 	public @Nullable UUID uniqueId() {
 		return sender() instanceof Player player ? player.getUniqueId() : null;

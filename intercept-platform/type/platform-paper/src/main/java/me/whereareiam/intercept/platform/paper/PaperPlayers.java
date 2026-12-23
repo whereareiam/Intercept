@@ -90,12 +90,12 @@ public final class PaperPlayers implements Listener, RuntimeLifecycle {
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR)
-	public void onPreLogin(AsyncPlayerPreLoginEvent event) {
+	public void onPreLogin(@NotNull AsyncPlayerPreLoginEvent event) {
 		load(event.getConnection(), event.getUniqueId());
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR)
-	public void onClose(PlayerConnectionCloseEvent event) {
+	public void onClose(@NotNull PlayerConnectionCloseEvent event) {
 		UUID ended = event.getPlayerUniqueId();
 		loaded.forEach((connection, player) -> {
 			if (player.equals(ended)) unloadIfEnded(connection, player);

@@ -27,7 +27,7 @@ public final class PaperCommandManagerProvider implements Provider<CommandManage
 		if (manager == null) {
 			manager = PaperCommandManager.builder(SenderMapper.<CommandSourceStack, CommandSource>create(
 							PaperCommandSource::new,
-							source -> ((PaperCommandSource) source).stack()
+							source -> ((PaperCommandSource) source).getStack()
 					))
 					.executionCoordinator(ExecutionCoordinator.simpleCoordinator())
 					.buildOnEnable(plugin);

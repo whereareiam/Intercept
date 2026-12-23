@@ -1,5 +1,7 @@
 package me.whereareiam.intercept.platform.neoforge.command;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.interception.library.mixin.VanillaText;
 import net.kyori.adventure.text.Component;
@@ -12,12 +14,17 @@ import java.util.UUID;
 
 /**
  * A NeoForge command source: a player, the console or a command block.
- *
- * @param stack the source the game passes to commands
  */
-public record NeoForgeCommandSource(@NotNull CommandSourceStack stack) implements CommandSource {
+@RequiredArgsConstructor
+public final class NeoForgeCommandSource implements CommandSource {
 	// Operators of this level may run every command; Intercept's commands ask for it when they name a permission.
 	private static final int OPERATOR = 2;
+
+	/**
+	 * The source the game passes to commands.
+	 */
+	@Getter
+	private final @NotNull CommandSourceStack stack;
 
 	@Override
 	public @Nullable UUID uniqueId() {

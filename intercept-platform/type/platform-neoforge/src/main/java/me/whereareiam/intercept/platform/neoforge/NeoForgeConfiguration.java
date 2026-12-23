@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.platform.neoforge;
 
+import com.google.inject.Provider;
 import com.google.inject.multibindings.Multibinder;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
@@ -48,7 +49,7 @@ public final class NeoForgeConfiguration extends PlatformConfiguration {
 	}
 
 	@Override
-	protected @NotNull Class<? extends com.google.inject.Provider<CommandManager<CommandSource>>> commandManager() {
+	protected @NotNull Class<? extends Provider<CommandManager<CommandSource>>> commandManager() {
 		return NeoForgeCommandManagerProvider.class;
 	}
 }

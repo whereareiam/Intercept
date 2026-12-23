@@ -9,6 +9,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.attache.platform.velocity.VelocityLibraryManager;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
@@ -20,23 +21,23 @@ import java.nio.file.Path;
  */
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class VelocityIntercept {
-	private final ProxyServer proxy;
-	private final PluginContainer container;
-	private final Logger logger;
-	private final @DataDirectory Path dataPath;
+	private final @NotNull ProxyServer proxy;
+	private final @NotNull PluginContainer container;
+	private final @NotNull Logger logger;
+	private final @DataDirectory @NotNull Path dataPath;
 	private VelocityRuntime runtime;
 
 	@Subscribe
-	public void onInitialize(ProxyInitializeEvent event) {
+	public void onInitialize(@NotNull ProxyInitializeEvent event) {
 		VelocityLibraryManager libraries = new VelocityLibraryManager(proxy, container, logger, dataPath, ".libraries");
 		libraries.loadDescriptors();
 
-		runtime = new VelocityRuntime(this, proxy, container, logger, dataPath, libraries);
+		runtime = new VelocityRuntime(proxy, container, logger, dataPath, libraries);
 		runtime.start();
 	}
 
 	@Subscribe
-	public void onShutdown(ProxyShutdownEvent event) {
+	public void onShutdown(@NotNull ProxyShutdownEvent event) {
 		if (runtime != null) runtime.stop();
 		runtime = null;
 	}

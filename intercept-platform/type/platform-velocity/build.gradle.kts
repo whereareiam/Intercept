@@ -25,6 +25,7 @@ dependencies {
     compileOnly(libs.velocity)
 
     testImplementation(projects.interceptInterceptionApi)
+    testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.velocity)
 }
 

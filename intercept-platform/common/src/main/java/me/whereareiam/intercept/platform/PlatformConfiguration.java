@@ -1,9 +1,11 @@
 package me.whereareiam.intercept.platform;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provider;
 import com.google.inject.TypeLiteral;
 import com.google.inject.name.Names;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
@@ -22,6 +24,7 @@ import java.util.logging.Logger;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class PlatformConfiguration extends AbstractModule {
 	private final @NotNull Path dataPath;
+	@Getter(AccessLevel.PACKAGE)
 	private final @NotNull Logger logger;
 
 	@Override
@@ -50,8 +53,8 @@ public abstract class PlatformConfiguration extends AbstractModule {
 	protected abstract @NotNull Class<? extends LibraryLoader> libraryLoader();
 
 	/**
-	 * Returns semantica's format of the Adventure this platform runs, which the catalog's authority, its rendering and
-	 * the commands' named arguments use.
+	 * Returns semantica's format of the Adventure this platform runs, which the catalog's authority and its rendering
+	 * use.
 	 *
 	 * @return the format's class
 	 */
@@ -69,5 +72,5 @@ public abstract class PlatformConfiguration extends AbstractModule {
 	 *
 	 * @return the provider's class
 	 */
-	protected abstract @NotNull Class<? extends com.google.inject.Provider<CommandManager<CommandSource>>> commandManager();
+	protected abstract @NotNull Class<? extends Provider<CommandManager<CommandSource>>> commandManager();
 }

@@ -30,7 +30,7 @@ public final class VelocityCommandManagerProvider implements Provider<CommandMan
 					container,
 					proxy,
 					ExecutionCoordinator.simpleCoordinator(),
-					SenderMapper.create(VelocityCommandSource::new, source -> ((VelocityCommandSource) source).source())
+					SenderMapper.create(VelocityCommandSource::new, source -> ((VelocityCommandSource) source).getSource())
 			);
 		}
 

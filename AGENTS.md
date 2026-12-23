@@ -34,7 +34,7 @@ When changing behavior:
 - `intercept-integration/integration-placeholderapi`
   `%intercept_language%` on Paper.
 - `intercept-platform/*`
-  `common` holds `PlatformConfiguration` (what a platform provides, semantica's Adventure format among it), `InterceptInjector` and the formats `AdventureV5Format` (Paper, Velocity) and `AdventureV4Format` (NeoForge). `type/platform-paper`, `type/platform-velocity` and `type/platform-neoforge` are the platforms; `bundle` packs Paper and Velocity into one jar.
+  `common` holds `PlatformConfiguration` (what a platform provides, semantica's Adventure format among it), `PlatformRuntime`, which puts Intercept together and starts and stops it with its server, and the formats `AdventureV5Format` (Paper, Velocity) and `AdventureV4Format` (NeoForge). `type/platform-paper`, `type/platform-velocity` and `type/platform-neoforge` are the platforms; `bundle` packs Paper and Velocity into one jar.
 - `intercept-testing`
   Live scenarios through Anvil on real Paper, Velocity and NeoForge networks. Not part of the shipped plugin.
 - `build-logic/`

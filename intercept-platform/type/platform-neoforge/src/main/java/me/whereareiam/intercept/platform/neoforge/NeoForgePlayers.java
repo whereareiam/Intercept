@@ -97,7 +97,7 @@ public final class NeoForgePlayers implements RuntimeLifecycle {
 	}
 
 	@SubscribeEvent
-	public void onClientInformation(ClientInformationUpdatedEvent event) {
+	public void onClientInformation(@NotNull ClientInformationUpdatedEvent event) {
 		report(event.getEntity().getUUID(), event.getUpdatedInformation());
 	}
 
