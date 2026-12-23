@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.model.replication;
 
-import lombok.NonNull;
 import lombok.Value;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -12,7 +12,7 @@ import java.util.UUID;
  */
 @Value
 public class LanguageChosen implements Replicated {
-	@NonNull UUID uniqueId;
+	@NotNull UUID uniqueId;
 	/**
 	 * The chosen language, or {@code null} when the player follows their client again.
 	 */

@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.model.message;
 
-import lombok.NonNull;
 import lombok.Value;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A file of interception rules, such as {@code essentials.yml}, as written by an administrator.
@@ -11,11 +11,11 @@ public class RuleFile {
 	/**
 	 * The path inside the rules folder, with forward slashes.
 	 */
-	@NonNull String path;
+	@NotNull String path;
 	/**
 	 * The file's YAML text.
 	 */
-	@NonNull String content;
+	@NotNull String content;
 	/**
 	 * Whether the file comes from this server's {@code local/rules/} folder.
 	 */
