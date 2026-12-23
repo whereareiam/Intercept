@@ -30,6 +30,7 @@ dependencies {
     attache(libs.cloud.paper)
     attache(libs.semantica.format.adventure.v5)
 
+    testImplementation(projects.interceptInterceptionApi)
     testImplementation(libs.paper)
     testImplementation(libs.packetevents.api)
     testImplementation(libs.semantica.format.adventure.common)

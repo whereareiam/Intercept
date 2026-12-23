@@ -17,18 +17,21 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.net.SocketAddress;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Reads a player's languages before they join, so the client settings they send next are already rewritten, and forgets
- * them when their connection has ended.
+ * Reads a player's languages while they log in, so the client settings they send next are already rewritten and the
+ * reason of a refused login can be translated, and forgets them when their connection has ended.
  *
- * <p>Paper tells whose connection has ended, but not which one. It also tells it for refused logins, and not at all
- * when a player leaves before the game verifies their login, which comes after the read. So the connections are asked
- * themselves: the one a player logs in through stays the same until they leave.</p>
+ * <p>Paper tells whose connection has ended, but not which one, so the connections are asked themselves: the one a
+ * player logs in through stays the same until they leave. It tells the end of a login only when the game had begun to
+ * verify it, which is not certain for one a plugin refused. {@link RefusedLogins} learns of those from the packets.</p>
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -58,19 +61,44 @@ public final class PaperPlayers implements Listener, RuntimeLifecycle {
 		HandlerList.unregisterAll(this);
 	}
 
+	/**
+	 * Returns who logs in or plays through a connection that is known by its address alone, as in a packet.
+	 *
+	 * @param address the connection's own address, not one a proxy forwards
+	 * @return the player, or {@code null} when their login has not come far enough or players share the address, as those
+	 * of a proxy on the same machine can
+	 */
+	@Nullable UUID player(@NotNull SocketAddress address) {
+		List<UUID> players = loaded.entrySet().stream()
+				.filter(known -> known.getKey().getAddress().equals(address))
+				.map(Map.Entry::getValue)
+				.distinct()
+				.toList();
+
+		return players.size() == 1 ? players.getFirst() : null;
+	}
+
+	/**
+	 * Forgets the player of a login that came to nothing, once its connection is closed.
+	 *
+	 * @param address the connection's own address
+	 */
+	void loginEnded(@NotNull SocketAddress address) {
+		loaded.forEach((connection, player) -> {
+			if (connection.getAddress().equals(address)) unloadIfEnded(connection, player);
+		});
+	}
+
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPreLogin(AsyncPlayerPreLoginEvent event) {
-		if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
 		load(event.getConnection(), event.getUniqueId());
 	}
 
-	// An end Paper does not tell is found at the next one it tells. Whoever is still in the world has an end of their own
-	// to come, and other plugins may ask for their choice when they quit.
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onClose(PlayerConnectionCloseEvent event) {
 		UUID ended = event.getPlayerUniqueId();
 		loaded.forEach((connection, player) -> {
-			if (player.equals(ended) || plugin.getServer().getPlayer(player) == null) unloadIfEnded(connection, player);
+			if (player.equals(ended)) unloadIfEnded(connection, player);
 		});
 	}
 
