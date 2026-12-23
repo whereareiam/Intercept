@@ -7,7 +7,8 @@ import java.util.Locale;
 
 /**
  * How the text a packet library finds in its packets becomes Adventure's, and back. {@link OutgoingMessages} takes each
- * step as rarely as it can: a text is read once for all its receivers, and rendered and written once per language.
+ * step as rarely as it can: a text is read once for all its receivers, and rendered and written once per language. A
+ * step that cannot be taken throws an unchecked exception, and the message is sent as it was.
  *
  * @param <T> the library's text
  */
