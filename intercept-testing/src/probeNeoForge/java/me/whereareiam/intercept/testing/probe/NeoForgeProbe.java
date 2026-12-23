@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.testing.probe.neoforge;
+package me.whereareiam.intercept.testing.probe;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -23,11 +23,11 @@ import java.util.function.Consumer;
  * their game, before they enter the world, with a reason it does not translate.
  */
 @Mod("interceptprobe")
-public final class ProbeMod {
+public final class NeoForgeProbe {
 	// The players to turn away, by name, and the reason each of them reads.
 	private final Map<String, Component> turnedAway = new ConcurrentHashMap<>();
 
-	public ProbeMod(IEventBus modBus) {
+	public NeoForgeProbe(IEventBus modBus) {
 		modBus.addListener(this::onConfiguration);
 		NeoForge.EVENT_BUS.addListener(this::onCommands);
 	}

@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.testing.probe.paper;
+package me.whereareiam.intercept.testing.probe;
 
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import me.whereareiam.intercept.InterceptAPI;
@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * chosen language through {@link InterceptAPI}, as plugins that render their own texts do. Told to, it turns a player
  * away while the server configures their game.
  */
-public final class ProbePlugin extends JavaPlugin implements Listener {
+public final class PaperProbe extends JavaPlugin implements Listener {
 	// The players to turn away, by name, and the reason each of them reads.
 	private final Map<String, Component> turnedAway = new ConcurrentHashMap<>();
 	private Translator translator;

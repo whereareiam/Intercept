@@ -5,11 +5,11 @@ plugins {
     java
     alias(libs.plugins.anvil)
     alias(libs.plugins.anvil.junit)
-    alias(libs.plugins.anvil.capability.default)
     alias(libs.plugins.anvil.platform.paper)
-    alias(libs.plugins.anvil.platform.velocity)
-    alias(libs.plugins.anvil.platform.neoforge)
     id("net.neoforged.moddev")
+    alias(libs.plugins.anvil.platform.neoforge)
+    alias(libs.plugins.anvil.platform.velocity)
+    alias(libs.plugins.anvil.capability.default)
 }
 
 description = "Live scenarios: the packaged plugin and mod on real Paper, Velocity and NeoForge servers"
@@ -45,6 +45,7 @@ neoForge {
 dependencies {
     "probePaperCompileOnly"(projects.interceptApi)
     "probePaperCompileOnly"(libs.paper)
+
     "probePaperImplementation"(libs.semantica.common)
     "probePaperImplementation"(libs.semantica.syntax.icu)
     "probePaperImplementation"(libs.semantica.format.adventure.v5) { exclude(group = "net.kyori") }
@@ -52,10 +53,12 @@ dependencies {
     "probeVelocityCompileOnly"(libs.velocity)
 
     anvilCompileOnly(libs.lombok)
+
     anvilRuntimeOnly(libs.anvil.protocol.mcprotocol)
     // The database and Redis run in Docker containers beside the servers.
     anvilRuntimeOnly(libs.docker.java.core)
     anvilRuntimeOnly(libs.docker.java.transport)
+
     anvilAnnotationProcessor(libs.lombok)
 }
 

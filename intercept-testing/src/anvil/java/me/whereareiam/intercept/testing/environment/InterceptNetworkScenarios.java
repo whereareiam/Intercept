@@ -75,9 +75,9 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 
 	private static MinecraftServer paper(String name, InterceptNetwork network) {
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
-				.asset(asset("packetevents-paper", AssetSource.artifact("packetevents-paper"), Path.of("plugins", "packetevents.jar")))
-				.asset(asset("intercept-paper", AssetSource.artifact("intercept-paper"), Path.of("plugins", "Intercept.jar")))
-				.asset(asset("probe-paper", AssetSource.artifact("probe-paper"), Path.of("plugins", "probe.jar")))
+				.asset(artifact("packetevents-paper", Path.of("plugins", "packetevents.jar")))
+				.asset(artifact("intercept-paper", Path.of("plugins", "Intercept.jar")))
+				.asset(artifact("probe-paper", Path.of("plugins", "probe.jar")))
 				.cache(libraries(network));
 
 		return server(name, Platforms.PAPER, PAPER)
@@ -94,9 +94,9 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 	// from that address. Without the limit, a second player can join as soon as the first one is in.
 	private static MinecraftProxy velocity(String name, String lobby, InterceptNetwork network) {
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
-				.asset(asset("packetevents-velocity", AssetSource.artifact("packetevents-velocity"), Path.of("plugins", "packetevents.jar")))
-				.asset(asset("intercept-velocity", AssetSource.artifact("intercept-velocity"), Path.of("plugins", "Intercept.jar")))
-				.asset(asset("probe-velocity", AssetSource.artifact("probe-velocity"), Path.of("plugins", "probe.jar")))
+				.asset(artifact("packetevents-velocity", Path.of("plugins", "packetevents.jar")))
+				.asset(artifact("intercept-velocity", Path.of("plugins", "Intercept.jar")))
+				.asset(artifact("probe-velocity", Path.of("plugins", "probe.jar")))
 				.cache(libraries(network));
 
 		return MinecraftProxy.builder()
@@ -112,8 +112,8 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 
 	private static MinecraftServer neoforge(String name, InterceptNetwork network) {
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
-				.asset(asset("intercept-neoforge", AssetSource.artifact("intercept-neoforge"), Path.of("mods", "intercept.jar")))
-				.asset(asset("probe-neoforge", AssetSource.artifact("probe-neoforge"), Path.of("mods", "probe.jar")));
+				.asset(artifact("intercept-neoforge", Path.of("mods", "intercept.jar")))
+				.asset(artifact("probe-neoforge", Path.of("mods", "probe.jar")));
 
 		return server(name, Platforms.NEOFORGE, NEOFORGE)
 				.workspace(intercept(plan, name, network).build())
@@ -145,7 +145,11 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 	}
 
 	// Intercept's configuration files and the local texts of Texts, in the platform's folder.
-	private static WorkspacePlan.WorkspacePlanBuilder intercept(WorkspacePlan.WorkspacePlanBuilder plan, String instance, InterceptNetwork network) {
+	private static WorkspacePlan.WorkspacePlanBuilder intercept(
+			WorkspacePlan.WorkspacePlanBuilder plan,
+			String instance,
+			InterceptNetwork network
+	) {
 		Path folder = network.platform().getFolder();
 		String settings = SETTINGS.formatted(instance) + Bundles.settings(network.remote());
 
@@ -162,6 +166,10 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 
 	private static String remoteName(InterceptNetwork network) {
 		return network.remote() == RemoteBundles.NONE ? "" : "-remote-" + network.remote().name().toLowerCase(Locale.ROOT);
+	}
+
+	private static WorkspaceAsset artifact(String name, Path target) {
+		return asset(name, AssetSource.artifact(name), target);
 	}
 
 	private static WorkspaceAsset asset(String group, AssetSource source, Path target) {
