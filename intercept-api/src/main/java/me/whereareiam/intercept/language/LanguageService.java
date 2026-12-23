@@ -15,10 +15,10 @@ import java.util.UUID;
  */
 public interface LanguageService {
 	/**
-	 * Returns the language a player chose.
+	 * Returns the language a player on this instance chose.
 	 *
 	 * @param uniqueId the player
-	 * @return the chosen language, or empty when the player follows their client
+	 * @return the chosen language, or empty when the player follows their client or is not on this instance
 	 */
 	@NotNull Optional<Locale> chosen(@NotNull UUID uniqueId);
 
@@ -50,14 +50,22 @@ public interface LanguageService {
 	void reset(@NotNull UUID uniqueId);
 
 	/**
-	 * Reads a player's stored choice into this instance before they join.
+	 * Reads a player's stored choice into this instance before they join, and from then on follows the choices they
+	 * make on other instances.
+	 *
+	 * <p>Two connections of one player can overlap, as when they join again before their old connection has ended. So a
+	 * platform loads the choice once for every connection and calls {@link #unload(UUID)} once when that connection has
+	 * ended, whether the choice could be read or not. The player is forgotten with their last connection.</p>
+	 *
+	 * <p>This waits for the database, so a platform calls it on another thread than the server's. A choice that is made
+	 * in the meantime is kept, as it is newer than the stored one.</p>
 	 *
 	 * @param uniqueId the player
 	 */
 	void load(@NotNull UUID uniqueId);
 
 	/**
-	 * Forgets a player who left this instance.
+	 * Tells this instance that a connection the player's choice was loaded for has ended.
 	 *
 	 * @param uniqueId the player
 	 */

@@ -28,6 +28,8 @@ dependencies {
 
     attache(libs.cloud.paper)
     attache(libs.semantica.format.adventure.v5)
+
+    testImplementation(libs.paper)
 }
 
 // Semantica's format of Adventure 5, which Paper runs, relocated like the semantica libraries of intercept-common.

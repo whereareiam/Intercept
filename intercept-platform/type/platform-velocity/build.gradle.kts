@@ -25,6 +25,8 @@ dependencies {
 
     attache(libs.cloud.velocity)
     attache(libs.semantica.format.adventure.v5)
+
+    testImplementation(libs.velocity)
 }
 
 // Semantica's format of Adventure 5, which Velocity runs, relocated like the semantica libraries of intercept-common.
