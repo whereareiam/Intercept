@@ -13,7 +13,7 @@ public enum Surface {
 	 */
 	ACTION_BAR,
 	/**
-	 * The reason shown when a player is disconnected.
+	 * The reason shown when a player is kicked or their login is refused.
 	 */
 	KICK
 }

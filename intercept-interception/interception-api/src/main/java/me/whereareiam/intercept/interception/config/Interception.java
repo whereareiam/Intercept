@@ -19,7 +19,7 @@ public class Interception {
 	private @NotNull MessageKind chat = new MessageKind();
 	@Comment("Messages above the hotbar.")
 	private @NotNull MessageKind actionBar = new MessageKind();
-	@Comment("The reason shown when a player is kicked; the reason a login is refused with is never changed.")
+	@Comment("The reason shown when a player is kicked or their login is refused.")
 	private @NotNull MessageKind kick = new MessageKind();
 
 	/**

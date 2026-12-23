@@ -19,7 +19,7 @@ import java.util.List;
 public class Settings {
 	@Comment("A name for this instance in logs; empty uses a random one.")
 	private @NotNull String instance = "";
-	@Comment("The language of players who choose none and whose client's language has no translation.")
+	@Comment("The language of a text that has none in the player's, and of a login refused to someone who never played here.")
 	private @NotNull String defaultLanguage = "en";
 	@Comment("The languages players may choose, as language tags.")
 	private @NotNull List<String> languages = new ArrayList<>(List.of("en"));
