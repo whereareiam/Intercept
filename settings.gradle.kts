@@ -5,10 +5,15 @@ pluginManagement {
     includeBuild("build-logic")
 
     repositories {
-        mavenLocal()
+        // Only these two have the artifacts of me.whereareiam, so no other repository is asked for them: Maven Central,
+        // and with it the Plugin Portal, at times refuses a CI machine, and Gradle ends its search at one that does.
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
+
         gradlePluginPortal()
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://maven.neoforged.net/releases")
     }
 }
@@ -21,9 +26,12 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
     repositories {
-        mavenLocal()
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
+
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://repo.codemc.io/repository/maven-releases/")
         maven("https://repo.extendedclip.com/releases/")

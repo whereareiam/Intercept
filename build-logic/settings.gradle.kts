@@ -4,15 +4,19 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
     }
 }
 
 dependencyResolutionManagement {
     repositories {
+        // As in Intercept's own settings, only the registry is asked for the artifacts of me.whereareiam.
+        exclusiveContent {
+            forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
+
         gradlePluginPortal()
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
     }
 
     versionCatalogs {
