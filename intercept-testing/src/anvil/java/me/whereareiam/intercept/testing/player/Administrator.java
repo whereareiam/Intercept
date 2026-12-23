@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * What an administrator does on one instance of a test network: edits Intercept's files, publishes them and runs
- * console commands, and has a plugin without translations send players a system message.
+ * console commands, and has a plugin without translations send players a system message or kick them.
  *
  * <pre>{@code
  * Administrator.on(anvil, InterceptNetwork.A)
@@ -97,6 +97,18 @@ public final class Administrator {
 	 */
 	public Administrator tell(String receivers, String text) {
 		run(platform.sender(instance), "tellraw " + receivers + " \"" + text + "\"");
+		return this;
+	}
+
+	/**
+	 * Kicks a player from the instance itself, or on Velocity from the server behind the proxy.
+	 *
+	 * @param player the player's name
+	 * @param reason why, as a plugin without translations would write it
+	 * @return this administrator
+	 */
+	public Administrator kick(String player, String reason) {
+		run(platform.sender(instance), "kick " + player + " " + reason);
 		return this;
 	}
 
