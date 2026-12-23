@@ -17,6 +17,8 @@ dependencies {
     // The game brings its own Gson.
     compileOnly(libs.adventure.gson) { exclude(group = "com.google.code.gson") }
 
+    testImplementation(projects.interceptInterceptionApi)
     testImplementation(projects.interceptionLibraryCommon)
+    testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.adventure.gson) { exclude(group = "com.google.code.gson") }
 }
