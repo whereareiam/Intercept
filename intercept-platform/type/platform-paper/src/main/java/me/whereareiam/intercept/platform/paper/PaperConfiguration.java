@@ -44,6 +44,7 @@ public final class PaperConfiguration extends PlatformConfiguration {
 		Multibinder<PacketListener> listeners = Multibinder.newSetBinder(binder(), PacketListener.class);
 		listeners.addBinding().to(ClientLocales.class);
 		listeners.addBinding().to(MessagePacketListener.class);
+		listeners.addBinding().to(RefusedLogins.class);
 	}
 
 	@Override

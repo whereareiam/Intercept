@@ -1,0 +1,100 @@
+package me.whereareiam.intercept.platform.paper;
+
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.PacketEventsAPI;
+import com.github.retrooper.packetevents.event.UserDisconnectEvent;
+import com.github.retrooper.packetevents.protocol.player.User;
+import io.papermc.paper.connection.PlayerLoginConnection;
+import me.whereareiam.intercept.interception.library.OutgoingMessages;
+import me.whereareiam.intercept.language.LanguageService;
+import net.kyori.adventure.text.Component;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.plugin.Plugin;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
+import java.util.UUID;
+
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * How a login's end is learned from PacketEvents. That the reason is translated in the packet is for the live scenarios.
+ */
+@ExtendWith(MockitoExtension.class)
+class RefusedLoginsTest {
+	private static final UUID ALICE = UUID.randomUUID();
+	private static final Object CHANNEL = new Object();
+	private static final SocketAddress FROM_HOME = new InetSocketAddress(InetAddress.getLoopbackAddress(), 50001);
+
+	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
+	private PacketEventsAPI<Object> packetEvents;
+	@Mock
+	private Plugin plugin;
+	@Mock
+	private LanguageService languages;
+	@Mock
+	private OutgoingMessages<Component> messages;
+	@Mock
+	private PlayerLoginConnection connection;
+	@Mock
+	private User user;
+
+	private RefusedLogins logins;
+
+	@BeforeEach
+	void start() {
+		PacketEvents.setAPI(packetEvents);
+		lenient().when(packetEvents.getNettyManager().getChannelOperator().remoteAddress(CHANNEL)).thenReturn(FROM_HOME);
+		lenient().when(user.getChannel()).thenReturn(CHANNEL);
+		lenient().when(connection.getAddress()).thenReturn(FROM_HOME);
+
+		PaperPlayers players = new PaperPlayers(plugin, languages);
+		logins = new RefusedLogins(messages, players);
+		logIn(players);
+	}
+
+	@AfterEach
+	void stop() {
+		PacketEvents.setAPI(null);
+	}
+
+	@Test
+	void aLoginThatEndsBeforeItSucceedsIsForgotten() {
+		logins.onUserDisconnect(new UserDisconnectEvent(user));
+
+		verify(languages).unload(ALICE);
+	}
+
+	// PacketEvents tells it as soon as the connection is closed, when the player has yet to quit.
+	@Test
+	void theEndOfAPlayerWhoCameInIsLeftToPaper() {
+		when(user.getUUID()).thenReturn(ALICE);
+
+		logins.onUserDisconnect(new UserDisconnectEvent(user));
+
+		verify(languages, never()).unload(ALICE);
+	}
+
+	// Leaves the connection closed, as it is when PacketEvents tells of its end.
+	private void logIn(PaperPlayers players) {
+		AsyncPlayerPreLoginEvent event = mock(AsyncPlayerPreLoginEvent.class);
+		when(event.getUniqueId()).thenReturn(ALICE);
+		when(event.getConnection()).thenReturn(connection);
+		when(connection.isConnected()).thenReturn(true);
+		players.onPreLogin(event);
+
+		lenient().when(connection.isConnected()).thenReturn(false);
+	}
+}
