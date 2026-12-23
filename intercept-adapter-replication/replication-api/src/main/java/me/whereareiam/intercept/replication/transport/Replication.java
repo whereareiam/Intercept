@@ -13,7 +13,10 @@ import org.jetbrains.annotations.NotNull;
 @Setter
 @ToString
 public class Replication {
-	@Comment("Whether to tell the other servers about publications, reloads and language choices at once. Without it they notice publications when they poll.")
+	@Comment({
+			"Whether to tell the other servers about publications, reloads and language choices at once.",
+			"Without it they notice publications when they poll."
+	})
 	private boolean enabled;
 	private @NotNull String host = "localhost";
 	private int port = 6379;

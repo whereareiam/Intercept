@@ -73,7 +73,7 @@ public final class TransportReplicationService implements ReplicationService, Ru
 		if (current == null) return;
 
 		try {
-			current.send(MessageCodec.encode(instance, message));
+			current.send(MessageLineMapper.toLine(instance, message));
 		} catch (TransportException failure) {
 			logger.log(Level.WARNING, "Cannot replicate " + message, failure);
 		}
@@ -87,11 +87,11 @@ public final class TransportReplicationService implements ReplicationService, Ru
 
 	private void receive(String line) {
 		try {
-			MessageCodec.Decoded decoded = MessageCodec.decode(line);
-			if (decoded == null || decoded.instance().equals(instance)) return;
+			ReceivedMessage received = MessageLineMapper.fromLine(line);
+			if (received == null || received.getInstance().equals(instance)) return;
 
-			listeners.getOrDefault(decoded.message().getClass(), List.of())
-					.forEach(listener -> listener.accept(decoded.message()));
+			listeners.getOrDefault(received.getMessage().getClass(), List.of())
+					.forEach(listener -> listener.accept(received.getMessage()));
 		} catch (RuntimeException failure) {
 			// The transport's thread would end with this message, and with it everything the network sends later.
 			logger.log(Level.WARNING, "Cannot handle the replicated message " + line, failure);
