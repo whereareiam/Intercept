@@ -37,14 +37,15 @@ public final class Intercept {
 	 * in reverse and the failure is passed on.
 	 */
 	public synchronized void start() {
+		boolean complete = false;
 		try {
 			for (RuntimeLifecycle lifecycle : lifecycles) {
 				started.add(lifecycle);
 				lifecycle.initialize();
 			}
-		} catch (RuntimeException | Error failure) {
-			stop();
-			throw failure;
+			complete = true;
+		} finally {
+			if (!complete) stop();
 		}
 	}
 

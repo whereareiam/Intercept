@@ -19,6 +19,7 @@ dependencies {
 
     // The catalog takes semantica's Adventure format from its platform; the tests use the one of Paper and Velocity.
     testImplementation(projects.interceptPlatform.common)
+    testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.semantica.format.adventure.v5)
 }
 

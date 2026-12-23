@@ -2,6 +2,7 @@ package me.whereareiam.intercept.common.api;
 
 import me.whereareiam.intercept.InterceptAPI;
 import me.whereareiam.intercept.common.Intercept;
+import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.StartupPhase;
@@ -13,17 +14,17 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
 
 @DisplayName("Intercept's API in its lifecycle")
 class ApiLifecycleTest {
-	private final LanguageService languages = mock(LanguageService.class);
+	private final LanguageService languages = new InMemoryLanguageService(Locale.ENGLISH);
 	private final DefaultInterceptAPI api = new DefaultInterceptAPI(languages);
 	private final List<String> seen = new ArrayList<>();
 

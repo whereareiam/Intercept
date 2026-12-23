@@ -3,7 +3,6 @@ package me.whereareiam.intercept.common.language;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.common.translation.DefaultTranslationService;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
@@ -32,7 +31,7 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 	private final @NotNull ReportedLanguageWriter writer;
 	private final @NotNull LanguageApplier applier;
 	private final @NotNull ReplicationService replication;
-	private final @NotNull DefaultTranslationService translations;
+	private final @NotNull ConfiguredLanguages languages;
 	private final Map<UUID, Known> players = new ConcurrentHashMap<>();
 	// Puts what is learned about a choice in order: while the store is read, a newer choice can be made or arrive.
 	private final AtomicLong clock = new AtomicLong();
@@ -108,12 +107,12 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 
 	@Override
 	public @NotNull Set<Locale> available() {
-		return translations.languages();
+		return languages.available();
 	}
 
 	@Override
 	public @NotNull Locale defaultLanguage() {
-		return translations.defaultLanguage();
+		return languages.defaultLanguage();
 	}
 
 	// Another instance stored the choice already; this one only follows it for a player who is here.

@@ -1,69 +1,66 @@
 package me.whereareiam.intercept.common.language;
 
-import me.whereareiam.intercept.common.translation.DefaultTranslationService;
-import me.whereareiam.intercept.language.LanguageApplier;
+import me.whereareiam.intercept.model.config.Settings;
 import me.whereareiam.intercept.model.replication.LanguageChosen;
-import me.whereareiam.intercept.persistence.LanguageStore;
+import me.whereareiam.intercept.persistence.InMemoryLanguageStore;
+import me.whereareiam.intercept.persistence.InMemoryLanguageStore.Report;
 import me.whereareiam.intercept.persistence.LanguageStore.Stored;
-import me.whereareiam.intercept.replication.ReplicationService;
+import me.whereareiam.intercept.replication.RecordingReplicationService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.Timeout;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@Timeout(10)
 class DefaultLanguageServiceTest {
 	private static final UUID ALICE = UUID.randomUUID();
+	private static final UUID BOB = UUID.randomUUID();
 	private static final Locale ENGLISH = Locale.ENGLISH;
 	private static final Locale GERMAN = Locale.GERMAN;
 	private static final Locale FRENCH = Locale.FRENCH;
 
-	@Mock
-	private LanguageStore store;
-	@Mock
-	private ReportedLanguageWriter writer;
-	@Mock
-	private LanguageApplier applier;
-	@Mock
-	private ReplicationService replication;
-	@Mock
-	private DefaultTranslationService translations;
-	@Captor
-	private ArgumentCaptor<Consumer<LanguageChosen>> replicated;
-
-	private DefaultLanguageService languages;
+	private final InMemoryLanguageStore store = new InMemoryLanguageStore();
+	private final ReportedLanguageWriter writer = new ReportedLanguageWriter(store, Logger.getAnonymousLogger());
+	private final RecordingReplicationService replication = new RecordingReplicationService();
+	private final Map<UUID, Locale> applied = new HashMap<>();
+	private final Settings settings = new Settings();
+	private final DefaultLanguageService languages = new DefaultLanguageService(
+			store,
+			writer,
+			applied::put,
+			replication,
+			new ConfiguredLanguages(() -> settings)
+	);
 
 	@BeforeEach
 	void start() {
-		lenient().when(translations.languages()).thenReturn(Set.of(ENGLISH, GERMAN));
-		lenient().when(translations.defaultLanguage()).thenReturn(ENGLISH);
-		lenient().when(store.find(ALICE)).thenReturn(Stored.NOTHING);
-		languages = new DefaultLanguageService(store, writer, applier, replication, translations);
+		settings.setDefaultLanguage("en");
+		settings.setLanguages(List.of("en", "de"));
+
+		writer.initialize();
 		languages.initialize();
+	}
+
+	@AfterEach
+	void stop() {
+		languages.shutdown();
+		writer.shutdown();
 	}
 
 	@Test
 	void aLoadedPlayerHasTheStoredChoice() {
-		when(store.find(ALICE)).thenReturn(choice(GERMAN));
+		store.saveChoice(ALICE, GERMAN);
 
 		languages.load(ALICE);
 
@@ -87,7 +84,7 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aPlayerSeesTheLanguageOfTheirLastVisitUntilTheirClientReportsOne() {
-		when(store.find(ALICE)).thenReturn(new Stored(null, FRENCH));
+		store.saveReported(ALICE, FRENCH);
 
 		languages.load(ALICE);
 		assertEquals(FRENCH, languages.effective(ALICE));
@@ -96,25 +93,29 @@ class DefaultLanguageServiceTest {
 		assertEquals(GERMAN, languages.effective(ALICE));
 	}
 
+	// Reported languages are stored in the order they came in, so one of Alice's would be stored before Bob's.
 	@Test
-	void aReportedLanguageIsStoredOnlyWhenItIsAnotherOne() {
-		when(store.find(ALICE)).thenReturn(new Stored(null, FRENCH));
+	void aReportedLanguageIsStoredOnlyWhenItIsAnotherOne() throws Exception {
 		languages.load(ALICE);
+		languages.load(BOB);
+		languages.report(ALICE, FRENCH);
+		assertEquals(new Report(ALICE, FRENCH), store.getReports().take());
 
 		languages.report(ALICE, FRENCH);
-		verifyNoInteractions(writer);
+		languages.unload(ALICE);
+		languages.load(ALICE);
+		languages.report(ALICE, FRENCH);
+		languages.report(BOB, FRENCH);
+		assertEquals(new Report(BOB, FRENCH), store.getReports().take());
 
 		languages.report(ALICE, GERMAN);
-		languages.report(ALICE, GERMAN);
-		verify(writer).write(ALICE, GERMAN);
+		assertEquals(new Report(ALICE, GERMAN), store.getReports().take());
 	}
 
 	@Test
 	void aLanguageReportedDuringTheReadIsKept() {
-		when(store.find(ALICE)).thenAnswer(read -> {
-			languages.report(ALICE, GERMAN);
-			return new Stored(null, FRENCH);
-		});
+		store.saveReported(ALICE, FRENCH);
+		store.duringNextRead(() -> languages.report(ALICE, GERMAN));
 
 		languages.load(ALICE);
 
@@ -122,16 +123,20 @@ class DefaultLanguageServiceTest {
 	}
 
 	@Test
-	void theLanguageOfAPlayerWhoIsElsewhereIsIgnored() {
+	void theLanguageOfAPlayerWhoIsElsewhereIsIgnored() throws Exception {
+		languages.load(BOB);
+
 		languages.report(ALICE, GERMAN);
+		languages.report(BOB, GERMAN);
 
 		assertEquals(ENGLISH, languages.effective(ALICE));
-		verifyNoInteractions(writer);
+		assertEquals(new Report(BOB, GERMAN), store.getReports().take());
 	}
 
 	@Test
 	void aPlayerIsForgottenWithTheirConnection() {
-		when(store.find(ALICE)).thenReturn(new Stored(GERMAN, FRENCH));
+		store.saveChoice(ALICE, GERMAN);
+		store.saveReported(ALICE, FRENCH);
 		languages.load(ALICE);
 
 		languages.unload(ALICE);
@@ -142,7 +147,7 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aPlayerWhoJoinsAgainKeepsTheirChoiceWhenTheOldConnectionEnds() {
-		when(store.find(ALICE)).thenReturn(choice(GERMAN));
+		store.saveChoice(ALICE, GERMAN);
 		languages.load(ALICE);
 		languages.load(ALICE);
 
@@ -155,9 +160,10 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aPlayerWhoJoinsAgainHasTheChoiceTheyStoredMeanwhile() {
-		when(store.find(ALICE)).thenReturn(choice(ENGLISH), choice(GERMAN));
-
+		store.saveChoice(ALICE, ENGLISH);
 		languages.load(ALICE);
+		store.saveChoice(ALICE, GERMAN);
+
 		languages.load(ALICE);
 
 		assertChosen(GERMAN);
@@ -165,10 +171,8 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aChoiceFromAnotherInstanceIsKeptWhenItArrivesDuringTheRead() {
-		when(store.find(ALICE)).thenAnswer(read -> {
-			replicate(GERMAN);
-			return choice(ENGLISH);
-		});
+		store.saveChoice(ALICE, ENGLISH);
+		store.duringNextRead(() -> replication.receive(new LanguageChosen(ALICE, GERMAN)));
 
 		languages.load(ALICE);
 
@@ -177,10 +181,8 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aResetFromAnotherInstanceIsKeptWhenItArrivesDuringTheRead() {
-		when(store.find(ALICE)).thenAnswer(read -> {
-			replicate(null);
-			return choice(GERMAN);
-		});
+		store.saveChoice(ALICE, GERMAN);
+		store.duringNextRead(() -> replication.receive(new LanguageChosen(ALICE, null)));
 
 		languages.load(ALICE);
 
@@ -189,10 +191,7 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aChoiceMadeDuringTheReadIsKept() {
-		when(store.find(ALICE)).thenAnswer(read -> {
-			languages.choose(ALICE, GERMAN);
-			return Stored.NOTHING;
-		});
+		store.duringNextRead(() -> languages.choose(ALICE, GERMAN));
 
 		languages.load(ALICE);
 
@@ -201,10 +200,11 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aReadThatBeganLaterIsNotReplacedByAnEarlierOne() {
-		when(store.find(ALICE)).thenAnswer(earlier -> {
+		store.saveChoice(ALICE, ENGLISH);
+		store.duringNextRead(() -> {
+			store.saveChoice(ALICE, GERMAN);
 			languages.load(ALICE);
-			return choice(ENGLISH);
-		}).thenReturn(choice(GERMAN));
+		});
 
 		languages.load(ALICE);
 
@@ -213,10 +213,8 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aReadThatOutlastsTheConnectionLeavesNothing() {
-		when(store.find(ALICE)).thenAnswer(read -> {
-			languages.unload(ALICE);
-			return choice(GERMAN);
-		});
+		store.saveChoice(ALICE, GERMAN);
+		store.duringNextRead(() -> languages.unload(ALICE));
 
 		languages.load(ALICE);
 
@@ -225,7 +223,9 @@ class DefaultLanguageServiceTest {
 
 	@Test
 	void aPlayerWhoseLanguagesCannotBeReadIsFollowedAllTheSame() {
-		when(store.find(ALICE)).thenThrow(new IllegalStateException("The database is down"));
+		store.duringNextRead(() -> {
+			throw new IllegalStateException("The database is down");
+		});
 
 		assertThrows(IllegalStateException.class, () -> languages.load(ALICE));
 		assertNothingChosen();
@@ -233,17 +233,17 @@ class DefaultLanguageServiceTest {
 		languages.report(ALICE, FRENCH);
 		assertEquals(FRENCH, languages.effective(ALICE));
 
-		replicate(GERMAN);
+		replication.receive(new LanguageChosen(ALICE, GERMAN));
 		assertChosen(GERMAN);
-		verify(applier).apply(ALICE, GERMAN);
+		assertEquals(Map.of(ALICE, GERMAN), applied);
 	}
 
 	@Test
 	void aChoiceOfAPlayerWhoIsElsewhereIsIgnored() {
-		replicate(GERMAN);
+		replication.receive(new LanguageChosen(ALICE, GERMAN));
 
 		assertNothingChosen();
-		verifyNoInteractions(applier);
+		assertEquals(Map.of(), applied);
 	}
 
 	@Test
@@ -251,8 +251,8 @@ class DefaultLanguageServiceTest {
 		languages.choose(ALICE, GERMAN);
 
 		assertNothingChosen();
-		verify(store).saveChoice(ALICE, GERMAN);
-		verify(replication).publish(new LanguageChosen(ALICE, GERMAN));
+		assertEquals(new Stored(GERMAN, null), store.find(ALICE));
+		assertEquals(List.of(new LanguageChosen(ALICE, GERMAN)), replication.getPublished());
 	}
 
 	@Test
@@ -262,9 +262,9 @@ class DefaultLanguageServiceTest {
 		languages.choose(ALICE, GERMAN);
 
 		assertChosen(GERMAN);
-		verify(store).saveChoice(ALICE, GERMAN);
-		verify(applier).apply(ALICE, GERMAN);
-		verify(replication).publish(new LanguageChosen(ALICE, GERMAN));
+		assertEquals(new Stored(GERMAN, null), store.find(ALICE));
+		assertEquals(Map.of(ALICE, GERMAN), applied);
+		assertEquals(List.of(new LanguageChosen(ALICE, GERMAN)), replication.getPublished());
 	}
 
 	@Test
@@ -272,16 +272,7 @@ class DefaultLanguageServiceTest {
 		assertThrows(IllegalArgumentException.class, () -> languages.choose(ALICE, FRENCH));
 
 		assertNothingChosen();
-		verify(store, never()).saveChoice(any(), any());
-	}
-
-	private void replicate(Locale language) {
-		verify(replication).subscribe(eq(LanguageChosen.class), replicated.capture());
-		replicated.getValue().accept(new LanguageChosen(ALICE, language));
-	}
-
-	private static Stored choice(Locale language) {
-		return new Stored(language, null);
+		assertEquals(Stored.NOTHING, store.find(ALICE));
 	}
 
 	private void assertChosen(Locale language) {

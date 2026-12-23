@@ -1,13 +1,12 @@
 package me.whereareiam.intercept.common.language;
 
-import me.whereareiam.intercept.persistence.LanguageStore;
-import org.jetbrains.annotations.NotNull;
+import me.whereareiam.intercept.persistence.InMemoryLanguageStore;
+import me.whereareiam.intercept.persistence.InMemoryLanguageStore.Report;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -26,9 +25,11 @@ class ReportedLanguageWriterTest {
 	private static final UUID ALICE = UUID.randomUUID();
 	private static final UUID BOB = UUID.randomUUID();
 
-	private final SlowStore store = new SlowStore();
+	private final InMemoryLanguageStore store = new InMemoryLanguageStore();
 	private final BlockingQueue<LogRecord> warnings = new LinkedBlockingQueue<>();
 	private final ReportedLanguageWriter writer = new ReportedLanguageWriter(store, logger());
+	private final Semaphore asked = new Semaphore(0);
+	private final Semaphore answers = new Semaphore(0);
 
 	@BeforeEach
 	void start() {
@@ -37,59 +38,71 @@ class ReportedLanguageWriterTest {
 
 	@AfterEach
 	void stop() {
-		store.answers.release(100);
+		answers.release();
 		writer.shutdown();
 	}
 
 	@Test
 	void whoReportsALanguageDoesNotWaitForTheDatabase() throws Exception {
+		slowDownTheNextWrite();
 		writer.write(ALICE, Locale.GERMAN);
-		assertTrue(store.stored.isEmpty());
+		assertTrue(store.getReports().isEmpty());
 
-		store.answers.release();
-		assertEquals(ALICE + " de", store.stored.take());
+		answers.release();
+		assertEquals(new Report(ALICE, Locale.GERMAN), store.getReports().take());
 	}
 
 	@Test
 	void onlyTheNewestOfTheLanguagesThatWaitIsStored() throws Exception {
+		slowDownTheNextWrite();
 		writer.write(BOB, Locale.FRENCH);
-		store.asked.acquire();
+		asked.acquire();
 		writer.write(ALICE, Locale.ENGLISH);
 		writer.write(ALICE, Locale.FRENCH);
 		writer.write(ALICE, Locale.GERMAN);
 
-		store.answers.release(4);
-		assertEquals(BOB + " fr", store.stored.take());
-		assertEquals(ALICE + " de", store.stored.take());
+		answers.release();
+		assertEquals(new Report(BOB, Locale.FRENCH), store.getReports().take());
+		assertEquals(new Report(ALICE, Locale.GERMAN), store.getReports().take());
 
 		writer.shutdown();
-		assertTrue(store.stored.isEmpty());
+		assertTrue(store.getReports().isEmpty());
 	}
 
 	@Test
 	void aLanguageThatCannotBeStoredIsLoggedAndTheNextOneIsStored() throws Exception {
-		store.failures.add(new IllegalStateException("The database is down"));
-		store.answers.release(2);
+		store.duringNextReport(() -> {
+			throw new IllegalStateException("The database is down");
+		});
 
 		writer.write(ALICE, Locale.GERMAN);
 		assertEquals("The database is down", warnings.take().getThrown().getCause().getMessage());
 
 		writer.write(ALICE, Locale.FRENCH);
-		assertEquals(ALICE + " fr", store.stored.take());
+		assertEquals(new Report(ALICE, Locale.FRENCH), store.getReports().take());
 	}
 
 	@Test
 	void theWriteUnderWayEndsBeforeInterceptHasStopped() throws Exception {
+		slowDownTheNextWrite();
 		writer.write(ALICE, Locale.GERMAN);
-		store.asked.acquire();
+		asked.acquire();
 		Thread.ofVirtual().start(() -> {
 			pause();
-			store.answers.release();
+			answers.release();
 		});
 
 		writer.shutdown();
 
-		assertEquals(List.of(ALICE + " de"), new ArrayList<>(store.stored));
+		assertEquals(List.of(new Report(ALICE, Locale.GERMAN)), List.copyOf(store.getReports()));
+	}
+
+	// The database takes its time: the write waits until the test lets it answer.
+	private void slowDownTheNextWrite() {
+		store.duringNextReport(() -> {
+			asked.release();
+			answers.acquireUninterruptibly();
+		});
 	}
 
 	private static void pause() {
@@ -119,41 +132,5 @@ class ReportedLanguageWriterTest {
 		});
 
 		return logger;
-	}
-
-	/**
-	 * A database that takes its time: every write waits until the test lets it answer.
-	 */
-	private static final class SlowStore implements LanguageStore {
-		private final BlockingQueue<String> stored = new LinkedBlockingQueue<>();
-		private final BlockingQueue<RuntimeException> failures = new LinkedBlockingQueue<>();
-		private final Semaphore asked = new Semaphore(0);
-		private final Semaphore answers = new Semaphore(0);
-
-		@Override
-		public void saveReported(@NotNull UUID uniqueId, @NotNull Locale language) {
-			asked.release();
-			answers.acquireUninterruptibly();
-
-			RuntimeException failure = failures.poll();
-			if (failure != null) throw failure;
-
-			stored.add(uniqueId + " " + language.toLanguageTag());
-		}
-
-		@Override
-		public @NotNull Stored find(@NotNull UUID uniqueId) {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public void saveChoice(@NotNull UUID uniqueId, @NotNull Locale language) {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public void deleteChoice(@NotNull UUID uniqueId) {
-			throw new UnsupportedOperationException();
-		}
 	}
 }
