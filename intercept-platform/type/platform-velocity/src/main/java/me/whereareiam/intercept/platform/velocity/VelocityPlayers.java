@@ -21,8 +21,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Reads a player's languages while they log in, sets the chosen one as their effective locale once they are in, takes
- * the one their client reports, and forgets them when their connection has ended.
+ * Reads a player's languages while they log in, so even the reason of a refused login can be translated, sets the chosen
+ * one as their effective locale once they are in, takes the one their client reports, and forgets them when their
+ * connection has ended.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -50,8 +51,6 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 
 	@Subscribe(order = PostOrder.LAST)
 	public void onLogin(LoginEvent event) {
-		if (!event.getResult().isAllowed()) return;
-
 		try {
 			languages.load(event.getPlayer().getUniqueId());
 		} finally {
