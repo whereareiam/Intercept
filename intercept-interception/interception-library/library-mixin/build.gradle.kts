@@ -1,10 +1,5 @@
 plugins {
-    id("module-java")
-    id("net.neoforged.moddev")
-}
-
-neoForge {
-    version = libs.versions.neoforge.get()
+    id("module-neoforge")
 }
 
 dependencies {

@@ -1,8 +1,8 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 plugins {
+    id("module-neoforge")
     id("packaging-platform-jar")
-    id("net.neoforged.moddev")
 }
 
 description = "Intercept on NeoForge: a server-side mod for Minecraft 1.21.1"
@@ -13,19 +13,14 @@ platform {
     bundled.set(false)
 }
 
-neoForge {
-    version = libs.versions.neoforge.get()
-}
-
 /**
  * The mod carries its libraries instead of loading them through Attache. Its private ones are shaded and relocated below
  * me.whereareiam.intercept.library, out of every other mod's way. Adventure and semantica's core and Adventure format
  * are nested jars instead (NeoForge's Jar-in-Jar): every mod that ships them shares one copy, so they share Adventure's
  * global translator and semantica's TextArgument, which Intercept's authority depends on.
  *
- * NeoForge loads only the highest version a mod nests, and adventure-platform-neoforge, which other mods nest, runs on
- * Adventure 4 only. So the mod nests Adventure 4 (adventure-neoforge in the catalog) and semantica's format for it, and
- * its platform configuration gives the catalog that format.
+ * NeoForge loads only the highest version a mod nests, so the mod nests the Adventure 4 it compiles against and
+ * semantica's format for it, and its platform configuration gives the catalog that format.
  */
 val nested = listOf(
     libs.adventure.asProvider(),
@@ -60,10 +55,6 @@ val gameLibraries = mapOf(
 configurations.configureEach {
     resolutionStrategy.eachDependency {
         gameLibraries["${requested.group}:${requested.name}"]?.let { useVersion(it) }
-
-        // The mod compiles against, nests and runs on Adventure 4, whichever Adventure the catalog names.
-        if (requested.group == "net.kyori" && requested.name.startsWith("adventure"))
-            useVersion(libs.versions.adventure.neoforge.get())
     }
 }
 

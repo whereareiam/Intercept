@@ -13,7 +13,9 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.shadow)
     implementation(libs.lombok.plugin)
+    implementation(libs.moddev)
+    implementation(libs.shadow)
+    implementation(libs.toolkit.architecture)
     implementation(libs.toolkit.publish.maven)
 }

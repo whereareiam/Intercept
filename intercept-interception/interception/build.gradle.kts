@@ -1,5 +1,5 @@
 plugins {
-    id("module-java")
+    id("module-assembly")
 }
 
 dependencies {
