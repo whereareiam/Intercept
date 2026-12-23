@@ -88,6 +88,60 @@ class DatabaseSharedStoreTest {
 
 	@ParameterizedTest
 	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void keysAndFilesThatDifferOnlyInCaseAreTwo(TestDatabase kind) {
+		DefaultDatabaseService database = kind.open(folder);
+		try {
+			DatabaseSharedStore store = new DatabaseSharedStore(database);
+
+			store.apply(new SharedChanges(
+					List.of(message("shop.Buy", "Buy"), message("shop.buy", "buy")),
+					List.of(),
+					List.of(new SharedRule("Shop.yml", "x: 1\n", "Alice", NOW), new SharedRule("shop.yml", "x: 2\n", "Alice", NOW)),
+					List.of()
+			));
+			store.apply(new SharedChanges(
+					List.of(),
+					List.of(new SharedChanges.MessageKey(Locale.ENGLISH, "shop.Buy")),
+					List.of(),
+					List.of("Shop.yml")
+			));
+
+			SharedSnapshot snapshot = store.load();
+			assertEquals(List.of("shop.buy"), snapshot.getMessages().stream().map(SharedMessage::getKey).toList());
+			assertEquals("buy", snapshot.getMessages().getFirst().getText());
+			assertEquals(List.of("shop.yml"), snapshot.getRules().stream().map(SharedRule::getPath).toList());
+			assertEquals("x: 2\n", snapshot.getRules().getFirst().getContent());
+		} finally {
+			database.shutdown();
+		}
+	}
+
+	@ParameterizedTest
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void aLongTextAndALongRuleFileAreStoredWhole(TestDatabase kind) {
+		DefaultDatabaseService database = kind.open(folder);
+		try {
+			DatabaseSharedStore store = new DatabaseSharedStore(database);
+			String text = "Ä long text. ".repeat(10_000);
+			String content = "# A long rule file\n".repeat(10_000);
+
+			store.apply(new SharedChanges(
+					List.of(message("shop.terms", text)),
+					List.of(),
+					List.of(new SharedRule("shop.yml", content, "Alice", NOW)),
+					List.of()
+			));
+
+			SharedSnapshot snapshot = store.load();
+			assertEquals(text, snapshot.getMessages().getFirst().getText());
+			assertEquals(content, snapshot.getRules().getFirst().getContent());
+		} finally {
+			database.shutdown();
+		}
+	}
+
+	@ParameterizedTest
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
 	void emptyChangesLeaveTheRevision(TestDatabase kind) {
 		DefaultDatabaseService database = kind.open(folder);
 		try {
