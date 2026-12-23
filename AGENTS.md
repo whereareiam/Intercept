@@ -98,7 +98,7 @@ Live tests:
 - Velocity has no login limit, because every simulated player has the same address and a second one could not join within three seconds of the first
 - Paper and Velocity keep the libraries Intercept downloads between runs (`~/.anvil`): without them Intercept does not start, and Maven Central at times refuses a CI machine
 - `fixture/` holds the texts every network starts with and the remote bundles
-- the Paper and NeoForge networks have the probe (`src/probePaper`, `src/probeNeoForge`), a plugin or mod as Intercept meets others: it turns a player away before they enter the world, and on Paper has its own semantica translator, to show the authority at work
+- every network has the probe (`src/probePaper`, `src/probeVelocity`, `src/probeNeoForge`), a plugin or mod as Intercept meets others: it turns a player away before they enter the world, on Velocity by a ban, and on Paper has its own semantica translator, to show the authority at work
 - a failed scenario keeps its network under `intercept-testing/build/anvil/`; read the `anvil-console.log` files there
 - add or update a scenario when a change affects what a player sees
 

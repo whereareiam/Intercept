@@ -35,7 +35,8 @@ jobs:
       - name: Compile the project, its tests and scenarios
         run: >-
           ./gradlew --no-daemon testClasses assembleDistribution anvilClasses
-          :intercept-testing:probePaperJar :intercept-testing:probeNeoForgeJar
+          :intercept-testing:probePaperJar :intercept-testing:probeVelocityJar
+          :intercept-testing:probeNeoForgeJar
 
       # The marker scenarios run once on each platform, which starts every server the suites use, so Anvil saves
       # them and Intercept's libraries for the scenario jobs. A push that changes nothing these scenarios depend on
