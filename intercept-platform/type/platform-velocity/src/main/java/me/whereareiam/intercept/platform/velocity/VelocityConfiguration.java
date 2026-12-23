@@ -25,8 +25,9 @@ import org.slf4j.Logger;
 import java.nio.file.Path;
 
 /**
- * Velocity's part: the effective locale carries a player's chosen language, so the proxy renders keys in it; with
- * PacketEvents on the proxy, system messages passing through it are translated as well.
+ * Velocity's part: the effective locale carries a player's chosen language, so the proxy renders keys in it, and the
+ * reason a login is refused with is translated in Velocity's own events. With PacketEvents on the proxy, system messages
+ * passing through it are translated as well.
  */
 public final class VelocityConfiguration extends PlatformConfiguration {
 	private final Object plugin;
@@ -58,6 +59,7 @@ public final class VelocityConfiguration extends PlatformConfiguration {
 
 		Multibinder<RuntimeLifecycle> lifecycles = Multibinder.newSetBinder(binder(), RuntimeLifecycle.class);
 		lifecycles.addBinding().to(VelocityPlayers.class);
+		lifecycles.addBinding().to(RefusedLogins.class);
 		if (!proxy.getPluginManager().isLoaded("packetevents")) return;
 
 		lifecycles.addBinding().to(PacketEventsInterception.class);

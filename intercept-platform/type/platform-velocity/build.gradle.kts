@@ -26,6 +26,7 @@ dependencies {
     attache(libs.cloud.velocity)
     attache(libs.semantica.format.adventure.v5)
 
+    testImplementation(projects.interceptInterceptionApi)
     testImplementation(libs.velocity)
 }
 

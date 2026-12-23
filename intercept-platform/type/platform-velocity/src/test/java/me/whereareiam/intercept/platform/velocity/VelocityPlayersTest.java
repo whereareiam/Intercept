@@ -91,7 +91,17 @@ class VelocityPlayersTest {
 		players.onLogin(login);
 		players.onDisconnect(new DisconnectEvent(refused, LoginStatus.CANCELLED_BY_PROXY));
 
-		verify(languages).load(ALICE);
+		verify(languages, times(2)).load(ALICE);
+		verify(languages).unload(ALICE);
+	}
+
+	// Velocity refuses some logins itself, before it asks the plugins.
+	@Test
+	void theEndOfALoginThatNeverGotThatFarLeavesThePlayerWhoIsOn() {
+		players.onLogin(new LoginEvent(alice()));
+
+		players.onDisconnect(new DisconnectEvent(alice(), LoginStatus.CONFLICTING_LOGIN));
+
 		verify(languages, never()).unload(ALICE);
 	}
 
