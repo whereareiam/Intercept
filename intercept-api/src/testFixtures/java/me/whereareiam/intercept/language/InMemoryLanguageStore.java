@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.persistence;
+package me.whereareiam.intercept.language;
 
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;

@@ -6,7 +6,7 @@ import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import me.whereareiam.semantica.format.adventure.MinecraftLocales;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ClientInformation;

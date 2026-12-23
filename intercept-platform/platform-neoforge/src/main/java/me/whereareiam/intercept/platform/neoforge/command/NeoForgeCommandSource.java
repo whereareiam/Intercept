@@ -2,7 +2,7 @@ package me.whereareiam.intercept.platform.neoforge.command;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.adapter.command.CommandSource;
 import me.whereareiam.intercept.interception.library.mixin.VanillaText;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;

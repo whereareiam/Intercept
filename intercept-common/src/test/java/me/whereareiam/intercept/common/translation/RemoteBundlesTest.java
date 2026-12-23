@@ -2,7 +2,7 @@ package me.whereareiam.intercept.common.translation;
 
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.common.language.ConfiguredLanguages;
-import me.whereareiam.intercept.model.config.Settings;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.semantica.source.Source;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

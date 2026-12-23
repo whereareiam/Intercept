@@ -5,9 +5,9 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import me.whereareiam.configura.Configura;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
-import me.whereareiam.intercept.model.config.Settings;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

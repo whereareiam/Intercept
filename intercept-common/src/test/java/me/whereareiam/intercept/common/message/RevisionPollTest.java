@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.common.message;
 
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.message.RecordingMessageService;
-import me.whereareiam.intercept.model.config.Settings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

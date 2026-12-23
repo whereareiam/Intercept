@@ -1,8 +1,8 @@
 package me.whereareiam.intercept.message;
 
-import me.whereareiam.intercept.model.message.PublishResult;
-import me.whereareiam.intercept.model.message.RuleFile;
-import me.whereareiam.intercept.persistence.exception.StoreException;
+import me.whereareiam.intercept.exception.StoreException;
+import me.whereareiam.intercept.message.model.PublishResult;
+import me.whereareiam.intercept.message.model.RuleFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.UncheckedIOException;

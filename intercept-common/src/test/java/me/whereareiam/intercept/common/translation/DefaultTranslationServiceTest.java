@@ -4,7 +4,7 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.common.language.ConfiguredLanguages;
-import me.whereareiam.intercept.model.config.Settings;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.platform.format.AdventureV5Format;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;

@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.interception.OutgoingMessages;
 import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketListener;

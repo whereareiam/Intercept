@@ -15,11 +15,11 @@ import me.whereareiam.intercept.common.language.ReportedLanguageWriter;
 import me.whereareiam.intercept.common.message.DefaultMessageService;
 import me.whereareiam.intercept.common.message.RevisionPoll;
 import me.whereareiam.intercept.common.translation.DefaultTranslationService;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.message.MessageService;
-import me.whereareiam.intercept.model.config.Settings;
-import me.whereareiam.intercept.translation.TranslationService;
+import me.whereareiam.intercept.message.TranslationService;
 
 /**
  * Binds what every platform shares: settings, the catalog, shared messages and languages. Platforms add their own

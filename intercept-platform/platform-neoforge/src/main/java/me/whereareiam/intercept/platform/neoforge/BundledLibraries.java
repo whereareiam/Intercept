@@ -1,6 +1,6 @@
 package me.whereareiam.intercept.platform.neoforge;
 
-import me.whereareiam.intercept.library.LibraryLoader;
+import me.whereareiam.intercept.lifecycle.LibraryLoader;
 import org.jetbrains.annotations.NotNull;
 
 /**

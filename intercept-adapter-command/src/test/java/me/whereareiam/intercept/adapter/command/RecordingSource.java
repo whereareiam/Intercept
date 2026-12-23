@@ -1,7 +1,6 @@
 package me.whereareiam.intercept.adapter.command;
 
 import lombok.Getter;
-import me.whereareiam.intercept.command.CommandSource;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;

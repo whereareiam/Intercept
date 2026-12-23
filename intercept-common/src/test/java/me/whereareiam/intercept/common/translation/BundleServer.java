@@ -2,7 +2,7 @@ package me.whereareiam.intercept.common.translation;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import me.whereareiam.intercept.model.config.Settings;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.semantica.source.http.Bundle;
 import me.whereareiam.semantica.source.http.Manifest;
 import org.jetbrains.annotations.NotNull;

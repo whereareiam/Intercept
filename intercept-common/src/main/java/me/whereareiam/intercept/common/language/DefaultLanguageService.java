@@ -5,11 +5,11 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.language.LanguageService;
+import me.whereareiam.intercept.language.LanguageStore;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
-import me.whereareiam.intercept.model.replication.LanguageChosen;
-import me.whereareiam.intercept.persistence.LanguageStore;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import me.whereareiam.intercept.replication.ReplicationService;
+import me.whereareiam.intercept.replication.model.LanguageChosen;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

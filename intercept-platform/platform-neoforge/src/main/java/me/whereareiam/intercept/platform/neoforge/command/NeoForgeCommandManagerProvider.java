@@ -2,7 +2,7 @@ package me.whereareiam.intercept.platform.neoforge.command;
 
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.adapter.command.CommandSource;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.SenderMapper;
 import org.incendo.cloud.execution.ExecutionCoordinator;

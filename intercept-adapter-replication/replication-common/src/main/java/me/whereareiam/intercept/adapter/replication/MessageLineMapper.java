@@ -2,10 +2,10 @@ package me.whereareiam.intercept.adapter.replication;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.intercept.model.replication.LanguageChosen;
-import me.whereareiam.intercept.model.replication.ReloadRequested;
-import me.whereareiam.intercept.model.replication.Replicated;
-import me.whereareiam.intercept.model.replication.RevisionPublished;
+import me.whereareiam.intercept.replication.model.LanguageChosen;
+import me.whereareiam.intercept.replication.model.ReloadRequested;
+import me.whereareiam.intercept.replication.model.Replicated;
+import me.whereareiam.intercept.replication.model.RevisionPublished;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

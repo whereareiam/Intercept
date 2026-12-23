@@ -2,8 +2,8 @@ package me.whereareiam.intercept.message;
 
 import lombok.Getter;
 import lombok.Setter;
-import me.whereareiam.intercept.model.message.PublishResult;
-import me.whereareiam.intercept.model.message.RuleFile;
+import me.whereareiam.intercept.message.model.PublishResult;
+import me.whereareiam.intercept.message.model.RuleFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

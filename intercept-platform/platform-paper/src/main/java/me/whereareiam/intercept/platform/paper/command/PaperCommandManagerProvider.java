@@ -5,7 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.adapter.command.CommandSource;
 import org.bukkit.plugin.Plugin;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.SenderMapper;

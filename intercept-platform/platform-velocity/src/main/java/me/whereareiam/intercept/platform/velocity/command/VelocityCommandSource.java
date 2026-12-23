@@ -3,7 +3,7 @@ package me.whereareiam.intercept.platform.velocity.command;
 import com.velocitypowered.api.proxy.Player;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.adapter.command.CommandSource;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

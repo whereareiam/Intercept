@@ -3,7 +3,7 @@ package me.whereareiam.intercept.common.api;
 import com.google.inject.Singleton;
 import me.whereareiam.intercept.InterceptAPI;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import org.jetbrains.annotations.NotNull;
 
 /**

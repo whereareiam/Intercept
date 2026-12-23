@@ -7,10 +7,10 @@ import com.google.inject.name.Names;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.adapter.command.CommandSource;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
 import me.whereareiam.intercept.language.LanguageApplier;
-import me.whereareiam.intercept.library.LibraryLoader;
+import me.whereareiam.intercept.lifecycle.LibraryLoader;
 import org.incendo.cloud.CommandManager;
 import org.jetbrains.annotations.NotNull;
 

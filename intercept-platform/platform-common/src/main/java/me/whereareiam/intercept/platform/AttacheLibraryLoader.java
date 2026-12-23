@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.attache.LibraryManager;
-import me.whereareiam.intercept.library.LibraryLoader;
+import me.whereareiam.intercept.lifecycle.LibraryLoader;
 import org.jetbrains.annotations.NotNull;
 
 /**

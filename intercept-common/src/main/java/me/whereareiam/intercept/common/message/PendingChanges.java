@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.common.message;
 
 import lombok.Value;
-import me.whereareiam.intercept.model.shared.SharedChanges;
+import me.whereareiam.intercept.message.model.SharedChanges;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;

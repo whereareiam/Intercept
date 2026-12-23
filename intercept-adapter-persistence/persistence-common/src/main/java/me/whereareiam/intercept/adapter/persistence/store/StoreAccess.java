@@ -2,7 +2,7 @@ package me.whereareiam.intercept.adapter.persistence.store;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.intercept.persistence.exception.StoreException;
+import me.whereareiam.intercept.exception.StoreException;
 import org.jdbi.v3.core.JdbiException;
 import org.jetbrains.annotations.NotNull;
 

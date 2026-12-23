@@ -1,6 +1,6 @@
 package me.whereareiam.intercept.language;
 
-import me.whereareiam.intercept.persistence.exception.StoreException;
+import me.whereareiam.intercept.exception.StoreException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
