@@ -23,7 +23,7 @@ Or one suite at a time:
 
 | Suite | What its scenarios show | Platforms |
 | --- | --- | --- |
-| `interception` | a marker in a system message shows the chosen language; a broadcast reaches each player in theirs; a published rule translates a plugin's plain text on the other server | all; rules on Paper |
+| `interception` | a marker in a system message shows the chosen language; a broadcast reaches each player in theirs; a kick shows its reason in the chosen language; a published rule translates a plugin's plain text on the other server | all; rules on Paper |
 | `language` | a language chosen on one instance applies on the other at once | all |
 | `translation` | a translatable component rendered as it is sent; a plugin with its own translator leaves the network's keys to Intercept and keeps its others; texts from remote bundles, at the default addresses and at addresses of other templates | NeoForge; Paper; Paper and NeoForge |
 | `publishing` | a message published on one instance shown on the other; a plugin key linked in `translations/all/` shown in German on the other | all |

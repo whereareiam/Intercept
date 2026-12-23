@@ -13,6 +13,8 @@ import me.whereareiam.anvil.capability.session.Session;
 import java.time.Duration;
 import java.time.Instant;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 /**
  * A player connected to one instance of a test network.
  *
@@ -108,5 +110,15 @@ public final class Player {
 		watch = messages.watch();
 
 		return this;
+	}
+
+	/**
+	 * Waits until the player is kicked and checks the reason their client shows.
+	 *
+	 * @param text a text the reason contains
+	 */
+	public void seesKick(String text) {
+		String reason = player.capability(Session.class).kicked(SOON);
+		assertTrue(reason.contains(text), "Expected \"" + text + "\" in the reason \"" + reason + "\"");
 	}
 }
