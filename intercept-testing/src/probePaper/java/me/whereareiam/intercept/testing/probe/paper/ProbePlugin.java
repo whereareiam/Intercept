@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.testing.probe;
+package me.whereareiam.intercept.testing.probe.paper;
 
 import me.whereareiam.intercept.InterceptAPI;
 import me.whereareiam.semantica.catalog.Layer;
