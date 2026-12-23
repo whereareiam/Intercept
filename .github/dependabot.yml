@@ -29,6 +29,9 @@ updates:
       - "dependencies"
     # Security updates stay eligible.
     ignore:
+      # The build in use, dev-aaaf103, is newer than 4.0.0.
+      - dependency-name: "me.whereareiam:strata*"
+        versions: ["(,4.0.0]"]
       # The NeoForge mod runs on Minecraft 1.21.1 and Java 21; later builds of its Cloud are made for newer versions of both.
       - dependency-name: "org.incendo:cloud-neoforge"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]

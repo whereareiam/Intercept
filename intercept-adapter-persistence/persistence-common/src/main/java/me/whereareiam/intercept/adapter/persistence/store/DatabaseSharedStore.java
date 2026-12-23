@@ -52,15 +52,12 @@ public final class DatabaseSharedStore implements SharedStore {
 
 	@Override
 	public long revision() {
-		return database.jdbi().withHandle(DatabaseSharedStore::revision);
+		return database.jdbi().withHandle(this::revision);
 	}
 
 	@Override
 	public long apply(@NotNull SharedChanges changes) {
 		if (changes.isEmpty()) return revision();
-
-		EntityAccess<SharedMessageEntity> messages = database.access(SharedMessageEntity.class);
-		EntityAccess<SharedRuleEntity> rules = database.access(SharedRuleEntity.class);
 
 		return database.jdbi().inTransaction(handle -> {
 			// Raising the revision first locks its row, so publications from two servers queue behind each other.
@@ -69,22 +66,31 @@ public final class DatabaseSharedStore implements SharedStore {
 					.bind("name", RevisionEntity.SHARED)
 					.execute();
 
-			for (SharedChanges.MessageKey removed : changes.getRemovedMessages())
-				messages.delete(removed.getLanguage().toLanguageTag(), removed.getKey());
-			for (SharedMessage message : changes.getMessages()) messages.upsert(entity(message));
-			for (String removed : changes.getRemovedRules()) rules.delete(removed);
-			for (SharedRule rule : changes.getRules()) rules.upsert(entity(rule));
+			applyMessages(database.access(SharedMessageEntity.class).on(handle), changes);
+			applyRules(database.access(SharedRuleEntity.class).on(handle), changes);
 
 			return revision(handle);
 		});
 	}
 
-	private static long revision(Handle handle) {
-		return handle.createQuery("SELECT revision FROM " + RevisionEntity.TABLE + " WHERE name = :name")
-				.bind("name", RevisionEntity.SHARED)
-				.mapTo(Long.class)
-				.findOne()
+	private long revision(Handle handle) {
+		return database.access(RevisionEntity.class).on(handle)
+				.find(RevisionEntity.SHARED)
+				.map(RevisionEntity::getRevision)
 				.orElse(0L);
+	}
+
+	private static void applyMessages(EntityAccess<SharedMessageEntity> messages, SharedChanges changes) {
+		for (SharedChanges.MessageKey removed : changes.getRemovedMessages())
+			messages.delete(removed.getLanguage().toLanguageTag(), removed.getKey());
+
+		messages.upsertAll(changes.getMessages().stream().map(DatabaseSharedStore::entity).toList());
+	}
+
+	private static void applyRules(EntityAccess<SharedRuleEntity> rules, SharedChanges changes) {
+		for (String removed : changes.getRemovedRules()) rules.delete(removed);
+
+		rules.upsertAll(changes.getRules().stream().map(DatabaseSharedStore::entity).toList());
 	}
 
 	private static SharedMessage message(SharedMessageEntity entity) {

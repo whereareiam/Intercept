@@ -1,85 +1,50 @@
 import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
 
 plugins {
-    id("module-java")
     alias(libs.plugins.attache)
+    id("module-java")
 }
 
 dependencies {
-    compileOnly(projects.interceptAdapterPersistenceApi)
-    compileOnly(libs.dialectica.bundle)
-    compileOnly(libs.dialectica.adapter.jdbi)
-    compileOnly(libs.strata)
-    compileOnly(libs.strata.adapter.database)
-    compileOnly(libs.strata.adapter.database.jdbi)
-    compileOnly(libs.strata.adapter.database.dialectica)
-    compileOnly(libs.jdbi.core)
-    compileOnly(libs.hikaricp)
-
-    attache(libs.dialectica.bundle)
     attache(libs.dialectica.adapter.jdbi)
+    attache(libs.dialectica.bundle)
+    attache(libs.hikaricp)
+    attache(libs.jdbi.core)
     attache(libs.strata)
     attache(libs.strata.adapter.database)
-    attache(libs.strata.adapter.database.jdbi)
     attache(libs.strata.adapter.database.dialectica)
-    attache(libs.jdbi.core)
-    attache(libs.hikaricp)
+    attache(libs.strata.adapter.database.jdbi)
+
+    compileOnly(projects.interceptAdapterPersistenceApi)
+
+    // Writes the typed columns of the entities, such as LanguageEntityColumns.
+    annotationProcessor(libs.dialectica.processor)
 
     testImplementation(projects.interceptAdapterPersistenceApi)
-    testImplementation(libs.dialectica.bundle)
-    testImplementation(libs.dialectica.adapter.jdbi)
-    testImplementation(libs.strata)
-    testImplementation(libs.strata.adapter.database)
-    testImplementation(libs.strata.adapter.database.jdbi)
-    testImplementation(libs.strata.adapter.database.dialectica)
-    testImplementation(libs.jdbi.core)
-    testImplementation(libs.hikaricp)
-    testImplementation(libs.h2)
-    testImplementation(libs.sqlite)
-    testImplementation(libs.postgresql)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.postgresql)
 }
 
 extensions.configure<AttacheExtension>("attache") {
-    library(libs.dialectica.adapter.jdbi) {
-        relocate("org{}jdbi", "me.whereareiam.intercept.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.intercept.library.geantyref")
-        // Dialectica comes from the bundle, in the version Intercept declares.
-        excludeTransitive("me.whereareiam", "dialectica-api")
-        excludeTransitive("me.whereareiam", "dialectica-common")
-    }
+    // Intercept's classes are compiled against the relocated Jdbi. Jdbi is built on a newer geantyref than Paper and
+    // Velocity carry, and theirs would win under its own name, so Jdbi and Cloud share a copy of their own.
+    relocate("org{}jdbi", "me.whereareiam.intercept.library.jdbi")
+    relocate("io{}leangen{}geantyref", "me.whereareiam.intercept.library.geantyref")
 
-    library(libs.strata.adapter.database.jdbi) {
-        relocate("org{}jdbi", "me.whereareiam.intercept.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.intercept.library.geantyref")
-    }
-
-    library(libs.strata.adapter.database.dialectica) {
-        // Dialectica comes from the bundle, in the version Intercept declares.
-        excludeTransitive("me.whereareiam", "dialectica")
-        excludeTransitive("me.whereareiam", "dialectica-api")
-        excludeTransitive("me.whereareiam", "dialectica-common")
-    }
-
-    library(libs.jdbi.core) {
-        relocate("org{}jdbi", "me.whereareiam.intercept.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.intercept.library.geantyref")
-    }
-
-    group("postgres") {
-        library(libs.postgresql)
+    // One group per DatabaseType, named in lower case: only the configured database's driver is downloaded.
+    group("h2") {
+        library(libs.h2)
     }
 
     group("mysql") {
         library(libs.mariadb)
     }
 
-    group("sqlite") {
-        library(libs.sqlite)
+    group("postgres") {
+        library(libs.postgresql)
     }
 
-    group("h2") {
-        library(libs.h2)
+    group("sqlite") {
+        library(libs.sqlite)
     }
 }

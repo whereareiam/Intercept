@@ -1,19 +1,12 @@
 plugins {
-    id("module-java")
     alias(libs.plugins.attache)
+    id("module-java")
 }
 
 dependencies {
-    compileOnly(libs.bundles.cloud)
-    compileOnly(libs.commandant)
-    compileOnly(projects.interceptCommon)
-    compileOnly(libs.semantica.api)
-
     attache(libs.cloud.core)
-    attache(libs.cloud.annotations)
     attache(libs.commandant)
+    attache(libs.semantica.api)
 
-    testImplementation(libs.bundles.cloud)
-    testImplementation(libs.commandant)
-    testImplementation(libs.bundles.semantica)
+    compileOnly(projects.interceptCommon)
 }

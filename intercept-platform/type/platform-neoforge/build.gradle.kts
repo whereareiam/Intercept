@@ -18,7 +18,7 @@ neoForge {
 }
 
 /**
- * NeoForge has no Attache, so the mod carries its libraries. Its private ones are shaded and relocated below
+ * The mod carries its libraries instead of loading them through Attache. Its private ones are shaded and relocated below
  * me.whereareiam.intercept.library, out of every other mod's way. Adventure and semantica's core and Adventure format
  * are nested jars instead (NeoForge's Jar-in-Jar): every mod that ships them shares one copy, so they share Adventure's
  * global translator and semantica's TextArgument, which Intercept's authority depends on.
@@ -157,8 +157,8 @@ dependencies {
     for (library in nested) jarJar(library) { isTransitive = false }
 }
 
-// NeoForge reads a mod's version as a number; a build that names no release, such as "dev" on a developer's machine or
-// "pr-28" in a pull request's checks, becomes 0.0.0-dev.
+// NeoForge reads a mod's version as a number; a build named after none, such as "pr-28" in a pull request's checks,
+// becomes 0.0.0-pr-28.
 val modVersion = provider {
     val version = project.version.toString()
     if (version.first().isDigit()) version else "0.0.0-$version"

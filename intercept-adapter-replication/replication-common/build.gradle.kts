@@ -1,16 +1,14 @@
 import me.whereareiam.attache.plugin.gradle.extension.AttacheExtension
 
 plugins {
-    id("module-java")
     alias(libs.plugins.attache)
+    id("module-java")
 }
 
 dependencies {
     compileOnly(projects.interceptAdapterReplicationApi)
-    compileOnly(libs.jedis)
 
     testImplementation(projects.interceptAdapterReplicationApi)
-    testImplementation(libs.jedis)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.redis)
 }
