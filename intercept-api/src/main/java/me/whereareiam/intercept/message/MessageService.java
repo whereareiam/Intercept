@@ -2,8 +2,10 @@ package me.whereareiam.intercept.message;
 
 import me.whereareiam.intercept.model.message.PublishResult;
 import me.whereareiam.intercept.model.message.RuleFile;
+import me.whereareiam.intercept.persistence.exception.StoreException;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
@@ -20,12 +22,17 @@ public interface MessageService {
 	 *
 	 * @param author who published, shown with each change
 	 * @return what changed
+	 * @throws StoreException       when the network's messages cannot be read or stored
+	 * @throws UncheckedIOException when this server's folders cannot be read or written
 	 */
 	@NotNull PublishResult publish(@NotNull String author);
 
 	/**
 	 * Rereads the local folders and the shared layer, and rewrites the shared folders from the database where they
 	 * have no unpublished changes.
+	 *
+	 * @throws StoreException       when the network's messages cannot be read
+	 * @throws UncheckedIOException when this server's folders cannot be read or written
 	 */
 	void reload();
 
@@ -33,6 +40,8 @@ public interface MessageService {
 	 * Reloads the shared layer when another instance published a newer revision.
 	 *
 	 * @param revision the revision another instance announced, or {@code -1} to ask the database
+	 * @throws StoreException       when the network's messages cannot be read
+	 * @throws UncheckedIOException when this server's folders cannot be read or written
 	 */
 	void refresh(long revision);
 

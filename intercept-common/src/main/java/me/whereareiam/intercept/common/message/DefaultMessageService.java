@@ -1,16 +1,13 @@
 package me.whereareiam.intercept.common.message;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import com.google.inject.name.Named;
-import me.whereareiam.configura.Configura;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.common.translation.DefaultTranslationService;
-import me.whereareiam.intercept.common.Folders;
+import me.whereareiam.intercept.common.translation.RemoteBundles;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.StartupPhase;
 import me.whereareiam.intercept.message.MessageService;
-import me.whereareiam.intercept.model.config.Settings;
 import me.whereareiam.intercept.model.message.PublishResult;
 import me.whereareiam.intercept.model.message.RuleFile;
 import me.whereareiam.intercept.model.replication.ReloadRequested;
@@ -25,59 +22,28 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import java.util.stream.Stream;
 
 /**
  * Keeps the shared layer, the shared folders and the database in step. A publication sends the administrator's
  * changes to the database; every instance then loads the new revision, either when replication announces it or when
- * polling finds it.
+ * {@link RevisionPoll} finds it.
  */
 @Singleton
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class DefaultMessageService implements MessageService, RuntimeLifecycle {
-	private final SharedStore store;
-	private final ReplicationService replication;
-	private final DefaultTranslationService translations;
-	private final Provider<Settings> settings;
-	private final Logger logger;
-	private final SharedFolders folders;
-	private final Path localRules;
+	private final @NotNull SharedStore store;
+	private final @NotNull ReplicationService replication;
+	private final @NotNull DefaultTranslationService translations;
+	private final @NotNull RemoteBundles remote;
+	private final @NotNull SharedFolders folders;
+	private final @NotNull RuleFiles ruleFiles;
 	private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
 
 	private volatile SharedSnapshot snapshot = SharedSnapshot.EMPTY;
-	private volatile List<RuleFile> rules = List.of();
-	private ScheduledExecutorService poller;
-
-	@Inject
-	public DefaultMessageService(
-			@NotNull SharedStore store,
-			@NotNull ReplicationService replication,
-			@NotNull DefaultTranslationService translations,
-			@NotNull Provider<Settings> settings,
-			@NotNull Configura configura,
-			@NotNull Folders folders,
-			@Named("intercept") @NotNull Logger logger
-	) {
-		this.store = store;
-		this.replication = replication;
-		this.translations = translations;
-		this.settings = settings;
-		this.logger = logger;
-		this.folders = new SharedFolders(configura, folders);
-		this.localRules = folders.localRules();
-	}
 
 	@Override
 	public @NotNull StartupPhase phase() {
@@ -87,51 +53,29 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 	@Override
 	public void initialize() {
 		translations.onChange(this::changed);
-		loadShared();
+		use(store.load());
 
 		replication.subscribe(RevisionPublished.class, published -> refresh(published.getRevision()));
 		replication.subscribe(ReloadRequested.class, ignored -> reload());
-
-		long interval = settings.get().getRevisionPoll().toMillis();
-		poller = Executors.newSingleThreadScheduledExecutor(task -> Thread.ofPlatform()
-				.daemon()
-				.name("Intercept revision poll")
-				.unstarted(task));
-		poller.scheduleWithFixedDelay(() -> refresh(-1), interval, interval, TimeUnit.MILLISECONDS);
 	}
 
+	/**
+	 * Keeps what is in use: the catalog and the replication it listens to stop after this lifecycle.
+	 */
 	@Override
 	public void shutdown() {
-		if (poller != null) poller.shutdownNow();
-		poller = null;
-	}
-
-	private void loadShared() {
-		try {
-			Files.createDirectories(localRules);
-			use(store.load());
-		} catch (IOException exception) {
-			throw new UncheckedIOException("Cannot load the shared messages", exception);
-		}
 	}
 
 	@Override
 	public synchronized @NotNull PublishResult publish(@NotNull String author) {
-		SharedFolders.Pending pending;
-		try {
-			pending = folders.pending();
-		} catch (IOException exception) {
-			throw new UncheckedIOException("Cannot read messages/ and rules/", exception);
-		}
-
-		SharedChanges changes = changes(pending, author, Instant.now());
-		if (changes.isEmpty()) return new PublishResult(snapshot.getRevision(), 0, 0, 0);
+		SharedChanges changes = changes(pending(), author);
+		if (changes.isEmpty()) return new PublishResult(revision(), 0, 0, 0);
 
 		long revision = store.apply(changes);
 		try {
-			use(store.load(), SharedFolders.Pending.NONE);
+			use(store.load(), PendingChanges.NONE);
 		} catch (IOException exception) {
-			throw new UncheckedIOException("Published revision " + revision + ", but cannot rewrite messages/", exception);
+			throw new UncheckedIOException("Published revision " + revision + ", but cannot rewrite translations/", exception);
 		}
 		replication.publish(new RevisionPublished(revision));
 
@@ -145,27 +89,19 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 
 	@Override
 	public synchronized void reload() {
-		try {
-			use(store.load());
-		} catch (IOException exception) {
-			throw new UncheckedIOException("Cannot reload the shared messages", exception);
-		}
+		use(store.load());
 		translations.reload();
 	}
 
 	@Override
 	public void refresh(long revision) {
-		try {
-			long known = snapshot.getRevision();
-			if (revision >= 0 && revision <= known) return;
-			if (revision < 0 && store.revision() <= known) return;
+		long known = revision();
+		if (revision >= 0 && revision <= known) return;
+		if (revision < 0 && store.revision() <= known) return;
 
-			synchronized (this) {
-				SharedSnapshot latest = store.load();
-				if (latest.getRevision() > snapshot.getRevision()) use(latest);
-			}
-		} catch (Exception exception) {
-			logger.log(Level.WARNING, "Cannot load the shared messages of revision " + revision, exception);
+		synchronized (this) {
+			SharedSnapshot latest = store.load();
+			if (latest.getRevision() > revision()) use(latest);
 		}
 	}
 
@@ -176,7 +112,7 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 
 	@Override
 	public @NotNull List<RuleFile> rules() {
-		return rules;
+		return ruleFiles.getInUse();
 	}
 
 	@Override
@@ -184,17 +120,20 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 		listeners.add(listener);
 	}
 
-	private void use(SharedSnapshot latest) throws IOException {
-		use(latest, folders.pending());
+	private void use(SharedSnapshot latest) {
+		try {
+			use(latest, folders.pending());
+		} catch (IOException exception) {
+			throw new UncheckedIOException("Cannot load revision " + latest.getRevision() + " of the shared messages", exception);
+		}
 	}
 
-	private void use(SharedSnapshot latest, SharedFolders.Pending pending) throws IOException {
+	private void use(SharedSnapshot latest, PendingChanges pending) throws IOException {
 		folders.write(latest, pending);
 		snapshot = latest;
 		translations.useShared(latest);
-		rules = ruleFiles(latest);
-		if (!pending.isEmpty())
-			logger.info("Loaded shared revision " + latest.getRevision() + "; unpublished changes in messages/ and rules/ are kept");
+		// Last, so that a rule file of this server that cannot be read holds back the rules and not the network's texts.
+		ruleFiles.use(latest);
 
 		changed();
 	}
@@ -203,49 +142,42 @@ public final class DefaultMessageService implements MessageService, RuntimeLifec
 		listeners.forEach(Runnable::run);
 	}
 
-	private SharedChanges changes(SharedFolders.Pending pending, String author, Instant now) {
-		List<SharedMessage> messages = new ArrayList<>();
-		List<SharedChanges.MessageKey> removed = new ArrayList<>();
-		pending.removedMessages().forEach(id -> removed.add(new SharedChanges.MessageKey(id.language(), id.key())));
+	private PendingChanges pending() {
+		try {
+			return folders.pending();
+		} catch (IOException exception) {
+			throw new UncheckedIOException("Cannot read translations/", exception);
+		}
+	}
 
-		pending.messages().forEach((id, text) -> {
-			// A message set back to the remote text is no longer a change of the network's.
-			boolean remoteText = translations.remoteText(id.language(), id.key())
-					.map(text.text()::equals)
-					.orElse(false);
-			if (remoteText) {
-				if (isShared(id)) removed.add(new SharedChanges.MessageKey(id.language(), id.key()));
+	private SharedChanges changes(PendingChanges pending, String author) {
+		Instant now = Instant.now();
+		List<SharedMessage> messages = new ArrayList<>();
+		List<SharedChanges.MessageKey> removed = new ArrayList<>(pending.getRemovedMessages());
+		List<SharedRule> rules = new ArrayList<>();
+
+		pending.getMessages().forEach((id, text) -> {
+			if (!isRemote(id, text.getText())) {
+				messages.add(new SharedMessage(id.getLanguage(), id.getKey(), text.getFile(), text.getText(), author, now));
 				return;
 			}
-			messages.add(new SharedMessage(id.language(), id.key(), text.file(), text.text(), author, now));
+
+			// A message set back to the remote text is no longer a change of the network's.
+			if (isShared(id)) removed.add(id);
 		});
+		pending.getRules().forEach((path, text) -> rules.add(new SharedRule(path, text, author, now)));
 
-		List<SharedRule> rules = new ArrayList<>();
-		for (Map.Entry<String, String> rule : pending.rules().entrySet())
-			rules.add(new SharedRule(rule.getKey(), rule.getValue(), author, now));
-
-		return new SharedChanges(messages, removed, rules, pending.removedRules());
+		return new SharedChanges(messages, removed, rules, pending.getRemovedRules());
 	}
 
-	private boolean isShared(SharedFolders.MessageId id) {
+	private boolean isRemote(SharedChanges.MessageKey id, String text) {
+		return remote.text(id.getLanguage(), id.getKey())
+				.filter(text::equals)
+				.isPresent();
+	}
+
+	private boolean isShared(SharedChanges.MessageKey id) {
 		return snapshot.getMessages().stream()
-				.anyMatch(message -> message.getLanguage().equals(id.language()) && message.getKey().equals(id.key()));
-	}
-
-	private List<RuleFile> ruleFiles(SharedSnapshot latest) throws IOException {
-		List<RuleFile> files = new ArrayList<>();
-		latest.getRules().forEach(rule -> files.add(new RuleFile(rule.getPath(), rule.getContent(), false)));
-
-		try (Stream<Path> paths = Files.walk(localRules)) {
-			for (Path path : paths.filter(Files::isRegularFile).sorted().toList()) {
-				String name = path.getFileName().toString();
-				if (!name.endsWith(".yml") && !name.endsWith(".yaml")) continue;
-
-				String relative = localRules.relativize(path).toString().replace('\\', '/');
-				files.add(new RuleFile(relative, Files.readString(path, StandardCharsets.UTF_8), true));
-			}
-		}
-
-		return List.copyOf(files);
+				.anyMatch(message -> message.getLanguage().equals(id.getLanguage()) && message.getKey().equals(id.getKey()));
 	}
 }

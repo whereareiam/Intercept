@@ -3,9 +3,11 @@ package me.whereareiam.intercept.common.message;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.common.Folders;
+import me.whereareiam.intercept.model.shared.SharedChanges;
 import me.whereareiam.intercept.model.shared.SharedMessage;
 import me.whereareiam.intercept.model.shared.SharedRule;
 import me.whereareiam.intercept.model.shared.SharedSnapshot;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,6 +16,8 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,13 +28,20 @@ class SharedFoldersTest {
 	@TempDir
 	Path dataPath;
 
-	private final Configura configura = Configura.builder().format(Format.YAML).build();
+	private SharedFolders folders;
+
+	@BeforeEach
+	void open() {
+		folders = new SharedFolders(
+				Configura.builder().format(Format.YAML).build(),
+				new Folders(dataPath),
+				Logger.getAnonymousLogger()
+		);
+	}
 
 	@Test
 	void aRevisionWrittenToTheFoldersHasNothingPending() throws Exception {
-		SharedFolders folders = new SharedFolders(configura, new Folders(dataPath));
-
-		folders.write(revision(1, "<gold>Server</gold> » "), SharedFolders.Pending.NONE);
+		folders.write(revision(1, "<gold>Server</gold> » "), PendingChanges.NONE);
 
 		assertTrue(folders.pending().isEmpty());
 		assertTrue(Files.readString(dataPath.resolve("translations/en/server/format.yml")).contains("prefix"));
@@ -39,43 +50,50 @@ class SharedFoldersTest {
 
 	@Test
 	void anEditedMessageAndARemovedRuleArePending() throws Exception {
-		SharedFolders folders = new SharedFolders(configura, new Folders(dataPath));
-		folders.write(revision(1, "old"), SharedFolders.Pending.NONE);
+		folders.write(revision(1, "old"), PendingChanges.NONE);
 
 		Files.writeString(dataPath.resolve("translations/en/server/format.yml"), "prefix: \"new\"\n");
 		Files.writeString(dataPath.resolve("translations/en/essentials.yml"), "motd: \"Hello\"\n");
 		Files.delete(dataPath.resolve("translations/rules/essentials.yml"));
 
-		SharedFolders.Pending pending = folders.pending();
-		assertEquals("new", pending.messages().get(new SharedFolders.MessageId(Locale.ENGLISH, "server.format.prefix")).text());
-		assertEquals("essentials.yml", pending.messages().get(new SharedFolders.MessageId(Locale.ENGLISH, "essentials.motd")).file());
-		assertEquals(List.of("essentials.yml"), pending.removedRules());
+		PendingChanges pending = folders.pending();
+		assertEquals(
+				Map.of(
+						new SharedChanges.MessageKey(Locale.ENGLISH, "server.format.prefix"),
+						new SharedContent.FileText("server/format.yml", "new"),
+						new SharedChanges.MessageKey(Locale.ENGLISH, "essentials.motd"),
+						new SharedContent.FileText("essentials.yml", "Hello")
+				),
+				pending.getMessages()
+		);
+		assertEquals(List.of("essentials.yml"), pending.getRemovedRules());
 	}
 
 	@Test
 	void anotherServersRevisionKeepsTheUnpublishedChanges() throws Exception {
-		SharedFolders folders = new SharedFolders(configura, new Folders(dataPath));
-		folders.write(revision(1, "old"), SharedFolders.Pending.NONE);
+		folders.write(revision(1, "old"), PendingChanges.NONE);
 		Files.writeString(dataPath.resolve("translations/en/essentials.yml"), "motd: \"Hello\"\n");
 
 		folders.write(revision(2, "from another server"), folders.pending());
 
-		SharedFolders.Pending pending = folders.pending();
-		assertEquals(1, pending.messages().size());
-		assertTrue(pending.messages().containsKey(new SharedFolders.MessageId(Locale.ENGLISH, "essentials.motd")));
+		PendingChanges pending = folders.pending();
+		assertEquals(1, pending.getMessages().size());
+		assertTrue(pending.getMessages().containsKey(new SharedChanges.MessageKey(Locale.ENGLISH, "essentials.motd")));
 		assertTrue(Files.readString(dataPath.resolve("translations/en/server/format.yml")).contains("from another server"));
 	}
 
 	@Test
 	void aMessageForEveryLanguageIsReadFromAndWrittenToAll() throws Exception {
-		SharedFolders folders = new SharedFolders(configura, new Folders(dataPath));
-		folders.write(revision(1, "old"), SharedFolders.Pending.NONE);
+		folders.write(revision(1, "old"), PendingChanges.NONE);
 		Files.createDirectories(dataPath.resolve("translations/all"));
-		Files.writeString(dataPath.resolve("translations/all/identica.yml"), "login:\n  failed: \"{@server.format.prefix}{@game.account.login-failed}\"\n");
+		Files.writeString(dataPath.resolve("translations/all/identica.yml"), """
+				login:
+				  failed: "{@server.format.prefix}{@game.account.login-failed}"
+				""");
 
-		SharedFolders.Pending pending = folders.pending();
-		SharedFolders.MessageId id = new SharedFolders.MessageId(Locale.ROOT, "identica.login.failed");
-		assertEquals("identica.yml", pending.messages().get(id).file());
+		PendingChanges pending = folders.pending();
+		SharedChanges.MessageKey id = new SharedChanges.MessageKey(Locale.ROOT, "identica.login.failed");
+		assertEquals("identica.yml", pending.getMessages().get(id).getFile());
 
 		folders.write(revision(2, "old"), pending);
 		assertTrue(Files.readString(dataPath.resolve("translations/all/identica.yml")).contains("game.account.login-failed"));
@@ -88,8 +106,7 @@ class SharedFoldersTest {
 		Files.createDirectories(local.getParent());
 		Files.writeString(local, "prefix: \"Event » \"\n");
 
-		SharedFolders folders = new SharedFolders(configura, new Folders(dataPath));
-		folders.write(revision(1, "old"), SharedFolders.Pending.NONE);
+		folders.write(revision(1, "old"), PendingChanges.NONE);
 		folders.write(revision(2, "new"), folders.pending());
 
 		assertEquals("prefix: \"Event » \"\n", Files.readString(local));

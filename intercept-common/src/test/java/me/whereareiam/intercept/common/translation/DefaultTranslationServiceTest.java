@@ -3,6 +3,7 @@ package me.whereareiam.intercept.common.translation;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.common.Folders;
+import me.whereareiam.intercept.common.language.ConfiguredLanguages;
 import me.whereareiam.intercept.model.config.Settings;
 import me.whereareiam.intercept.platform.format.AdventureV5Format;
 import me.whereareiam.semantica.Message;
@@ -52,12 +53,15 @@ class DefaultTranslationServiceTest {
 
 		Settings settings = new Settings();
 		settings.setLanguages(List.of("en", "de"));
+		Folders folders = new Folders(dataPath);
+		ConfiguredLanguages languages = new ConfiguredLanguages(() -> settings);
 		DefaultTranslationService translations = new DefaultTranslationService(
-				() -> settings,
 				Configura.builder().format(Format.YAML).build(),
-				new Folders(dataPath),
-				logger,
-				new AdventureV5Format()
+				folders,
+				languages,
+				new RemoteBundles(() -> settings, languages, folders, logger),
+				new AdventureV5Format(),
+				logger
 		);
 		translations.initialize();
 		try {
