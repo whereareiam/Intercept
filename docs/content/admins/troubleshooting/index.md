@@ -26,8 +26,9 @@ Add it to `languages` in `settings.yml` and restart.
 
 ## Marked messages are not translated on Paper or Velocity
 
-PacketEvents must be installed: Paper refuses to start Intercept without it, and Velocity starts Intercept without
-interception. Check that the kind of message is on in `interception.yml` and that the marker matches its `marker`.
+PacketEvents must be installed: Paper refuses to start Intercept without it, and Velocity starts Intercept but then
+translates only the reasons plugins refuse a login with. Check that the kind of message is on in `interception.yml`
+and that the marker matches its `marker`.
 
 ## A warning such as `markup de intercept.language.chosen ... lacks [gray, white]`
 

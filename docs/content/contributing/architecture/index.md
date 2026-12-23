@@ -41,7 +41,7 @@ module and started in the phases of `StartupPhase`, in this order:
 | `PERSISTENCE` | the database, and the connection to the other instances |
 | `CATALOG` | the catalog, registered as the authority in Adventure's global translator |
 | `RUNTIME` | the shared messages and their folders, players' languages, Intercept's API for other plugins |
-| `INTERCEPTION` | the packet library that hands Intercept the messages on their way to players |
+| `INTERCEPTION` | the packet library that hands Intercept the messages on their way to players, and on Velocity the events that refuse a login |
 | `INTEGRATIONS` | PlaceholderAPI |
 | `CONNECTIONS` | players joining and leaving, the commands; the API reports Intercept ready |
 
@@ -88,12 +88,12 @@ own, only when it is another one than before.
 ## When languages are read
 
 A player's languages are read from the database while they log in, and never on the server's thread. Only their own
-login waits for them, and everything they are sent afterwards can be in their language. Each platform has a place of
-its own for that, and for forgetting the languages:
+login waits for them, and everything they are sent afterwards can be in their language, the reason of a refused login
+included. Each platform has a place of its own for that, and for forgetting the languages:
 
 | Platform | The login waits in | The connection has ended at |
 | --- | --- | --- |
-| Paper | `AsyncPlayerPreLoginEvent` | `PlayerConnectionCloseEvent`, once the connection itself is closed |
+| Paper | `AsyncPlayerPreLoginEvent` | `PlayerConnectionCloseEvent`, once the connection itself is closed; for a login that came to nothing, PacketEvents' `UserDisconnectEvent`, because Paper tells its end only when the game had begun to verify it |
 | Velocity | `LoginEvent` | `DisconnectEvent` |
 | NeoForge | `LoginVerificationMixin`, which holds the game's verification of the login until the languages are read | `DisconnectionMixin`, when the game handles the end of the connection |
 
@@ -111,16 +111,30 @@ is logged, and the player joins in their client's language.
 
 ## Kicks
 
-A player can be sent away in three phases of their connection, and the packet libraries translate the reason in two:
+A player can be sent away in three phases of their connection, each with a packet of its own, and Intercept translates
+the reason in all of them:
 
-| Phase | For example | Paper and Velocity | NeoForge |
-| --- | --- | --- | --- |
-| Playing | `/kick`, a plugin or mod that kicks | in the chosen language | in the chosen language |
-| Configuration, just before the world | a plugin or mod that turns the player away there | in the chosen language | in the chosen language |
-| Login | the whitelist, a ban, a full server | not translated | not translated |
+| Phase | For example | The reason's language |
+| --- | --- | --- |
+| Playing | `/kick`, a plugin or mod that kicks | the chosen one, else the client's |
+| Configuration, just before the world | a plugin or mod that turns the player away there | the chosen one, else the client's |
+| Login | the whitelist, a ban, a full server, a plugin or mod that refuses the login | the chosen one, else the client's on the last visit, else the default |
 
-Every platform reads a player's choice as they log in, so it is known from the configuration on. The game refuses a
-login with a packet of its own, before the client has told its language.
+Each platform translates a refused login where it knows both the final reason and the player:
+
+- **Paper**: `RefusedLogins`, in the packet. Plugins can refuse a login in several events, one after another, and
+  listening to the last one, `PlayerLoginEvent`, turns off Paper's reconfiguration of players. PacketEvents does not
+  know the player before the login has succeeded, so `PaperPlayers` finds them by the address of their connection.
+- **Velocity**: `RefusedLogins`, after every other plugin in `PreLoginEvent` and `LoginEvent`, so it works without
+  PacketEvents too. In `PreLoginEvent` the account is not verified: anyone can claim to be a player, so nothing is read
+  for them and the reason is in the default language. The proxy's own refusals, and those of a plugin that disconnects
+  the player instead of denying the event, stay in the proxy's language.
+- **NeoForge**: the Mixin on the game's packet sending, as every other message. `LoginListenerMixin` tells it who logs
+  in.
+
+The game puts the reason of a ban into a line of its own, as an argument of the key
+`multiplayer.disconnect.banned.reason`, which the client translates. Markers and rules are therefore looked for in a
+message as a whole, and when it has none, in each argument as a text of its own (`MessageTexts`).
 
 ## One translation for every receiver
 

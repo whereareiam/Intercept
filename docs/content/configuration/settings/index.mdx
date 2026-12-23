@@ -10,6 +10,10 @@ Give each server of a network its own name.
 </Setting>
 
 <Setting name="defaultLanguage" depth={2} takes="a language tag" default="`en`" affects="the language of a text that has none in the player's language">
+
+It is also the language a refused login shows its reason in to someone who never played on the network, because a game
+tells its own language only after the login.
+
 </Setting>
 
 <Setting name="languages" depth={2} takes="a list of language tags" default="`[en]`" affects="the languages players can choose with `/language`, and the remote bundles that are downloaded">

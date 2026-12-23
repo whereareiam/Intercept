@@ -10,6 +10,11 @@ still there when they come back. `/language reset` goes back to the game's langu
 Players can choose the languages listed under `languages` in `settings.yml`. A player whose language has no text for
 a message sees the text of `defaultLanguage`.
 
+A game tells its language only after the login, so Intercept also remembers the one each player's game had when they
+last played. A player without a choice reads why
+[their login is refused](../interception/index.md#bans-and-other-refused-logins) in it, and someone who never played on
+the network in `defaultLanguage`.
+
 ## On each platform
 
 - **Paper**: the server sees the chosen language as the player's own, so every plugin that renders keys in the
