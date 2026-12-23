@@ -87,7 +87,7 @@ class OutgoingMessagesTest {
 	void aBroadcastWithNothingToTranslateIsTriedOncePerLanguageAndSentAsItIs() {
 		strings.keys = false;
 
-		for (int receiver = 0; receiver < RECEIVERS; receiver++) assertNull(translate("joined", language(receiver)));
+		broadcastAsItIs("joined");
 
 		assertEquals(1, strings.reads.get());
 		assertEquals(2, intercepted.get());
@@ -171,6 +171,24 @@ class OutgoingMessagesTest {
 	}
 
 	@Test
+	void aTextThatCannotBeReadIsSentAsItIsAndReportedOncePerLanguage() {
+		strings.readable = false;
+
+		broadcastAsItIs("joined");
+
+		assertEquals(2, warnings.size());
+	}
+
+	@Test
+	void aTextWhoseTranslationCannotBeWrittenIsSentAsItIsAndReportedOncePerLanguage() {
+		strings.writable = false;
+
+		broadcastAsItIs("joined");
+
+		assertEquals(2, warnings.size());
+	}
+
+	@Test
 	void aReceiverSeesTheirChosenLanguageAndTheClientsBeforeTheyAreKnown() {
 		when(languages.effective(any(), any())).thenReturn(Locale.GERMAN);
 
@@ -184,6 +202,10 @@ class OutgoingMessagesTest {
 			Locale language = language(receiver);
 			assertEquals(language.toLanguageTag() + " " + now + " " + text, translate(text, language));
 		}
+	}
+
+	private void broadcastAsItIs(String text) {
+		for (int receiver = 0; receiver < RECEIVERS; receiver++) assertNull(translate(text, language(receiver)));
 	}
 
 	private String translate(String text, Locale language) {
@@ -225,6 +247,8 @@ class OutgoingMessagesTest {
 		private final AtomicInteger writes = new AtomicInteger();
 
 		private volatile boolean keys = true;
+		private volatile boolean readable = true;
+		private volatile boolean writable = true;
 		private volatile Pause pause;
 
 		private Pause pauseNextRender() {
@@ -234,6 +258,8 @@ class OutgoingMessagesTest {
 
 		@Override
 		public @NotNull Component read(@NotNull String text) {
+			if (!readable) throw new IllegalStateException("not a text");
+
 			reads.incrementAndGet();
 			return Component.text(text);
 		}
@@ -253,6 +279,8 @@ class OutgoingMessagesTest {
 
 		@Override
 		public @NotNull String write(@NotNull Component text) {
+			if (!writable) throw new IllegalStateException("not a text");
+
 			writes.incrementAndGet();
 			return plain(text);
 		}

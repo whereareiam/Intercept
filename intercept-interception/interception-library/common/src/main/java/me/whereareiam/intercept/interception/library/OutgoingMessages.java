@@ -20,7 +20,8 @@ import java.util.logging.Logger;
 
 /**
  * What every packet library does with an outgoing system message: find the receiver's language and let the
- * interceptor translate the message. A failure leaves the message as it was, so a broken rule never drops a message.
+ * interceptor translate the message. A failure leaves the message as it was, so neither a broken rule nor a text the
+ * library cannot convert ever drops a message or keeps a player from being kicked.
  *
  * <p>The receiver only decides the language, so the players one message goes to share the work: its text is read once
  * and translated once per language. A change of the messages or rules in use starts over, so nobody gets a text from
@@ -92,20 +93,30 @@ public final class OutgoingMessages<T> {
 	}
 
 	private Optional<T> translation(SentText<T> sent, TextForm<T> form, Locale language) {
-		Component original = sent.read(form);
-		Component rendered = form.render(original, language);
-		Component intercepted = intercept(sent.getSurface(), rendered, language);
-		Component result = intercepted == null ? rendered : intercepted;
+		try {
+			Component original = sent.read(form);
+			Component rendered = form.render(original, language);
+			Component intercepted = intercept(sent.getSurface(), rendered, language);
+			Component result = intercepted == null ? rendered : intercepted;
 
-		return result.equals(original) ? Optional.empty() : Optional.of(form.write(result));
+			return result.equals(original) ? Optional.empty() : Optional.of(form.write(result));
+		} catch (RuntimeException failure) {
+			report(sent.getSurface(), failure);
+			return Optional.empty();
+		}
 	}
 
+	// A broken rule costs its own translation only: the keys the server left in the message are rendered all the same.
 	private @Nullable Component intercept(Surface surface, Component message, Locale language) {
 		try {
 			return interceptor.intercept(surface, message, language);
 		} catch (RuntimeException failure) {
-			logger.log(Level.WARNING, "Cannot translate a " + surface + " message; sending it unchanged", failure);
+			report(surface, failure);
 			return null;
 		}
+	}
+
+	private void report(Surface surface, RuntimeException failure) {
+		logger.log(Level.WARNING, "Cannot translate a " + surface + " message; sending it unchanged", failure);
 	}
 }
