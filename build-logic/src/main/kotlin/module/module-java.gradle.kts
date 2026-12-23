@@ -1,6 +1,7 @@
 plugins {
     `java-library`
     id("io.freefair.lombok")
+    id("me.whereareiam.toolkit.architecture")
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -32,7 +33,8 @@ dependencies {
     add("testImplementation", libs.findLibrary("mockito-junit").get())
 
     if (path != ":intercept-api") {
-        add("compileOnly", project(":intercept-api"))
+        // The contracts of a family are made of Intercept's, so its API passes them on.
+        add(if (name.endsWith("-api")) "api" else "compileOnly", project(":intercept-api"))
         add("testImplementation", project(":intercept-api"))
     }
 }

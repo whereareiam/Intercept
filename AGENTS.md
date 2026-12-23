@@ -38,7 +38,7 @@ When changing behavior:
 - `intercept-testing`
   Live scenarios through Anvil on real Paper, Velocity and NeoForge networks. Not part of the shipped plugin.
 - `build-logic/`
-  `module-java` (Java 21, Lombok, common dependencies), `module-host` (Java 25, for Paper and Velocity, whose releases on Adventure 5 run on it), `module-api` (a published `-api` module), `packaging-publication`, `packaging-relocations`, `packaging-shaded-jar`, `packaging-platform-jar` and `packaging-bundle-jar`.
+  `module-java` (Java 21, Lombok, common dependencies), `module-host` (Java 25, for Paper and Velocity, whose releases on Adventure 5 run on it), `module-neoforge` (NeoForge and the Adventure 4 it runs on), `module-api` (a published `-api` module), `module-assembly` (puts implementations together, and is the only kind that may depend on them), `packaging-publication`, `packaging-relocations`, `packaging-shaded-jar`, `packaging-platform-jar` and `packaging-bundle-jar`.
 - `docs/content/`
   User-facing and developer-facing documentation.
 
