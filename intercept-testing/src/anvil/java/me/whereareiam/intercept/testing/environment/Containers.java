@@ -2,7 +2,7 @@ package me.whereareiam.intercept.testing.environment;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.model.process.ContainerProcess;
+import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import me.whereareiam.intercept.testing.fixture.Bundles;
 
 import java.nio.charset.StandardCharsets;
