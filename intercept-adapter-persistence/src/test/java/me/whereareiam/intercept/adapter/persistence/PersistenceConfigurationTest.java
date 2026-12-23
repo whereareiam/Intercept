@@ -3,8 +3,8 @@ package me.whereareiam.intercept.adapter.persistence;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import me.whereareiam.intercept.common.Intercept;
+import me.whereareiam.intercept.language.LanguageStore;
 import me.whereareiam.intercept.lifecycle.TestHost;
-import me.whereareiam.intercept.persistence.LanguageStore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

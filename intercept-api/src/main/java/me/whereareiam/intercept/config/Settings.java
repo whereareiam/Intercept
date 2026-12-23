@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.model.config;
+package me.whereareiam.intercept.config;
 
 import lombok.Getter;
 import lombok.Setter;

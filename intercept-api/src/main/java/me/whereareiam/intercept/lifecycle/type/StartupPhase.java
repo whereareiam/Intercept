@@ -1,4 +1,6 @@
-package me.whereareiam.intercept.lifecycle;
+package me.whereareiam.intercept.lifecycle.type;
+
+import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 
 /**
  * The phases Intercept starts in, in the order they run. Every {@link RuntimeLifecycle} names the phase it belongs

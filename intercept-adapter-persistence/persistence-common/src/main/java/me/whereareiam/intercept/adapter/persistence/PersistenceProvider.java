@@ -6,7 +6,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import me.whereareiam.intercept.persistence.database.Persistence;
 import org.jetbrains.annotations.NotNull;
 

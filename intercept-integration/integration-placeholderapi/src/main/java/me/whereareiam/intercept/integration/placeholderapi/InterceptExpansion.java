@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;

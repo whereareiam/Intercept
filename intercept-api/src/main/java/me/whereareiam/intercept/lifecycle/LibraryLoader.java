@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.library;
+package me.whereareiam.intercept.lifecycle;
 
 import org.jetbrains.annotations.NotNull;
 

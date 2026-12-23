@@ -7,7 +7,7 @@ import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.common.language.ConfiguredLanguages;
-import me.whereareiam.intercept.model.config.Settings;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.semantica.source.Source;
 import me.whereareiam.semantica.source.http.BundleLayout;
 import me.whereareiam.semantica.source.http.HttpSource;

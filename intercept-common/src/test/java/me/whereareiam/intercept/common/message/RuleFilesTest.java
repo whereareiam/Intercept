@@ -1,9 +1,9 @@
 package me.whereareiam.intercept.common.message;
 
 import me.whereareiam.intercept.common.Folders;
-import me.whereareiam.intercept.model.message.RuleFile;
-import me.whereareiam.intercept.model.shared.SharedRule;
-import me.whereareiam.intercept.model.shared.SharedSnapshot;
+import me.whereareiam.intercept.message.model.RuleFile;
+import me.whereareiam.intercept.message.model.SharedRule;
+import me.whereareiam.intercept.message.model.SharedSnapshot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

@@ -2,8 +2,8 @@ package me.whereareiam.intercept.common.translation;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.model.shared.SharedMessage;
-import me.whereareiam.intercept.model.shared.SharedSnapshot;
+import me.whereareiam.intercept.message.model.SharedMessage;
+import me.whereareiam.intercept.message.model.SharedSnapshot;
 import me.whereareiam.semantica.source.Source;
 import me.whereareiam.semantica.source.file.FileSource;
 import org.jetbrains.annotations.NotNull;

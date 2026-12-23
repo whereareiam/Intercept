@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.feature.comment.CommentFeature;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.intercept.library.LibraryLoader;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

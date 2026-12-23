@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.persistence.exception;
+package me.whereareiam.intercept.exception;
 
 import org.jetbrains.annotations.NotNull;
 

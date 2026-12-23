@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.common.language;
 
-import me.whereareiam.intercept.persistence.InMemoryLanguageStore;
-import me.whereareiam.intercept.persistence.InMemoryLanguageStore.Report;
+import me.whereareiam.intercept.language.InMemoryLanguageStore;
+import me.whereareiam.intercept.language.InMemoryLanguageStore.Report;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

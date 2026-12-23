@@ -5,7 +5,7 @@ description: Intercept's modules, what each owns and which way they depend.
 
 ```text
 intercept-api                     contracts several families share: languages, the catalog, shared messages,
-                                  persistence and replication ports, lifecycle, command sources
+                                  their stores, replication, lifecycle
 intercept-common                  the catalog (one Semantica), shared messages and their folders, languages
 intercept-interception            wiring
   interception-api                Surface, the interceptor, what a packet library works with, interception.yml

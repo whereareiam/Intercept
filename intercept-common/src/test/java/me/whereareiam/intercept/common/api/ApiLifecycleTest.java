@@ -5,7 +5,7 @@ import me.whereareiam.intercept.common.Intercept;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

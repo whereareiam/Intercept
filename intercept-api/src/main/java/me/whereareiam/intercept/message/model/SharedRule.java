@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.model.shared;
+package me.whereareiam.intercept.message.model;
 
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;

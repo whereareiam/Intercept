@@ -1,11 +1,11 @@
 package me.whereareiam.intercept.common.language;
 
-import me.whereareiam.intercept.model.config.Settings;
-import me.whereareiam.intercept.model.replication.LanguageChosen;
-import me.whereareiam.intercept.persistence.InMemoryLanguageStore;
-import me.whereareiam.intercept.persistence.InMemoryLanguageStore.Report;
-import me.whereareiam.intercept.persistence.LanguageStore.Stored;
+import me.whereareiam.intercept.config.Settings;
+import me.whereareiam.intercept.language.InMemoryLanguageStore;
+import me.whereareiam.intercept.language.InMemoryLanguageStore.Report;
+import me.whereareiam.intercept.language.LanguageStore.Stored;
 import me.whereareiam.intercept.replication.RecordingReplicationService;
+import me.whereareiam.intercept.replication.model.LanguageChosen;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -4,9 +4,9 @@ import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.Multibinder;
 import me.whereareiam.intercept.adapter.persistence.store.DatabaseLanguageStore;
 import me.whereareiam.intercept.adapter.persistence.store.DatabaseSharedStore;
+import me.whereareiam.intercept.language.LanguageStore;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.persistence.LanguageStore;
-import me.whereareiam.intercept.persistence.SharedStore;
+import me.whereareiam.intercept.message.SharedStore;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
 import me.whereareiam.intercept.persistence.database.Persistence;
 

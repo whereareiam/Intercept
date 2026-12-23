@@ -2,10 +2,10 @@ package me.whereareiam.intercept.platform;
 
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.intercept.command.CommandSource;
+import me.whereareiam.intercept.adapter.command.CommandSource;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
 import me.whereareiam.intercept.language.LanguageApplier;
-import me.whereareiam.intercept.library.LibraryLoader;
+import me.whereareiam.intercept.lifecycle.LibraryLoader;
 import me.whereareiam.intercept.platform.format.AdventureV5Format;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;

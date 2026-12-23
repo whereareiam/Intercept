@@ -3,10 +3,10 @@ package me.whereareiam.intercept.adapter.replication;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import me.whereareiam.intercept.common.Intercept;
+import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.lifecycle.TestHost;
-import me.whereareiam.intercept.model.config.Settings;
-import me.whereareiam.intercept.model.replication.ReloadRequested;
 import me.whereareiam.intercept.replication.ReplicationService;
+import me.whereareiam.intercept.replication.model.ReloadRequested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

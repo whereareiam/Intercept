@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.lifecycle;
 
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import org.jetbrains.annotations.NotNull;
 
 /**

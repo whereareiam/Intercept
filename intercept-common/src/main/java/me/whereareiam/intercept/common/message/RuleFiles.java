@@ -5,8 +5,8 @@ import com.google.inject.Singleton;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.common.Folders;
-import me.whereareiam.intercept.model.message.RuleFile;
-import me.whereareiam.intercept.model.shared.SharedSnapshot;
+import me.whereareiam.intercept.message.model.RuleFile;
+import me.whereareiam.intercept.message.model.SharedSnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

@@ -2,12 +2,12 @@ package me.whereareiam.intercept.adapter.persistence.store;
 
 import me.whereareiam.intercept.adapter.persistence.DefaultDatabaseService;
 import me.whereareiam.intercept.adapter.persistence.TestDatabases;
-import me.whereareiam.intercept.model.shared.SharedChanges;
-import me.whereareiam.intercept.model.shared.SharedMessage;
-import me.whereareiam.intercept.model.shared.SharedRule;
-import me.whereareiam.intercept.model.shared.SharedSnapshot;
+import me.whereareiam.intercept.exception.StoreException;
+import me.whereareiam.intercept.message.model.SharedChanges;
+import me.whereareiam.intercept.message.model.SharedMessage;
+import me.whereareiam.intercept.message.model.SharedRule;
+import me.whereareiam.intercept.message.model.SharedSnapshot;
 import me.whereareiam.intercept.persistence.database.type.DatabaseType;
-import me.whereareiam.intercept.persistence.exception.StoreException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

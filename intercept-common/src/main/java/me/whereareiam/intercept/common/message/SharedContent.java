@@ -1,10 +1,10 @@
 package me.whereareiam.intercept.common.message;
 
 import lombok.Value;
-import me.whereareiam.intercept.model.shared.SharedChanges;
-import me.whereareiam.intercept.model.shared.SharedMessage;
-import me.whereareiam.intercept.model.shared.SharedRule;
-import me.whereareiam.intercept.model.shared.SharedSnapshot;
+import me.whereareiam.intercept.message.model.SharedChanges;
+import me.whereareiam.intercept.message.model.SharedMessage;
+import me.whereareiam.intercept.message.model.SharedRule;
+import me.whereareiam.intercept.message.model.SharedSnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;

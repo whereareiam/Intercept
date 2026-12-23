@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntity;
 import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntityColumns;
-import me.whereareiam.intercept.persistence.LanguageStore;
+import me.whereareiam.intercept.language.LanguageStore;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

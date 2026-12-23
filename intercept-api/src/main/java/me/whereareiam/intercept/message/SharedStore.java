@@ -1,8 +1,8 @@
-package me.whereareiam.intercept.persistence;
+package me.whereareiam.intercept.message;
 
-import me.whereareiam.intercept.model.shared.SharedChanges;
-import me.whereareiam.intercept.model.shared.SharedSnapshot;
-import me.whereareiam.intercept.persistence.exception.StoreException;
+import me.whereareiam.intercept.exception.StoreException;
+import me.whereareiam.intercept.message.model.SharedChanges;
+import me.whereareiam.intercept.message.model.SharedSnapshot;
 import org.jetbrains.annotations.NotNull;
 
 /**

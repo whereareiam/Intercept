@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.exception.ConfigException;
 import me.whereareiam.intercept.interception.type.Surface;
-import me.whereareiam.intercept.model.message.RuleFile;
+import me.whereareiam.intercept.message.model.RuleFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.charset.StandardCharsets;

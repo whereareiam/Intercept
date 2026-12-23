@@ -3,7 +3,7 @@ package me.whereareiam.intercept.interception.common.rule;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.interception.type.Surface;
-import me.whereareiam.intercept.model.message.RuleFile;
+import me.whereareiam.intercept.message.model.RuleFile;
 import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.model.replication;
+package me.whereareiam.intercept.replication.model;
 
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;

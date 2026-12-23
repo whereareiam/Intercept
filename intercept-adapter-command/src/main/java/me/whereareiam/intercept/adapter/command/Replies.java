@@ -3,9 +3,8 @@ package me.whereareiam.intercept.adapter.command;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.language.LanguageService;
-import me.whereareiam.intercept.translation.TranslationService;
+import me.whereareiam.intercept.message.TranslationService;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 

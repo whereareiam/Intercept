@@ -14,7 +14,7 @@ import me.whereareiam.intercept.interception.OutgoingMessages;
 import me.whereareiam.intercept.interception.type.AdventureText;
 import me.whereareiam.intercept.interception.type.Surface;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
-import me.whereareiam.intercept.lifecycle.StartupPhase;
+import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

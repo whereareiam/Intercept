@@ -1,4 +1,4 @@
-package me.whereareiam.intercept.translation;
+package me.whereareiam.intercept.message;
 
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;

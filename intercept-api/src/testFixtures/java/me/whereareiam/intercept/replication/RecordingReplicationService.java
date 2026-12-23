@@ -1,7 +1,7 @@
 package me.whereareiam.intercept.replication;
 
 import lombok.Getter;
-import me.whereareiam.intercept.model.replication.Replicated;
+import me.whereareiam.intercept.replication.model.Replicated;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

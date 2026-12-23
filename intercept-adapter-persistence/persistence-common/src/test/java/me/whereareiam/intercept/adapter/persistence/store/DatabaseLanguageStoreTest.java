@@ -2,7 +2,7 @@ package me.whereareiam.intercept.adapter.persistence.store;
 
 import me.whereareiam.intercept.adapter.persistence.DefaultDatabaseService;
 import me.whereareiam.intercept.adapter.persistence.TestDatabases;
-import me.whereareiam.intercept.persistence.LanguageStore.Stored;
+import me.whereareiam.intercept.language.LanguageStore.Stored;
 import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
