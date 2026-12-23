@@ -25,7 +25,7 @@ extensions.configure<AttacheExtension>("attache") {
     relocate("org{}jdbi", "me.whereareiam.intercept.library.jdbi")
     relocate("io{}leangen{}geantyref", "me.whereareiam.intercept.library.geantyref")
 
-    // One group per DatabaseType, named in lower case: only the configured database's driver is downloaded.
+    // One group per DatabaseType, which DataSourceFactory names: only the configured database's driver is downloaded.
     group("h2") {
         library(libs.h2)
     }

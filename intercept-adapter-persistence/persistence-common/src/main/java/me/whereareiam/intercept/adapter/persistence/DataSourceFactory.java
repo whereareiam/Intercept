@@ -1,11 +1,11 @@
-package me.whereareiam.intercept.adapter.persistence.connection;
+package me.whereareiam.intercept.adapter.persistence;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.intercept.persistence.database.DatabaseType;
 import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -14,7 +14,7 @@ import java.nio.file.Path;
  * Builds the connection pool for the configured database.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class DataSourceFactory {
+final class DataSourceFactory {
 	/**
 	 * Builds a pool. It connects lazily, so a database that is down when the server starts is retried.
 	 *
@@ -22,7 +22,7 @@ public final class DataSourceFactory {
 	 * @param dataPath    Intercept's folder, which file databases are relative to
 	 * @return the pool
 	 */
-	public static @NotNull HikariDataSource create(@NotNull Persistence persistence, @NotNull Path dataPath) {
+	static @NotNull HikariDataSource create(@NotNull Persistence persistence, @NotNull Path dataPath) {
 		return new HikariDataSource(config(persistence, dataPath));
 	}
 
@@ -55,7 +55,7 @@ public final class DataSourceFactory {
 	 * @param dataPath    Intercept's folder
 	 * @return a description for the log
 	 */
-	public static @NotNull String describe(@NotNull Persistence persistence, @NotNull Path dataPath) {
+	static @NotNull String describe(@NotNull Persistence persistence, @NotNull Path dataPath) {
 		return isServer(persistence.getType())
 				? persistence.getHost() + ":" + persistence.getPort() + "/" + persistence.getDatabase()
 				: dataPath.resolve(persistence.getFile()).toString();
@@ -70,6 +70,21 @@ public final class DataSourceFactory {
 			case H2 -> "jdbc:h2:file:" + file;
 			case MYSQL -> "jdbc:mariadb://" + server;
 			case POSTGRES -> "jdbc:postgresql://" + server;
+		};
+	}
+
+	/**
+	 * Names the group of libraries that holds a database's driver, as this module's build file declares it.
+	 *
+	 * @param type the database
+	 * @return the group to load before a pool is built
+	 */
+	static @NotNull String libraries(@NotNull DatabaseType type) {
+		return switch (type) {
+			case SQLITE -> "sqlite";
+			case H2 -> "h2";
+			case MYSQL -> "mysql";
+			case POSTGRES -> "postgres";
 		};
 	}
 

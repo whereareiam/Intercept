@@ -6,7 +6,7 @@ import me.whereareiam.intercept.model.shared.SharedChanges;
 import me.whereareiam.intercept.model.shared.SharedMessage;
 import me.whereareiam.intercept.model.shared.SharedRule;
 import me.whereareiam.intercept.model.shared.SharedSnapshot;
-import me.whereareiam.intercept.persistence.database.DatabaseType;
+import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import me.whereareiam.intercept.persistence.exception.StoreException;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

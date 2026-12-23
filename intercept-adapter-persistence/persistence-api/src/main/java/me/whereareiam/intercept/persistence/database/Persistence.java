@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import me.whereareiam.configura.feature.comment.api.annotation.Comment;
+import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.jetbrains.annotations.NotNull;
 
 /**

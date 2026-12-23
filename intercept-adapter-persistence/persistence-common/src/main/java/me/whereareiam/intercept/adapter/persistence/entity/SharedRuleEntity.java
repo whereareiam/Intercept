@@ -7,6 +7,7 @@ import lombok.Setter;
 import me.whereareiam.dialectica.entity.annotation.Id;
 import me.whereareiam.dialectica.entity.annotation.Length;
 import me.whereareiam.dialectica.entity.annotation.Table;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A shared file of interception rules, kept as the administrator wrote it.
@@ -21,9 +22,9 @@ public class SharedRuleEntity {
 
 	@Id
 	@Length(255)
-	private String path;
-	private String content;
+	private @NotNull String path;
+	private @NotNull String content;
 	@Length(64)
-	private String author;
+	private @NotNull String author;
 	private long changedAt;
 }

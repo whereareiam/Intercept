@@ -7,6 +7,7 @@ import lombok.Setter;
 import me.whereareiam.dialectica.entity.annotation.Id;
 import me.whereareiam.dialectica.entity.annotation.Length;
 import me.whereareiam.dialectica.entity.annotation.Table;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The revision of what the network shares; one row, raised by every publication.
@@ -22,7 +23,7 @@ public class RevisionEntity {
 
 	@Id
 	@Length(32)
-	private String name;
+	private @NotNull String name;
 	private long revision;
 	private long changedAt;
 }

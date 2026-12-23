@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.Dialectica;
 import me.whereareiam.dialectica.adapter.jdbi.DialecticaPlugin;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
-import me.whereareiam.intercept.adapter.persistence.connection.DataSourceFactory;
 import me.whereareiam.intercept.adapter.persistence.entity.RevisionEntity;
 import me.whereareiam.intercept.adapter.persistence.schema.InterceptSchema;
 import me.whereareiam.intercept.adapter.persistence.schema.SchemaInstaller;
@@ -23,7 +22,6 @@ import org.jdbi.v3.core.Jdbi;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
-import java.util.Locale;
 import java.util.logging.Logger;
 
 /**
@@ -49,7 +47,7 @@ public final class DefaultDatabaseService implements DatabaseService, RuntimeLif
 	@Override
 	public void initialize() {
 		Persistence persistence = this.persistence.get();
-		libraries.load(persistence.getType().name().toLowerCase(Locale.ROOT));
+		libraries.load(DataSourceFactory.libraries(persistence.getType()));
 
 		dataSource = DataSourceFactory.create(persistence, dataPath);
 		logger.info("Storing in " + persistence.getType() + " at " + DataSourceFactory.describe(persistence, dataPath));

@@ -1,8 +1,8 @@
-package me.whereareiam.intercept.adapter.persistence.connection;
+package me.whereareiam.intercept.adapter.persistence;
 
 import com.zaxxer.hikari.HikariConfig;
-import me.whereareiam.intercept.persistence.database.DatabaseType;
 import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
