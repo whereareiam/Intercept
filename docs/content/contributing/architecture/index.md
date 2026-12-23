@@ -71,26 +71,37 @@ it to both copies and keeps unpublished edits on top.
 
 ## Languages on each platform
 
-Paper: PacketEvents rewrites the locale of the client's settings and replays them when a choice changes. Velocity:
-the effective locale. NeoForge: the Mixin renders every outgoing message in the chosen language.
+A player sees the language they chose, or else the one their client reported last, or else the network's default
+(`LanguageService.effective`). Each platform applies the choice and tells `LanguageService` what the client reports:
 
-## When a choice is read
+| Platform | How a choice applies | Where the client reports its language |
+| --- | --- | --- |
+| Paper | `ClientLocales` rewrites the locale in the packets of the client's settings, and replays them when the choice changes | the same packets |
+| Velocity | the player's effective locale | `PlayerSettingsChangedEvent` |
+| NeoForge | the Mixin on the game's packet sending renders every message in the chosen language | `ClientInformationMixin` while the game configures the client, `ClientInformationUpdatedEvent` in the world |
 
-A player's choice is read from the database while they log in, and never on the server's thread. Only their own login
-waits for it, and everything they are sent afterwards can be in the chosen language. Each platform has a place of its
-own for that, and for forgetting the choice:
+A client reports its language as the configuration starts, which is after the login. So the last one is stored beside
+the choice, and is known again at the player's next login. Clients report on threads that must not wait for the
+database: `LanguageService.report` returns at once, and `ReportedLanguageWriter` stores the language on a thread of its
+own, only when it is another one than before.
+
+## When languages are read
+
+A player's languages are read from the database while they log in, and never on the server's thread. Only their own
+login waits for them, and everything they are sent afterwards can be in their language. Each platform has a place of
+its own for that, and for forgetting the languages:
 
 | Platform | The login waits in | The connection has ended at |
 | --- | --- | --- |
 | Paper | `AsyncPlayerPreLoginEvent` | `PlayerConnectionCloseEvent`, once the connection itself is closed |
 | Velocity | `LoginEvent` | `DisconnectEvent` |
-| NeoForge | `LoginVerificationMixin`, which holds the game's verification of the login until the choice is read | `DisconnectionMixin`, when the game handles the end of the connection |
+| NeoForge | `LoginVerificationMixin`, which holds the game's verification of the login until the languages are read | `DisconnectionMixin`, when the game handles the end of the connection |
 
 NeoForge has no event during the login that can wait. Its first one, `RegisterConfigurationTasksEvent`, comes after
 checks that can turn a player away already, such as the one for missing mods.
 
-A choice is kept for a connection, not for a player. Someone who logs in again before their last connection has ended
-has two of them for a moment, and the end of the old one must not take the choice from the new one. So a platform
+Languages are kept for a connection, not for a player. Someone who logs in again before their last connection has ended
+has two of them for a moment, and the end of the old one must not take the languages from the new one. So a platform
 calls `LanguageService.load` once for every connection and `unload` once when that connection has ended, however far
 the login came. `DefaultLanguageService` counts them and forgets the player with the last. While it reads a choice, a
 newer one can arrive from another instance; it keeps whichever was learned last.

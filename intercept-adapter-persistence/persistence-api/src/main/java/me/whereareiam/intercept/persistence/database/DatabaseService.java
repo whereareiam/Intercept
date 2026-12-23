@@ -21,7 +21,7 @@ public interface DatabaseService {
 	 *
 	 * <pre>{@code
 	 * EntityAccess<LanguageEntity> languages = database.access(LanguageEntity.class);
-	 * languages.upsert(new LanguageEntity(uniqueId, "de", System.currentTimeMillis()));
+	 * languages.upsert(new LanguageEntity(uniqueId, "de", "en-US", System.currentTimeMillis()));
 	 * }</pre>
 	 *
 	 * @param type the entity class

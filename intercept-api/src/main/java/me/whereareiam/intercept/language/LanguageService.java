@@ -8,10 +8,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The languages players choose. A choice is stored for the whole network, applied on every server the player is on
- * and replicated to the other instances, so a player keeps their language when they switch servers.
+ * The languages of players. The one a player chooses is stored for the whole network, applied on every server the player
+ * is on and replicated to the other instances, so a player keeps their language when they switch servers.
  *
- * <p>A player without a choice sees the language their client reports.</p>
+ * <p>A player without a choice sees the language their client reports. It reports it only after the login, so until then
+ * they see the one it reported on their last visit, which is stored as well.</p>
  */
 public interface LanguageService {
 	/**
@@ -23,15 +24,13 @@ public interface LanguageService {
 	@NotNull Optional<Locale> chosen(@NotNull UUID uniqueId);
 
 	/**
-	 * Returns the language a player sees: their choice, or else the language their client reports.
+	 * Returns the language a player on this instance sees: their choice, or else the language their client reported last,
+	 * on this visit or an earlier one, or else the network's default language.
 	 *
 	 * @param uniqueId the player
-	 * @param client   the language the player's client reports
-	 * @return the language to render messages in
+	 * @return the language to render messages in; the default one for a player who is not on this instance
 	 */
-	default @NotNull Locale effective(@NotNull UUID uniqueId, @NotNull Locale client) {
-		return chosen(uniqueId).orElse(client);
-	}
+	@NotNull Locale effective(@NotNull UUID uniqueId);
 
 	/**
 	 * Stores a player's choice, applies it on this server and tells the other instances.
@@ -50,22 +49,34 @@ public interface LanguageService {
 	void reset(@NotNull UUID uniqueId);
 
 	/**
-	 * Reads a player's stored choice into this instance before they join, and from then on follows the choices they
-	 * make on other instances.
+	 * Reads the stored languages of a player into this instance before they join, and from then on follows the choices
+	 * they make on other instances.
 	 *
 	 * <p>Two connections of one player can overlap, as when they join again before their old connection has ended. So a
-	 * platform loads the choice once for every connection and calls {@link #unload(UUID)} once when that connection has
-	 * ended, whether the choice could be read or not. The player is forgotten with their last connection.</p>
+	 * platform loads the languages once for every connection and calls {@link #unload(UUID)} once when that connection has
+	 * ended, whether they could be read or not. The player is forgotten with their last connection.</p>
 	 *
 	 * <p>This waits for the database, so a platform calls it on another thread than the server's. A choice that is made
-	 * in the meantime is kept, as it is newer than the stored one.</p>
+	 * and a language that is reported in the meantime are kept, as they are newer than the stored ones.</p>
 	 *
 	 * @param uniqueId the player
 	 */
 	void load(@NotNull UUID uniqueId);
 
 	/**
-	 * Tells this instance that a connection the player's choice was loaded for has ended.
+	 * Tells this instance the language a player's client reports. A platform does so each time the client reports one.
+	 * When it is another one than last time, it is stored for the whole network, so it is known at the player's next
+	 * login, before their client has reported one again.
+	 *
+	 * <p>This does not wait for the database, so a platform calls it on whichever thread it learns the language on.</p>
+	 *
+	 * @param uniqueId the player, whose languages are loaded; for anyone else this does nothing
+	 * @param language the reported language
+	 */
+	void report(@NotNull UUID uniqueId, @NotNull Locale language);
+
+	/**
+	 * Tells this instance that a connection the player's languages were loaded for has ended.
 	 *
 	 * @param uniqueId the player
 	 */
@@ -77,4 +88,11 @@ public interface LanguageService {
 	 * @return the available languages
 	 */
 	@NotNull Set<Locale> available();
+
+	/**
+	 * Returns the network's default language, as configured in {@code settings.yml}.
+	 *
+	 * @return the language of a player nothing is known about
+	 */
+	@NotNull Locale defaultLanguage();
 }

@@ -3,17 +3,18 @@ package me.whereareiam.intercept.adapter.persistence.store;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.intercept.adapter.persistence.entity.LanguageEntity;
 import me.whereareiam.intercept.persistence.LanguageStore;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Keeps players' language choices in one table.
+ * Keeps players' languages in one table, a row per player. A write only changes the column of its own language.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -21,20 +22,39 @@ public final class DatabaseLanguageStore implements LanguageStore {
 	private final @NotNull DatabaseService database;
 
 	@Override
-	public @NotNull Optional<Locale> find(@NotNull UUID uniqueId) {
-		return database.access(LanguageEntity.class)
+	public @NotNull Stored find(@NotNull UUID uniqueId) {
+		return languages()
 				.find(uniqueId)
-				.map(entity -> Locale.forLanguageTag(entity.getLanguage()));
+				.map(entity -> new Stored(locale(entity.getChosenLanguage()), locale(entity.getReportedLanguage())))
+				.orElse(Stored.NOTHING);
 	}
 
 	@Override
-	public void save(@NotNull UUID uniqueId, @NotNull Locale language) {
-		database.access(LanguageEntity.class)
-				.upsert(new LanguageEntity(uniqueId, language.toLanguageTag(), System.currentTimeMillis()));
+	public void saveChoice(@NotNull UUID uniqueId, @NotNull Locale language) {
+		LanguageEntity entity = new LanguageEntity(uniqueId, language.toLanguageTag(), null, System.currentTimeMillis());
+		languages().upsert(entity, LanguageEntity.CHOSEN, LanguageEntity.CHANGED_AT);
 	}
 
 	@Override
-	public void delete(@NotNull UUID uniqueId) {
-		database.access(LanguageEntity.class).delete(uniqueId);
+	public void deleteChoice(@NotNull UUID uniqueId) {
+		languages()
+				.update(uniqueId)
+				.set(LanguageEntity.CHOSEN, null)
+				.set(LanguageEntity.CHANGED_AT, System.currentTimeMillis())
+				.execute();
+	}
+
+	@Override
+	public void saveReported(@NotNull UUID uniqueId, @NotNull Locale language) {
+		LanguageEntity entity = new LanguageEntity(uniqueId, null, language.toLanguageTag(), System.currentTimeMillis());
+		languages().upsert(entity, LanguageEntity.REPORTED, LanguageEntity.CHANGED_AT);
+	}
+
+	private EntityAccess<LanguageEntity> languages() {
+		return database.access(LanguageEntity.class);
+	}
+
+	private static @Nullable Locale locale(@Nullable String tag) {
+		return tag == null ? null : Locale.forLanguageTag(tag);
 	}
 }

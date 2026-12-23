@@ -1,10 +1,11 @@
 ---
 title: Reading players' languages
-description: Ask the running Intercept which language a player chose, on Paper, Velocity and NeoForge.
+description: Ask the running Intercept which language a player sees, on Paper, Velocity and NeoForge.
 ---
 
-Intercept stores the language each player chose for the whole network. Another plugin or mod reads that choice
-through `InterceptAPI`, the same way on Paper, Velocity and NeoForge, for example to render its own texts in it.
+Intercept knows the language each player sees: the one they chose for the whole network, or else the one of their
+game. Another plugin or mod reads it through `InterceptAPI`, the same way on Paper, Velocity and NeoForge, for example
+to render its own texts in it.
 
 ## Add the dependency
 
@@ -38,7 +39,7 @@ it stops.
 import me.whereareiam.intercept.InterceptAPI;
 
 Locale language = InterceptAPI.find()
-        .flatMap(intercept -> intercept.languages().chosen(player.getUniqueId()))
+        .map(intercept -> intercept.languages().effective(player.getUniqueId()))
         .orElse(clientLocale);
 ```
 
@@ -57,11 +58,13 @@ given a mock in tests.
 | Method | Returns |
 | --- | --- |
 | `chosen(uniqueId)` | the language the player chose, or empty when they follow their client |
-| `effective(uniqueId, client)` | the player's choice, or else the language their client reports |
+| `effective(uniqueId)` | the language the player sees: their choice, or else the one their client reported last, on this visit or an earlier one, or else the default language |
+| `defaultLanguage()` | the language of texts that have none in the player's, as the admin configured it |
 | `available()` | the languages players may choose, as the admin configured them |
 
 A choice is the same on every server of the network: Intercept replicates it, so a player keeps their language when
 they switch servers.
 
-Intercept reads a choice while the player logs in and keeps it until their connection has ended, so you can ask for it
-when they join and when they quit. For anyone else, such as a player on another server, `chosen` returns empty.
+Intercept reads a player's languages while they log in and keeps them until their connection has ended, so you can ask
+for them when they join and when they quit. For anyone else, such as a player on another server, `chosen` returns empty
+and `effective` the default language.

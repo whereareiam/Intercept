@@ -25,11 +25,14 @@ dependencies {
     compileOnly(libs.packetevents.api)
     compileOnly(libs.cloud.core)
     compileOnly(libs.cloud.paper)
+    compileOnly(libs.semantica.format.adventure.common)
 
     attache(libs.cloud.paper)
     attache(libs.semantica.format.adventure.v5)
 
     testImplementation(libs.paper)
+    testImplementation(libs.packetevents.api)
+    testImplementation(libs.semantica.format.adventure.common)
 }
 
 // Semantica's format of Adventure 5, which Paper runs, relocated like the semantica libraries of intercept-common.

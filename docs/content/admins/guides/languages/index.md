@@ -20,5 +20,6 @@ a message sees the text of `defaultLanguage`.
 
 ## Several servers
 
-Choices are stored in the database. With [Redis](../network/index.md) turned on, a choice made on one server applies
-on every other server the player is connected to at that moment; without it, it applies the next time they join one.
+Choices are stored in the database, and so are the languages of players' games. With [Redis](../network/index.md)
+turned on, a choice made on one server applies on every other server the player is connected to at that moment; without
+it, it applies the next time they join one.

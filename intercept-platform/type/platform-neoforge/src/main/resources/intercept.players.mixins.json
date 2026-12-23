@@ -4,6 +4,7 @@
   "package": "me.whereareiam.intercept.platform.neoforge.hook",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ClientInformationMixin",
     "DisconnectionMixin",
     "LoginVerificationMixin"
   ],

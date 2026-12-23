@@ -27,6 +27,9 @@ import java.util.UUID;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class Replies {
+	// The language the console is answered in.
+	private static final Locale CONSOLE = Locale.ENGLISH;
+
 	private final @NotNull LanguageService languages;
 	private final @NotNull AdventureFormat format;
 
@@ -42,7 +45,7 @@ public final class Replies {
 		arguments.forEach((name, value) -> named.add(format.argument(name, value)));
 
 		UUID player = source.uniqueId();
-		Locale language = player == null ? source.language() : languages.effective(player, source.language());
+		Locale language = player == null ? CONSOLE : languages.effective(player);
 		source.send(GlobalTranslator.render(Component.translatable(key, named), language));
 	}
 }

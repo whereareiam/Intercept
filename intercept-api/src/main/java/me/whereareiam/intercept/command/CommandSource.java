@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -24,13 +23,6 @@ public interface CommandSource {
 	 * @return the player's name, or {@code console}
 	 */
 	@NotNull String name();
-
-	/**
-	 * Returns the language the source's client reports; the console reports the default language.
-	 *
-	 * @return the language
-	 */
-	@NotNull Locale language();
 
 	/**
 	 * Tells whether the source has a permission.

@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.platform.velocity;
 
+import com.github.retrooper.packetevents.event.PacketListener;
 import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.velocitypowered.api.plugin.PluginContainer;
@@ -7,6 +8,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import me.whereareiam.attache.LibraryManager;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
+import me.whereareiam.intercept.interception.library.packetevents.MessagePacketListener;
 import me.whereareiam.intercept.interception.library.packetevents.PacketEventsInterception;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.library.LibraryLoader;
@@ -53,12 +55,13 @@ public final class VelocityConfiguration extends PlatformConfiguration {
 		bind(ProxyServer.class).toInstance(proxy);
 		bind(PluginContainer.class).toInstance(container);
 		bind(LibraryManager.class).toInstance(libraries);
-		bindConstant().annotatedWith(Names.named("rewriteClientLocale")).to(false);
 
 		Multibinder<RuntimeLifecycle> lifecycles = Multibinder.newSetBinder(binder(), RuntimeLifecycle.class);
 		lifecycles.addBinding().to(VelocityPlayers.class);
-		if (proxy.getPluginManager().isLoaded("packetevents"))
-			lifecycles.addBinding().to(PacketEventsInterception.class);
+		if (!proxy.getPluginManager().isLoaded("packetevents")) return;
+
+		lifecycles.addBinding().to(PacketEventsInterception.class);
+		Multibinder.newSetBinder(binder(), PacketListener.class).addBinding().to(MessagePacketListener.class);
 	}
 
 	@Override

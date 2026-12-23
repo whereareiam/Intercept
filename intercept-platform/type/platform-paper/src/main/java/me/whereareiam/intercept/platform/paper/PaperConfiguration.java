@@ -1,11 +1,11 @@
 package me.whereareiam.intercept.platform.paper;
 
+import com.github.retrooper.packetevents.event.PacketListener;
 import com.google.inject.multibindings.Multibinder;
-import com.google.inject.name.Names;
 import me.whereareiam.attache.LibraryManager;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
-import me.whereareiam.intercept.interception.library.packetevents.ClientLocales;
+import me.whereareiam.intercept.interception.library.packetevents.MessagePacketListener;
 import me.whereareiam.intercept.interception.library.packetevents.PacketEventsInterception;
 import me.whereareiam.intercept.language.LanguageApplier;
 import me.whereareiam.intercept.library.LibraryLoader;
@@ -19,8 +19,8 @@ import org.incendo.cloud.CommandManager;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Paper's part: PacketEvents translates system messages and reports each player's chosen language to the server in
- * place of their client's, so Paper renders keys in it.
+ * Paper's part: system messages are translated in the packets, and the client's settings tell the server each player's
+ * chosen language in place of their client's, so Paper renders keys in it.
  */
 public final class PaperConfiguration extends PlatformConfiguration {
 	private final Plugin plugin;
@@ -36,11 +36,14 @@ public final class PaperConfiguration extends PlatformConfiguration {
 	protected void configurePlatform() {
 		bind(Plugin.class).toInstance(plugin);
 		bind(LibraryManager.class).toInstance(libraries);
-		bindConstant().annotatedWith(Names.named("rewriteClientLocale")).to(true);
 
 		Multibinder<RuntimeLifecycle> lifecycles = Multibinder.newSetBinder(binder(), RuntimeLifecycle.class);
 		lifecycles.addBinding().to(PacketEventsInterception.class);
 		lifecycles.addBinding().to(PaperPlayers.class);
+
+		Multibinder<PacketListener> listeners = Multibinder.newSetBinder(binder(), PacketListener.class);
+		listeners.addBinding().to(ClientLocales.class);
+		listeners.addBinding().to(MessagePacketListener.class);
 	}
 
 	@Override

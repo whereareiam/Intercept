@@ -33,7 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -189,11 +188,13 @@ class OutgoingMessagesTest {
 	}
 
 	@Test
-	void aReceiverSeesTheirChosenLanguageAndTheClientsBeforeTheyAreKnown() {
-		when(languages.effective(any(), any())).thenReturn(Locale.GERMAN);
+	void aReceiverSeesTheLanguageTheServiceKnowsAndTheDefaultBeforeTheyAreKnown() {
+		UUID receiver = UUID.randomUUID();
+		when(languages.effective(receiver)).thenReturn(Locale.GERMAN);
+		when(languages.defaultLanguage()).thenReturn(Locale.ITALIAN);
 
-		assertEquals(Locale.GERMAN, messages.language(UUID.randomUUID(), Locale.ENGLISH));
-		assertEquals(Locale.ENGLISH, messages.language(null, Locale.ENGLISH));
+		assertEquals(Locale.GERMAN, messages.language(receiver));
+		assertEquals(Locale.ITALIAN, messages.language(null));
 	}
 
 	private void broadcast(String text) {

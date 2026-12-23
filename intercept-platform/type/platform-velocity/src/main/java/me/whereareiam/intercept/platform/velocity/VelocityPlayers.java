@@ -8,6 +8,7 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
+import com.velocitypowered.api.event.player.PlayerSettingsChangedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Reads a player's chosen language while they log in, sets it as their effective locale once they are in, and forgets
- * it when their connection has ended.
+ * Reads a player's languages while they log in, sets the chosen one as their effective locale once they are in, takes
+ * the one their client reports, and forgets them when their connection has ended.
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -29,7 +30,7 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 	private final @NotNull ProxyServer proxy;
 	private final @Named("plugin") @NotNull Object plugin;
 	private final @NotNull LanguageService languages;
-	// The connections a choice was loaded for. Velocity tells the end of logins it refused before that as well.
+	// The connections languages were loaded for. Velocity tells the end of logins it refused before that as well.
 	private final Set<Player> loaded = ConcurrentHashMap.newKeySet();
 
 	@Override
@@ -61,6 +62,12 @@ public final class VelocityPlayers implements RuntimeLifecycle {
 	@Subscribe
 	public void onPostLogin(PostLoginEvent event) {
 		languages.chosen(event.getPlayer().getUniqueId()).ifPresent(event.getPlayer()::setEffectiveLocale);
+	}
+
+	// Handled at once, so the first message after the client's settings is in its language already.
+	@Subscribe(async = false)
+	public void onSettingsChanged(PlayerSettingsChangedEvent event) {
+		languages.report(event.getPlayer().getUniqueId(), event.getPlayerSettings().getLocale());
 	}
 
 	@Subscribe(order = PostOrder.LAST)

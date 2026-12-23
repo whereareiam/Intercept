@@ -62,7 +62,7 @@ public final class InterceptExpansion extends PlaceholderExpansion implements Ru
 	public @Nullable String onRequest(@Nullable OfflinePlayer player, @NotNull String parameters) {
 		if (!(player instanceof Player online)) return null;
 
-		Locale language = languages.effective(online.getUniqueId(), online.locale());
+		Locale language = languages.effective(online.getUniqueId());
 		return switch (parameters) {
 			case "language" -> language.toLanguageTag();
 			case "language_name" -> language.getDisplayLanguage(language);

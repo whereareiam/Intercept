@@ -83,7 +83,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 
 		Semantica.Builder builder = Semantica.builder()
 				.syntax(new IcuSyntax())
-				.defaultLocale(Locale.forLanguageTag(settings.getDefaultLanguage()))
+				.defaultLocale(defaultLanguage())
 				.layer(Layer.owned(DEFAULTS, FileSource.of(defaults, configura), Layer.DEFAULTS))
 				.layer(Layer.owned(SHARED, new SharedSource(SharedSnapshot.EMPTY), Layer.OVERRIDES))
 				.layer(Layer.owned(LOCAL, FileSource.builder(folders.local(), configura).skip(Folders.RULES).build(), LOCAL_PRIORITY))
@@ -173,6 +173,15 @@ public final class DefaultTranslationService implements TranslationService, Runt
 		return settings.get().getLanguages().stream()
 				.map(Locale::forLanguageTag)
 				.collect(Collectors.toUnmodifiableSet());
+	}
+
+	/**
+	 * Returns the language of a text that has none in the language asked for.
+	 *
+	 * @return the default language from {@code settings.yml}
+	 */
+	public @NotNull Locale defaultLanguage() {
+		return Locale.forLanguageTag(settings.get().getDefaultLanguage());
 	}
 
 	private Semantica semantica() {
