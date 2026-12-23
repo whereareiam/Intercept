@@ -4,11 +4,14 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.config.Persistence;
+import me.whereareiam.intercept.persistence.database.type.DatabaseEncryption;
 import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.Properties;
 
 /**
  * Builds the connection pool for the configured database.
@@ -36,8 +39,7 @@ final class DataSourceFactory {
 			config.setPassword(persistence.getPassword());
 		}
 
-		// Without a mode the driver asks for TLS with a verified certificate, which persistence.yml cannot describe.
-		if (persistence.getType() == DatabaseType.MYSQL) config.addDataSourceProperty("sslMode", "disable");
+		config.setDataSourceProperties(encryption(persistence));
 
 		Persistence.Pool pool = persistence.getPool();
 		config.setMaximumPoolSize(pool.getMaximumSize());
@@ -46,6 +48,43 @@ final class DataSourceFactory {
 		config.setInitializationFailTimeout(-1);
 
 		return config;
+	}
+
+	/**
+	 * Tells the driver how to encrypt. A server's driver is always told, because left alone MariaDB's asks for a verified
+	 * certificate and PostgreSQL's takes what the server offers. An option written after the database's name is part of
+	 * the URL, which both drivers prefer over these.
+	 *
+	 * @param persistence the configuration
+	 * @return the driver's options; none for a file
+	 */
+	static @NotNull Properties encryption(@NotNull Persistence persistence) {
+		Properties options = new Properties();
+		options.putAll(switch (persistence.getType()) {
+			case SQLITE, H2 -> Map.of();
+			case MYSQL -> mysqlEncryption(persistence.getEncryption());
+			case POSTGRES -> postgresEncryption(persistence.getEncryption());
+		});
+
+		return options;
+	}
+
+	private static Map<String, String> mysqlEncryption(DatabaseEncryption encryption) {
+		return switch (encryption) {
+			// MySQL's default login encrypts the password with a key of the server, which the driver asks for only if allowed.
+			case NONE -> Map.of("sslMode", "disable", "allowPublicKeyRetrieval", "true");
+			case UNVERIFIED -> Map.of("sslMode", "trust");
+			case VERIFIED -> Map.of("sslMode", "verify-full");
+		};
+	}
+
+	private static Map<String, String> postgresEncryption(DatabaseEncryption encryption) {
+		return switch (encryption) {
+			case NONE -> Map.of("sslmode", "disable");
+			case UNVERIFIED -> Map.of("sslmode", "require");
+			// Without the factory the driver trusts a file in the user's home instead of the certificates Java trusts.
+			case VERIFIED -> Map.of("sslmode", "verify-full", "sslfactory", "org.postgresql.ssl.DefaultJavaSSLFactory");
+		};
 	}
 
 	/**

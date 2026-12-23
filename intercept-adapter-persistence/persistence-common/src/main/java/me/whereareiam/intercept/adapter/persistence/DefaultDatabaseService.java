@@ -17,7 +17,7 @@ import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import me.whereareiam.intercept.persistence.database.DatabaseSchema;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
-import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.config.Persistence;
 import org.jdbi.v3.core.Jdbi;
 import org.jetbrains.annotations.NotNull;
 

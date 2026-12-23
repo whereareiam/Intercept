@@ -8,7 +8,7 @@ import me.whereareiam.intercept.language.LanguageStore;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.message.SharedStore;
 import me.whereareiam.intercept.persistence.database.DatabaseService;
-import me.whereareiam.intercept.persistence.database.Persistence;
+import me.whereareiam.intercept.persistence.database.config.Persistence;
 
 /**
  * Binds the database and the stores on it.

@@ -14,9 +14,8 @@ import me.whereareiam.dialectica.schema.Schema;
 import me.whereareiam.dialectica.schema.change.AddColumn;
 import me.whereareiam.dialectica.schema.type.ColumnType;
 import me.whereareiam.intercept.adapter.persistence.DefaultDatabaseService;
-import me.whereareiam.intercept.adapter.persistence.TestDatabases;
+import me.whereareiam.intercept.adapter.persistence.testing.TestDatabase;
 import me.whereareiam.intercept.persistence.database.DatabaseSchema;
-import me.whereareiam.intercept.persistence.database.type.DatabaseType;
 import me.whereareiam.strata.adapter.database.connection.DatabaseContext;
 import me.whereareiam.strata.migration.Migration;
 import org.jetbrains.annotations.NotNull;
@@ -46,9 +45,9 @@ class SchemaInstallerTest {
 	private Path folder;
 
 	@ParameterizedTest
-	@MethodSource("me.whereareiam.intercept.adapter.persistence.TestDatabases#types")
-	void aLaterMigrationReachesAFilledDatabaseOnce(DatabaseType type) {
-		DefaultDatabaseService database = TestDatabases.open(type, folder);
+	@MethodSource("me.whereareiam.intercept.adapter.persistence.testing.TestDatabase#available")
+	void aLaterMigrationReachesAFilledDatabaseOnce(TestDatabase kind) {
+		DefaultDatabaseService database = kind.open(folder);
 		try {
 			database.install(FIRST);
 			database.access(FirstNote.class).upsert(new FirstNote("kept", "text"));

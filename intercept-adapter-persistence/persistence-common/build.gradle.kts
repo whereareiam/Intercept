@@ -14,9 +14,15 @@ dependencies {
     annotationProcessor(libs.dialectica.processor)
 
     testImplementation(projects.interceptAdapterPersistence.persistenceApi)
+    // Trusts the test servers' certificate before the first test runs.
+    testImplementation(libs.junit.platform)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.mariadb)
+    testImplementation(libs.testcontainers.mysql)
     testImplementation(libs.testcontainers.postgresql)
+
+    // Testcontainers waits for a MySQL server through MySQL's own driver; Intercept uses MariaDB's.
+    testRuntimeOnly(libs.mysql)
 }
 
 extensions.configure<AttacheExtension>("attache") {

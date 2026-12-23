@@ -54,6 +54,7 @@ jdbi = "3.56.0"
 hikaricp = "7.1.0"
 postgresql = "42.7.15"
 mariadb = "4.0.0"
+mysql = "26.7.0"
 sqlite = "3.55.0.0"
 h2 = "2.6.260"
 
@@ -86,7 +87,7 @@ strata = { group = "me.whereareiam", name = "strata", version.ref = "strata" }
 strata-adapter-database = { group = "me.whereareiam", name = "strata-adapter-database", version.ref = "strata" }
 strata-adapter-database-jdbi = { group = "me.whereareiam", name = "strata-adapter-database-jdbi", version.ref = "strata" }
 strata-adapter-database-dialectica = { group = "me.whereareiam", name = "strata-adapter-database-dialectica", version.ref = "strata" }
-dialectica = { group = "me.whereareiam", name = "dialectica", version.ref = "dialectica" }
+dialectica = "5.0.0"
 dialectica-bundle = { group = "me.whereareiam", name = "dialectica-bundle", version.ref = "dialectica" }
 dialectica-adapter-jdbi = { group = "me.whereareiam", name = "dialectica-adapter-jdbi", version.ref = "dialectica" }
 dialectica-processor = { group = "me.whereareiam", name = "dialectica-processor", version.ref = "dialectica" }
@@ -140,6 +141,7 @@ jdbi-core = { group = "org.jdbi", name = "jdbi3-core", version.ref = "jdbi" }
 hikaricp = { group = "com.zaxxer", name = "HikariCP", version.ref = "hikaricp" }
 postgresql = { group = "org.postgresql", name = "postgresql", version.ref = "postgresql" }
 mariadb = { group = "org.mariadb.jdbc", name = "mariadb-java-client", version.ref = "mariadb" }
+mysql = { group = "com.mysql", name = "mysql-connector-j", version.ref = "mysql" }
 sqlite = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqlite" }
 h2 = { group = "com.h2database", name = "h2", version.ref = "h2" }
 
@@ -153,6 +155,7 @@ docker-java-transport = { group = "com.github.docker-java", name = "docker-java-
 anvil-protocol-mcprotocol = { group = "me.whereareiam.anvil", name = "protocol-mcprotocol", version.ref = "anvil" }
 testcontainers-junit = { group = "org.testcontainers", name = "testcontainers-junit-jupiter", version.ref = "testcontainers" }
 testcontainers-mariadb = { group = "org.testcontainers", name = "testcontainers-mariadb", version.ref = "testcontainers" }
+testcontainers-mysql = { group = "org.testcontainers", name = "testcontainers-mysql", version.ref = "testcontainers" }
 testcontainers-postgresql = { group = "org.testcontainers", name = "testcontainers-postgresql", version.ref = "testcontainers" }
 testcontainers-redis = { group = "com.redis", name = "testcontainers-redis", version.ref = "testcontainers-redis" }
 
