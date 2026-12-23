@@ -13,6 +13,7 @@ import me.whereareiam.intercept.model.replication.Replicated;
 import me.whereareiam.intercept.replication.ReplicationService;
 import me.whereareiam.intercept.replication.transport.Replication;
 import me.whereareiam.intercept.replication.transport.ReplicationTransport;
+import me.whereareiam.intercept.replication.transport.exception.TransportException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -73,7 +74,7 @@ public final class TransportReplicationService implements ReplicationService, Ru
 
 		try {
 			current.send(MessageCodec.encode(instance, message));
-		} catch (RuntimeException failure) {
+		} catch (TransportException failure) {
 			logger.log(Level.WARNING, "Cannot replicate " + message, failure);
 		}
 	}
@@ -85,10 +86,15 @@ public final class TransportReplicationService implements ReplicationService, Ru
 	}
 
 	private void receive(String line) {
-		MessageCodec.Decoded decoded = MessageCodec.decode(line);
-		if (decoded == null || decoded.instance().equals(instance)) return;
+		try {
+			MessageCodec.Decoded decoded = MessageCodec.decode(line);
+			if (decoded == null || decoded.instance().equals(instance)) return;
 
-		listeners.getOrDefault(decoded.message().getClass(), List.of())
-				.forEach(listener -> listener.accept(decoded.message()));
+			listeners.getOrDefault(decoded.message().getClass(), List.of())
+					.forEach(listener -> listener.accept(decoded.message()));
+		} catch (RuntimeException failure) {
+			// The transport's thread would end with this message, and with it everything the network sends later.
+			logger.log(Level.WARNING, "Cannot handle the replicated message " + line, failure);
+		}
 	}
 }

@@ -24,31 +24,35 @@ public final class DatabaseLanguageStore implements LanguageStore {
 
 	@Override
 	public @NotNull Stored find(@NotNull UUID uniqueId) {
-		return languages()
+		return StoreAccess.get("read the languages of " + uniqueId, () -> languages()
 				.find(uniqueId)
 				.map(entity -> new Stored(locale(entity.getChosenLanguage()), locale(entity.getReportedLanguage())))
-				.orElse(Stored.NOTHING);
+				.orElse(Stored.NOTHING));
 	}
 
 	@Override
 	public void saveChoice(@NotNull UUID uniqueId, @NotNull Locale language) {
 		LanguageEntity entity = new LanguageEntity(uniqueId, language.toLanguageTag(), null, System.currentTimeMillis());
-		languages().upsert(entity, LanguageEntityColumns.CHOSEN_LANGUAGE, LanguageEntityColumns.CHANGED_AT);
+
+		StoreAccess.run("store the language " + uniqueId + " chose", () -> languages()
+				.upsert(entity, LanguageEntityColumns.CHOSEN_LANGUAGE, LanguageEntityColumns.CHANGED_AT));
 	}
 
 	@Override
 	public void deleteChoice(@NotNull UUID uniqueId) {
-		languages()
+		StoreAccess.run("remove the language " + uniqueId + " chose", () -> languages()
 				.update(uniqueId)
 				.set(LanguageEntityColumns.CHOSEN_LANGUAGE, null)
 				.set(LanguageEntityColumns.CHANGED_AT, System.currentTimeMillis())
-				.execute();
+				.execute());
 	}
 
 	@Override
 	public void saveReported(@NotNull UUID uniqueId, @NotNull Locale language) {
 		LanguageEntity entity = new LanguageEntity(uniqueId, null, language.toLanguageTag(), System.currentTimeMillis());
-		languages().upsert(entity, LanguageEntityColumns.REPORTED_LANGUAGE, LanguageEntityColumns.CHANGED_AT);
+
+		StoreAccess.run("store the language the game of " + uniqueId + " has", () -> languages()
+				.upsert(entity, LanguageEntityColumns.REPORTED_LANGUAGE, LanguageEntityColumns.CHANGED_AT));
 	}
 
 	private EntityAccess<LanguageEntity> languages() {

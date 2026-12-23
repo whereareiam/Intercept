@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.persistence;
 
+import me.whereareiam.intercept.persistence.exception.StoreException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +17,7 @@ public interface LanguageStore {
 	 *
 	 * @param uniqueId the player
 	 * @return both languages, or {@link Stored#NOTHING} for a player nothing is stored of
+	 * @throws StoreException when the languages cannot be read
 	 */
 	@NotNull Stored find(@NotNull UUID uniqueId);
 
@@ -24,6 +26,7 @@ public interface LanguageStore {
 	 *
 	 * @param uniqueId the player
 	 * @param language the chosen language
+	 * @throws StoreException when the choice cannot be stored
 	 */
 	void saveChoice(@NotNull UUID uniqueId, @NotNull Locale language);
 
@@ -31,6 +34,7 @@ public interface LanguageStore {
 	 * Removes a player's choice.
 	 *
 	 * @param uniqueId the player
+	 * @throws StoreException when the choice cannot be removed
 	 */
 	void deleteChoice(@NotNull UUID uniqueId);
 
@@ -39,6 +43,7 @@ public interface LanguageStore {
 	 *
 	 * @param uniqueId the player
 	 * @param language the reported language
+	 * @throws StoreException when the language cannot be stored
 	 */
 	void saveReported(@NotNull UUID uniqueId, @NotNull Locale language);
 

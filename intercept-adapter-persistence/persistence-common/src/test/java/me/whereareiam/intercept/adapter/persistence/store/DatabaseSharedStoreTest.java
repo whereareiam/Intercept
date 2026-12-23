@@ -7,7 +7,9 @@ import me.whereareiam.intercept.model.shared.SharedMessage;
 import me.whereareiam.intercept.model.shared.SharedRule;
 import me.whereareiam.intercept.model.shared.SharedSnapshot;
 import me.whereareiam.intercept.persistence.database.DatabaseType;
+import me.whereareiam.intercept.persistence.exception.StoreException;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("database")
@@ -67,7 +70,14 @@ class DatabaseSharedStoreTest {
 		DefaultDatabaseService database = TestDatabases.open(type, folder);
 		try {
 			DatabaseSharedStore store = new DatabaseSharedStore(database);
-			SharedMessage link = new SharedMessage(Locale.ROOT, "identica.login.failed", "identica.yml", "{@game.account.login-failed}", "Alice", NOW);
+			SharedMessage link = new SharedMessage(
+					Locale.ROOT,
+					"identica.login.failed",
+					"identica.yml",
+					"{@game.account.login-failed}",
+					"Alice",
+					NOW
+			);
 
 			store.apply(new SharedChanges(List.of(link), List.of(), List.of(), List.of()));
 
@@ -85,6 +95,22 @@ class DatabaseSharedStoreTest {
 			DatabaseSharedStore store = new DatabaseSharedStore(database);
 
 			assertEquals(0, store.apply(new SharedChanges(List.of(), List.of(), List.of(), List.of())));
+		} finally {
+			database.shutdown();
+		}
+	}
+
+	@Test
+	void aDatabaseThatIsGoneIsAStoreThatFails() {
+		DefaultDatabaseService database = TestDatabases.open(DatabaseType.H2, folder);
+		DatabaseSharedStore store = new DatabaseSharedStore(database);
+		database.jdbi().useHandle(handle -> handle.execute("DROP TABLE intercept_shared_message"));
+
+		try {
+			StoreException failure = assertThrows(StoreException.class, store::load);
+
+			assertTrue(failure.getMessage().startsWith("Cannot read the shared messages: "), failure.getMessage());
+			assertEquals(0, store.revision());
 		} finally {
 			database.shutdown();
 		}

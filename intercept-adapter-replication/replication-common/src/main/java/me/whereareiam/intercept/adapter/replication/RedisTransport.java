@@ -2,6 +2,7 @@ package me.whereareiam.intercept.adapter.replication;
 
 import me.whereareiam.intercept.replication.transport.Replication;
 import me.whereareiam.intercept.replication.transport.ReplicationTransport;
+import me.whereareiam.intercept.replication.transport.exception.TransportException;
 import org.jetbrains.annotations.NotNull;
 import redis.clients.jedis.ConnectionPool;
 import redis.clients.jedis.ConnectionPoolConfig;
@@ -10,9 +11,9 @@ import redis.clients.jedis.HostAndPort;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisClientConfig;
 import redis.clients.jedis.JedisPubSub;
+import redis.clients.jedis.exceptions.JedisException;
 
 import java.util.function.Consumer;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -39,6 +40,8 @@ public final class RedisTransport implements ReplicationTransport {
 	public void send(@NotNull String message) {
 		try (Jedis redis = connect()) {
 			redis.publish(channel, message);
+		} catch (JedisException failure) {
+			throw new TransportException("Cannot send to the channel " + channel + " of Redis", failure);
 		}
 	}
 
@@ -99,16 +102,12 @@ public final class RedisTransport implements ReplicationTransport {
 				JedisPubSub pubSub = new JedisPubSub() {
 					@Override
 					public void onMessage(String channel, String message) {
-						try {
-							receiver.accept(message);
-						} catch (RuntimeException failure) {
-							logger.log(Level.WARNING, "Cannot handle a replicated message", failure);
-						}
+						receiver.accept(message);
 					}
 				};
 				subscription = pubSub;
 				redis.subscribe(pubSub, channel);
-			} catch (RuntimeException failure) {
+			} catch (JedisException failure) {
 				if (closed) return;
 				logger.warning("Lost the connection to Redis, reconnecting: " + failure.getMessage());
 			}
