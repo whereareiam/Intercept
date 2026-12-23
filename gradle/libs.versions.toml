@@ -5,7 +5,7 @@ shadow = "9.6.1"
 toolkit = "0.5.0-dev.32+b66b460"
 freefair = "9.8.3"
 moddev = "2.0.151"
-anvil = "3.0.0-dev.168+473c938"
+anvil = "3.0.0-dev.194+aa29222"
 
 # compile time processing
 lombok = "1.18.48"
