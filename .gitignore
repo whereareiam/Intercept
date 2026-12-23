@@ -4,6 +4,7 @@
 
 # gradle
 .gradle/
+.kotlin/
 build/
 bin/
 
