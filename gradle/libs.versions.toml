@@ -2,7 +2,7 @@
 
 # plugins
 shadow = "9.3.0"
-toolkit = "0.3.0"
+toolkit = "0.4.0"
 freefair = "9.5.0"
 moddev = "2.0.148"
 anvil = "3.0.0-dev.168+473c938"
@@ -11,11 +11,11 @@ anvil = "3.0.0-dev.168+473c938"
 lombok = "1.18.42"
 
 # general
-attache = "1.1.0"
-configura = "2.1.0"
+attache = "2.0.0"
+configura = "3.0.0"
 commandant = "1.0.0"
-dialectica = "4.0.1"
-strata = "3.2.0"
+dialectica = "5.0.0"
+strata = "4.0.0"
 semantica = "0.0.1-dev.64+9729516"
 
 guice = "7.0.0"
