@@ -36,6 +36,10 @@ in a normal world can take a machine with few processors longer than a login may
 Velocity has no login limit. By default it refuses a login within three seconds of the last one from the same address,
 and every simulated player has the same address.
 
+On Paper and Velocity, Intercept downloads its libraries before it starts; the NeoForge mod carries them. Anvil keeps
+the downloaded ones in `~/.anvil`, beside the servers, so only the first run on a machine needs the Maven repositories,
+and a later one only for a library that changed.
+
 ## Writing a scenario
 
 Put it in the package of the behaviour it shows and tag the class with that suite. `ScenarioSuitesTest`, which
@@ -81,4 +85,6 @@ wait for what it does:
 
 Scenarios run in parallel, two at most by default; set `intercept.scenarios.parallelism` in `gradle.properties`
 to change it. A failed scenario keeps its network under `intercept-testing/build/anvil/`; each process's
-`anvil-console.log` tells what it did.
+`anvil-console.log` tells what it did. When a player saw none of Intercept's texts, look there first for whether
+Intercept started, since a server runs on without it. `Failed to download library` means that the Maven repositories
+did not deliver one of its libraries.

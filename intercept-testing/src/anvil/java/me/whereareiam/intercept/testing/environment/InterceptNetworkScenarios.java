@@ -6,7 +6,9 @@ import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.model.workspace.AssetSource;
 import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
+import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
 import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
+import me.whereareiam.anvil.api.type.CacheIdentity;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.anvil.integration.junit.AnvilScenarioFactory;
 import me.whereareiam.intercept.testing.fixture.Bundles;
@@ -75,7 +77,8 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
 				.asset(asset("packetevents-paper", AssetSource.artifact("packetevents-paper"), Path.of("plugins", "packetevents.jar")))
 				.asset(asset("intercept-paper", AssetSource.artifact("intercept-paper"), Path.of("plugins", "Intercept.jar")))
-				.asset(asset("probe", AssetSource.artifact("probe"), Path.of("plugins", "probe.jar")));
+				.asset(asset("probe", AssetSource.artifact("probe"), Path.of("plugins", "probe.jar")))
+				.cache(libraries(network));
 
 		return server(name, Platforms.PAPER, PAPER)
 				.workspace(intercept(plan, name, network).build())
@@ -92,7 +95,8 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 	private static MinecraftProxy velocity(String name, String lobby, InterceptNetwork network) {
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
 				.asset(asset("packetevents-velocity", AssetSource.artifact("packetevents-velocity"), Path.of("plugins", "packetevents.jar")))
-				.asset(asset("intercept-velocity", AssetSource.artifact("intercept-velocity"), Path.of("plugins", "Intercept.jar")));
+				.asset(asset("intercept-velocity", AssetSource.artifact("intercept-velocity"), Path.of("plugins", "Intercept.jar")))
+				.cache(libraries(network));
 
 		return MinecraftProxy.builder()
 				.name(name)
@@ -123,6 +127,16 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 				.platform(platform)
 				.distribution(distribution)
 				.setting("level-type", "minecraft:flat");
+	}
+
+	// On Paper and Velocity, Intercept does not start before Attache has its libraries, and Maven Central at times
+	// refuses a CI machine. Attache downloads only what the folder lacks, so a rebuilt plugin keeps it.
+	private static WorkspaceCache libraries(InterceptNetwork network) {
+		return WorkspaceCache.builder()
+				.group("intercept-libraries")
+				.path(network.platform().getFolder().resolve(".libraries"))
+				.identity(CacheIdentity.PROCESS)
+				.build();
 	}
 
 	// Intercept's configuration files and the local texts of Texts, in the platform's folder.
