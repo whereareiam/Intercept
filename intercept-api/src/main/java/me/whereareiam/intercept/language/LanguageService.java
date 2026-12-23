@@ -1,5 +1,6 @@
 package me.whereareiam.intercept.language;
 
+import me.whereareiam.intercept.persistence.exception.StoreException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -38,6 +39,7 @@ public interface LanguageService {
 	 * @param uniqueId the player
 	 * @param language one of {@link #available()}
 	 * @throws IllegalArgumentException when the language is not available
+	 * @throws StoreException           when the choice cannot be stored; the player then keeps the language they had
 	 */
 	void choose(@NotNull UUID uniqueId, @NotNull Locale language);
 
@@ -45,6 +47,7 @@ public interface LanguageService {
 	 * Removes a player's choice, so they follow their client again.
 	 *
 	 * @param uniqueId the player
+	 * @throws StoreException when the choice cannot be removed; the player then keeps it
 	 */
 	void reset(@NotNull UUID uniqueId);
 
@@ -60,6 +63,7 @@ public interface LanguageService {
 	 * and a language that is reported in the meantime are kept, as they are newer than the stored ones.</p>
 	 *
 	 * @param uniqueId the player
+	 * @throws StoreException when the languages cannot be read
 	 */
 	void load(@NotNull UUID uniqueId);
 

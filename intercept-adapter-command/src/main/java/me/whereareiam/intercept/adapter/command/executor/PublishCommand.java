@@ -8,11 +8,13 @@ import me.whereareiam.intercept.adapter.command.Replies;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.model.message.PublishResult;
+import me.whereareiam.intercept.persistence.exception.StoreException;
 import me.whereareiam.semantica.Message;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.UncheckedIOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -41,9 +43,9 @@ public final class PublishCommand {
 		PublishResult result;
 		try {
 			result = messages.publish(source.name());
-		} catch (RuntimeException failure) {
+		} catch (StoreException | UncheckedIOException failure) {
 			logger.log(Level.WARNING, "Cannot publish", failure);
-			replies.send(source, Message.of("intercept.publish.failed").with("reason", String.valueOf(failure.getMessage())));
+			replies.send(source, Message.of("intercept.publish.failed").with("reason", failure.getMessage()));
 			return;
 		}
 

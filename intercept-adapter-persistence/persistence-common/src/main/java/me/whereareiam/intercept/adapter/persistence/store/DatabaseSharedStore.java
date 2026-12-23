@@ -33,44 +33,51 @@ public final class DatabaseSharedStore implements SharedStore {
 
 	@Override
 	public @NotNull SharedSnapshot load() {
-		return database.jdbi().inTransaction(handle -> {
-			long revision = revision(handle);
-			List<SharedMessage> messages = handle.createQuery("SELECT * FROM " + SharedMessageEntity.TABLE)
-					.map(new EntityRowMapper<>(Dialectica.entity(SharedMessageEntity.class)))
-					.stream()
-					.map(DatabaseSharedStore::message)
-					.toList();
-			List<SharedRule> rules = handle.createQuery("SELECT * FROM " + SharedRuleEntity.TABLE)
-					.map(new EntityRowMapper<>(Dialectica.entity(SharedRuleEntity.class)))
-					.stream()
-					.map(DatabaseSharedStore::rule)
-					.toList();
-
-			return new SharedSnapshot(revision, messages, rules);
-		});
+		return StoreAccess.get("read the shared messages", () -> database.jdbi().inTransaction(this::snapshot));
 	}
 
 	@Override
 	public long revision() {
-		return database.jdbi().withHandle(this::revision);
+		return StoreAccess.get("read the revision of the shared messages", () -> database.jdbi().withHandle(this::revision));
 	}
 
 	@Override
 	public long apply(@NotNull SharedChanges changes) {
 		if (changes.isEmpty()) return revision();
 
-		return database.jdbi().inTransaction(handle -> {
-			// Raising the revision first locks its row, so publications from two servers queue behind each other.
-			handle.createUpdate("UPDATE " + RevisionEntity.TABLE + " SET revision = revision + 1, changed_at = :at WHERE name = :name")
-					.bind("at", System.currentTimeMillis())
-					.bind("name", RevisionEntity.SHARED)
-					.execute();
+		return StoreAccess.get(
+				"store changes of the shared messages",
+				() -> database.jdbi().inTransaction(handle -> apply(handle, changes))
+		);
+	}
 
-			applyMessages(database.access(SharedMessageEntity.class).on(handle), changes);
-			applyRules(database.access(SharedRuleEntity.class).on(handle), changes);
+	private SharedSnapshot snapshot(Handle handle) {
+		long revision = revision(handle);
+		List<SharedMessage> messages = handle.createQuery("SELECT * FROM " + SharedMessageEntity.TABLE)
+				.map(new EntityRowMapper<>(Dialectica.entity(SharedMessageEntity.class)))
+				.stream()
+				.map(DatabaseSharedStore::message)
+				.toList();
+		List<SharedRule> rules = handle.createQuery("SELECT * FROM " + SharedRuleEntity.TABLE)
+				.map(new EntityRowMapper<>(Dialectica.entity(SharedRuleEntity.class)))
+				.stream()
+				.map(DatabaseSharedStore::rule)
+				.toList();
 
-			return revision(handle);
-		});
+		return new SharedSnapshot(revision, messages, rules);
+	}
+
+	private long apply(Handle handle, SharedChanges changes) {
+		// Raising the revision first locks its row, so publications from two servers queue behind each other.
+		handle.createUpdate("UPDATE " + RevisionEntity.TABLE + " SET revision = revision + 1, changed_at = :at WHERE name = :name")
+				.bind("at", System.currentTimeMillis())
+				.bind("name", RevisionEntity.SHARED)
+				.execute();
+
+		applyMessages(database.access(SharedMessageEntity.class).on(handle), changes);
+		applyRules(database.access(SharedRuleEntity.class).on(handle), changes);
+
+		return revision(handle);
 	}
 
 	private long revision(Handle handle) {
