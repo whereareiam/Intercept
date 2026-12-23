@@ -8,6 +8,7 @@ import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.model.message.PublishResult;
 import me.whereareiam.intercept.model.message.RuleFile;
 import me.whereareiam.intercept.translation.TranslationService;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -130,9 +130,9 @@ class DefaultMessageInterceptorTest {
 		}
 
 		@Override
-		public @NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language) {
-			StringBuilder text = new StringBuilder("[" + language.toLanguageTag() + " " + key);
-			arguments.forEach((name, value) -> text.append(' ').append(name).append('=').append(value));
+		public @NotNull Component render(@NotNull Message message, @NotNull Locale language) {
+			StringBuilder text = new StringBuilder("[" + language.toLanguageTag() + " " + message.getKey());
+			message.getValues().forEach((name, value) -> text.append(' ').append(name).append('=').append(value.plain()));
 
 			return Component.text(text.append(']').toString());
 		}

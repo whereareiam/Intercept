@@ -9,6 +9,7 @@ import me.whereareiam.intercept.model.shared.SharedSnapshot;
 import me.whereareiam.intercept.persistence.SharedStore;
 import me.whereareiam.intercept.platform.format.AdventureV5Format;
 import me.whereareiam.intercept.replication.ReplicationService;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +23,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Logger;
 
@@ -97,7 +97,7 @@ class DefaultMessageServiceTest {
 	}
 
 	private String news() {
-		return PlainTextComponentSerializer.plainText().serialize(translations.render("test.news", Map.of(), Locale.ENGLISH));
+		return PlainTextComponentSerializer.plainText().serialize(translations.render(Message.of("test.news"), Locale.ENGLISH));
 	}
 
 	private void write(String path, String text) throws Exception {

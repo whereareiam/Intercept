@@ -1,10 +1,10 @@
 package me.whereareiam.intercept.translation;
 
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Renders keys from the network's catalog: the remote bundles, the shared messages and this server's local
@@ -20,18 +20,18 @@ public interface TranslationService {
 	boolean has(@NotNull String key);
 
 	/**
-	 * Renders a key in a language, falling back through the language chain to the default language.
+	 * Renders a message in a language, falling back through the language chain to the default language.
 	 *
 	 * <pre>{@code
-	 * Component text = translations.render("intercept.language.chosen", Map.of("language", "Deutsch"), Locale.GERMAN);
+	 * Message chosen = Message.of("intercept.language.chosen").with("language", "Deutsch");
+	 * Component text = translations.render(chosen, Locale.GERMAN);
 	 * }</pre>
 	 *
-	 * @param key       the key
-	 * @param arguments named arguments, each a text
-	 * @param language  the language to render in
+	 * @param message  the key with the values of its named arguments, each of a kind a message shows
+	 * @param language the language to render in
 	 * @return the rendered text; the key itself when no layer has it
 	 */
-	@NotNull Component render(@NotNull String key, @NotNull Map<String, String> arguments, @NotNull Locale language);
+	@NotNull Component render(@NotNull Message message, @NotNull Locale language);
 
 	/**
 	 * Reloads every layer, including the remote bundles.

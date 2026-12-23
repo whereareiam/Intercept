@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.adapter.command.Replies;
 import me.whereareiam.intercept.command.CommandSource;
 import me.whereareiam.intercept.language.LanguageService;
-import me.whereareiam.semantica.Value;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.standard.StringParser;
@@ -16,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -48,25 +47,25 @@ public final class LanguageCommand {
 		CommandSource source = context.sender();
 		UUID player = source.uniqueId();
 		if (player == null) {
-			replies.send(source, "intercept.command.players-only", Map.of());
+			replies.send(source, Message.of("intercept.command.players-only"));
 			return;
 		}
 
 		String input = context.get("language");
 		if (RESET.equalsIgnoreCase(input)) {
 			languages.reset(player);
-			replies.send(source, "intercept.language.reset", Map.of());
+			replies.send(source, Message.of("intercept.language.reset"));
 			return;
 		}
 
 		Locale language = Locale.forLanguageTag(input.replace('_', '-'));
 		if (!languages.available().contains(language)) {
-			replies.send(source, "intercept.language.unavailable", Map.of("language", Value.text(input), "languages", Value.text(available())));
+			replies.send(source, Message.of("intercept.language.unavailable").with("language", input).with("languages", available()));
 			return;
 		}
 
 		languages.choose(player, language);
-		replies.send(source, "intercept.language.chosen", Map.of("language", Value.text(language.getDisplayLanguage(language))));
+		replies.send(source, Message.of("intercept.language.chosen").with("language", language.getDisplayLanguage(language)));
 	}
 
 	private String available() {

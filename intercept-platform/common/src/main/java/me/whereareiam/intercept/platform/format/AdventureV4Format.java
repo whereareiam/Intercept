@@ -2,16 +2,13 @@ package me.whereareiam.intercept.platform.format;
 
 import com.google.inject.Singleton;
 import me.whereareiam.intercept.common.translation.AdventureFormat;
-import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.format.adventure.v4.AdventureRenderer;
 import me.whereareiam.semantica.format.adventure.v4.AdventureTranslator;
-import me.whereareiam.semantica.format.adventure.v4.TextArgument;
 import me.whereareiam.semantica.issue.Check;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.translation.Translator;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,11 +36,6 @@ public final class AdventureV4Format implements AdventureFormat {
 	@Override
 	public @NotNull Translator authority(@NotNull Semantica semantica, @NotNull TagPolicy policy) {
 		return AdventureTranslator.authority(semantica, renderer(policy));
-	}
-
-	@Override
-	public @NotNull ComponentLike argument(@NotNull String name, @NotNull Value value) {
-		return TextArgument.of(name, value);
 	}
 
 	private AdventureRenderer renderer(TagPolicy policy) {

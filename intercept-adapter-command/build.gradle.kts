@@ -7,6 +7,4 @@ dependencies {
     attache(libs.cloud.core)
     attache(libs.commandant)
     attache(libs.semantica.api)
-
-    compileOnly(projects.interceptCommon)
 }

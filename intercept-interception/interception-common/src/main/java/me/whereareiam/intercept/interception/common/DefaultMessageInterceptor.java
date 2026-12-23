@@ -15,6 +15,7 @@ import me.whereareiam.intercept.interception.config.Interception;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.model.message.RuleFile;
 import me.whereareiam.intercept.translation.TranslationService;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -78,7 +79,7 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 					Matcher matcher = format.pattern().matcher(result.group());
 					Marker marker = matcher.matches() ? Marker.parse(matcher.group(1)) : null;
 
-					return marker == null ? builder : translations.render(marker.key(), marker.arguments(), language);
+					return marker == null ? builder : translations.render(message(marker.key(), marker.arguments()), language);
 				})
 				.build());
 	}
@@ -92,10 +93,10 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 			Matcher matcher = rule.pattern().matcher(plain);
 			if (!matcher.find()) continue;
 
-			if (rule.whole()) return translations.render(rule.key(), rule.arguments(matcher), language);
+			if (rule.whole()) return translations.render(message(rule.key(), rule.arguments(matcher)), language);
 			return text.replaceText(TextReplacementConfig.builder()
 					.match(rule.pattern())
-					.replacement((result, builder) -> translations.render(rule.key(), arguments(rule, result.group()), language))
+					.replacement((result, builder) -> translations.render(message(rule.key(), arguments(rule, result.group())), language))
 					.build());
 		}
 
@@ -104,6 +105,13 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 
 	private static String plain(Component text) {
 		return PlainTextComponentSerializer.plainText().serialize(text);
+	}
+
+	private static Message message(String key, Map<String, String> arguments) {
+		Message message = Message.of(key);
+		for (Map.Entry<String, String> argument : arguments.entrySet()) message = message.with(argument.getKey(), argument.getValue());
+
+		return message;
 	}
 
 	private static Map<String, String> arguments(Rule rule, String matched) {

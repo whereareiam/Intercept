@@ -22,9 +22,24 @@ public class Commands {
 
 	private static Map<String, CommandDefinition> defaults() {
 		Map<String, CommandDefinition> commands = new LinkedHashMap<>();
-		commands.put("language", CommandDefinition.of(List.of("language", "lang"), "<language>", "", "Choose the language you see messages in"));
-		commands.put("publish", CommandDefinition.of(List.of("publish"), "", "intercept.command.publish", "Send the changes in messages/ and rules/ to every server"));
-		commands.put("reload", CommandDefinition.of(List.of("reload"), "", "intercept.command.reload", "Reload messages and rules"));
+		commands.put("language", CommandDefinition.of(
+				List.of("language", "lang"),
+				"<language>",
+				"",
+				"Choose the language you see messages in"
+		));
+		commands.put("publish", CommandDefinition.of(
+				List.of("publish"),
+				"",
+				"intercept.command.publish",
+				"Send the changes in translations/ to every server"
+		));
+		commands.put("reload", CommandDefinition.of(
+				List.of("reload"),
+				"",
+				"intercept.command.reload",
+				"Reload messages and rules"
+		));
 
 		return commands;
 	}
