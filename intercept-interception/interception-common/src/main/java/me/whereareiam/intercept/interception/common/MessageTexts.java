@@ -39,6 +39,7 @@ final class MessageTexts {
 		if (children == null && arguments == null) return null;
 
 		Component translated = arguments == null ? message : ((TranslatableComponent) message).arguments(arguments);
+
 		return children == null ? translated : translated.children(children);
 	}
 

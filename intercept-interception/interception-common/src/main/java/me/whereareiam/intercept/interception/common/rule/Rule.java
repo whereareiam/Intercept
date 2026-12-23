@@ -1,49 +1,71 @@
 package me.whereareiam.intercept.interception.common.rule;
 
+import lombok.Builder;
+import lombok.Singular;
+import lombok.Value;
 import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 /**
  * A compiled rule: a message whose plain text matches the pattern becomes the rule's key.
- *
- * @param id        the rule's name, prefixed by its file: {@code essentials/no-permission}
- * @param pattern   the pattern
- * @param key       the key to render
- * @param arguments argument names, each taken from a group number or a group name
- * @param surfaces  where the rule applies
- * @param priority  rules with a higher priority are tried first
- * @param whole     whether the rendered key replaces the whole message instead of the matched part
  */
-public record Rule(
-		@NotNull String id,
-		@NotNull Pattern pattern,
-		@NotNull String key,
-		@NotNull Map<String, String> arguments,
-		@NotNull Set<Surface> surfaces,
-		int priority,
-		boolean whole
-) {
+@Value
+@Builder
+public class Rule {
 	/**
-	 * Reads the arguments of one match.
-	 *
-	 * @param matcher a matcher of this rule's pattern that found a match
-	 * @return the named arguments; a group that matched nothing is empty text
+	 * The rule's name, prefixed by its file: {@code essentials/no-permission}.
 	 */
-	public @NotNull Map<String, String> arguments(@NotNull Matcher matcher) {
-		Map<String, String> values = new LinkedHashMap<>();
-		arguments.forEach((name, group) -> {
-			String value = group.chars().allMatch(Character::isDigit)
-					? matcher.group(Integer.parseInt(group))
-					: matcher.group(group);
-			values.put(name, value == null ? "" : value);
-		});
+	@NotNull String id;
+	/**
+	 * The pattern a message's plain text is searched for.
+	 */
+	@NotNull Pattern pattern;
+	/**
+	 * The key to render.
+	 */
+	@NotNull String key;
+	/**
+	 * The argument names, each with the number or the name of the group its value is taken from.
+	 */
+	@Singular
+	@NotNull Map<String, String> arguments;
+	/**
+	 * Where the rule applies.
+	 */
+	@Singular
+	@NotNull Set<Surface> surfaces;
+	/**
+	 * Rules with a higher priority are tried first.
+	 */
+	int priority;
+	/**
+	 * What of the message the rendered key replaces.
+	 */
+	@NotNull Replacement replacement;
 
-		return values;
+	/**
+	 * Reads the message one match becomes.
+	 *
+	 * @param match a match of this rule's pattern
+	 * @return the key with its named arguments; a group that matched nothing is empty text
+	 */
+	public @NotNull Message message(@NotNull MatchResult match) {
+		Message message = Message.of(key);
+		for (Map.Entry<String, String> argument : arguments.entrySet()) {
+			String value = group(match, argument.getValue());
+			message = message.with(argument.getKey(), value == null ? "" : value);
+		}
+
+		return message;
+	}
+
+	private static String group(MatchResult match, String group) {
+		return group.chars().allMatch(Character::isDigit) ? match.group(Integer.parseInt(group)) : match.group(group);
 	}
 }

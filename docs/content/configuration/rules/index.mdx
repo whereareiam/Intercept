@@ -5,6 +5,9 @@ description: Every field of a rule.
 
 A rule file maps names to rules. A rule's full name is its file and its name, such as `essentials/no-permission`.
 
+A rule Intercept cannot use, for example because its pattern is invalid or `replace` holds another word, is skipped: the
+server's log names the rule and says why, and the other rules of the file stay in use.
+
 <Setting name="pattern" depth={2} takes="a regular expression" affects="which messages the rule translates, matched against their plain text">
 </Setting>
 

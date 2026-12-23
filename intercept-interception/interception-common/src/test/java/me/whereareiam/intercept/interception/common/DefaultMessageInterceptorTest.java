@@ -3,15 +3,14 @@ package me.whereareiam.intercept.interception.common;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.interception.Surface;
+import me.whereareiam.intercept.interception.common.rule.RuleFileReader;
 import me.whereareiam.intercept.interception.config.Interception;
-import me.whereareiam.intercept.message.MessageService;
-import me.whereareiam.intercept.model.message.PublishResult;
+import me.whereareiam.intercept.message.RecordingMessageService;
 import me.whereareiam.intercept.model.message.RuleFile;
-import me.whereareiam.intercept.translation.TranslationService;
-import me.whereareiam.semantica.Message;
+import me.whereareiam.intercept.translation.PlainTranslationService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -31,14 +30,18 @@ class DefaultMessageInterceptorTest {
 			""";
 
 	private final Interception interception = new Interception();
-	private final Rules rules = new Rules(List.of(new RuleFile("essentials.yml", RULES, false)));
+	private final RecordingMessageService messages = new RecordingMessageService();
 	private final DefaultMessageInterceptor interceptor = new DefaultMessageInterceptor(
-			new EchoTranslations(),
+			new PlainTranslationService(),
 			() -> interception,
-			rules,
-			Configura.builder().format(Format.YAML).build(),
-			Logger.getAnonymousLogger()
+			new RuleFileReader(Configura.builder().format(Format.YAML).build(), Logger.getAnonymousLogger()),
+			messages
 	);
+
+	@BeforeEach
+	void useRules() {
+		use(RULES);
+	}
 
 	@Test
 	void aMarkerBecomesItsKeyInTheReceiversLanguage() {
@@ -52,6 +55,13 @@ class DefaultMessageInterceptorTest {
 	}
 
 	@Test
+	void aMarkerWithoutAKeyStays() {
+		Component result = interceptor.intercept(Surface.CHAT, Component.text("<lang player=Alice>"), Locale.GERMAN);
+
+		assertEquals("<lang player=Alice>", plain(result));
+	}
+
+	@Test
 	void aMatchingRuleReplacesTheMatchedPart() {
 		Component result = interceptor.intercept(
 				Surface.CHAT,
@@ -60,6 +70,21 @@ class DefaultMessageInterceptorTest {
 		);
 
 		assertEquals("Error: [en essentials.permission.missing permission=essentials.fly]", plain(result));
+	}
+
+	@Test
+	void aPatternThatLooksAtTheTextAroundItsMatchFillsItsArguments() {
+		use("""
+				greeting:
+				  pattern: "(?<=Welcome, )(?<player>\\\\w+)(?=!)"
+				  key: essentials.greeting
+				  arguments:
+				    player: player
+				""");
+
+		Component result = interceptor.intercept(Surface.CHAT, Component.text("Welcome, Alice!"), Locale.GERMAN);
+
+		assertEquals("Welcome, [de essentials.greeting player=Alice]!", plain(result));
 	}
 
 	@Test
@@ -94,6 +119,19 @@ class DefaultMessageInterceptorTest {
 	}
 
 	@Test
+	void aRuleForTheWholeMessageLeavesNothingOfIt() {
+		use(RULES + "  replace: whole\n");
+
+		Component result = interceptor.intercept(
+				Surface.CHAT,
+				Component.text("Error: You don't have permission: essentials.fly"),
+				Locale.ENGLISH
+		);
+
+		assertEquals("[en essentials.permission.missing permission=essentials.fly]", plain(result));
+	}
+
+	@Test
 	void aMessageWithoutMarkersOrRulesAndATurnedOffSurfaceAreLeftAlone() {
 		assertNull(interceptor.intercept(Surface.CHAT, Component.text("Hello"), Locale.ENGLISH));
 
@@ -109,71 +147,24 @@ class DefaultMessageInterceptorTest {
 	@Test
 	void theNextMessageFollowsNewRuleFiles() {
 		Component message = Component.text("You don't have permission: x");
-		assertEquals("[en essentials.permission.missing permission=x]", plain(interceptor.intercept(Surface.CHAT, message, Locale.ENGLISH)));
+		assertEquals(
+				"[en essentials.permission.missing permission=x]",
+				plain(interceptor.intercept(Surface.CHAT, message, Locale.ENGLISH))
+		);
 
-		rules.files = List.of(new RuleFile("essentials.yml", RULES.replace("permission.missing", "permission.denied"), false));
+		use(RULES.replace("permission.missing", "permission.denied"));
 
-		assertEquals("[en essentials.permission.denied permission=x]", plain(interceptor.intercept(Surface.CHAT, message, Locale.ENGLISH)));
+		assertEquals(
+				"[en essentials.permission.denied permission=x]",
+				plain(interceptor.intercept(Surface.CHAT, message, Locale.ENGLISH))
+		);
+	}
+
+	private void use(String rules) {
+		messages.use(List.of(new RuleFile("essentials.yml", rules, false)));
 	}
 
 	private static String plain(Component component) {
 		return PlainTextComponentSerializer.plainText().serialize(component);
-	}
-
-	/**
-	 * Renders a key as its language, the key and its arguments, so a test sees what was asked for.
-	 */
-	private static final class EchoTranslations implements TranslationService {
-		@Override
-		public boolean has(@NotNull String key) {
-			return true;
-		}
-
-		@Override
-		public @NotNull Component render(@NotNull Message message, @NotNull Locale language) {
-			StringBuilder text = new StringBuilder("[" + language.toLanguageTag() + " " + message.getKey());
-			message.getValues().forEach((name, value) -> text.append(' ').append(name).append('=').append(value.plain()));
-
-			return Component.text(text.append(']').toString());
-		}
-
-		@Override
-		public void reload() {
-		}
-	}
-
-	private static final class Rules implements MessageService {
-		private List<RuleFile> files;
-
-		private Rules(List<RuleFile> files) {
-			this.files = files;
-		}
-
-		@Override
-		public @NotNull PublishResult publish(@NotNull String author) {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public void reload() {
-		}
-
-		@Override
-		public void refresh(long revision) {
-		}
-
-		@Override
-		public long revision() {
-			return 0;
-		}
-
-		@Override
-		public @NotNull List<RuleFile> rules() {
-			return files;
-		}
-
-		@Override
-		public void onChange(@NotNull Runnable listener) {
-		}
 	}
 }

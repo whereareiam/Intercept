@@ -1,23 +1,24 @@
 package me.whereareiam.intercept.interception.common.rule;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import lombok.Getter;
+import com.fasterxml.jackson.databind.node.MissingNode;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import me.whereareiam.configura.Configura;
+import me.whereareiam.configura.exception.ConfigException;
 import me.whereareiam.intercept.interception.Surface;
 import me.whereareiam.intercept.model.message.RuleFile;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -37,10 +38,10 @@ import java.util.regex.PatternSyntaxException;
  *   replace: match
  * </pre>
  */
-@RequiredArgsConstructor
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class RuleFileReader {
 	private final @NotNull Configura configura;
-	private final @NotNull Logger logger;
+	private final @Named("intercept") @NotNull Logger logger;
 
 	/**
 	 * Reads every rule of the files, skipping and logging the ones that cannot be used.
@@ -50,73 +51,82 @@ public final class RuleFileReader {
 	 */
 	public @NotNull List<Rule> read(@NotNull List<RuleFile> files) {
 		Map<String, Rule> rules = new LinkedHashMap<>();
-		for (RuleFile file : files) {
-			JsonNode root;
-			try {
-				root = configura.readNode(file.getContent().getBytes(StandardCharsets.UTF_8));
-			} catch (RuntimeException failure) {
-				logger.warning("Cannot read rules/" + file.getPath() + ": " + failure.getMessage());
-				continue;
-			}
-			if (root == null || !root.isObject()) continue;
+		for (RuleFile file : files)
+			for (Rule rule : read(file)) rules.put(rule.getId(), rule);
 
-			String prefix = stem(file.getPath());
-			for (Map.Entry<String, JsonNode> entry : root.properties()) {
-				String id = prefix + "/" + entry.getKey();
-				try {
-					Definition definition = configura.mapper().treeToValue(entry.getValue(), Definition.class);
-					rules.put(id, compile(id, definition));
-				} catch (Exception failure) {
-					logger.warning("Cannot use rule " + id + ": " + failure.getMessage());
-				}
-			}
-		}
-
-		List<Rule> sorted = new ArrayList<>(rules.values());
-		sorted.sort(Comparator.comparingInt(Rule::priority).reversed());
-
-		return List.copyOf(sorted);
+		return rules.values().stream()
+				.sorted(Comparator.comparingInt(Rule::getPriority).reversed())
+				.toList();
 	}
 
-	private static Rule compile(String id, Definition definition) {
-		if (definition.getPattern() == null || definition.getKey() == null)
+	private List<Rule> read(RuleFile file) {
+		String prefix = stem(file.getPath()) + "/";
+
+		return definitions(file).properties().stream()
+				.map(definition -> read(prefix + definition.getKey(), definition.getValue()))
+				.flatMap(Optional::stream)
+				.toList();
+	}
+
+	// A document that is no map of names has no properties, and so no rules.
+	private JsonNode definitions(RuleFile file) {
+		try {
+			return configura.readNode(file.getContent().getBytes(StandardCharsets.UTF_8));
+		} catch (ConfigException failure) {
+			String folder = file.isLocal() ? "translations/local/rules/" : "translations/rules/";
+			logger.log(Level.WARNING, "Cannot read " + folder + file.getPath(), failure);
+			return MissingNode.getInstance();
+		}
+	}
+
+	private Optional<Rule> read(String id, JsonNode definition) {
+		try {
+			return Optional.of(compile(id, configura.mapper().treeToValue(definition, RuleDefinition.class)));
+		} catch (JsonProcessingException | IllegalArgumentException failure) {
+			logger.warning("Cannot use rule " + id + ": " + failure.getMessage());
+			return Optional.empty();
+		}
+	}
+
+	private static Rule compile(String id, RuleDefinition definition) {
+		// A name with nothing below it is read as no definition at all.
+		if (definition == null || definition.getPattern() == null || definition.getKey() == null || definition.getKey().isBlank())
 			throw new IllegalArgumentException("a rule needs a pattern and a key");
 
-		Pattern pattern;
+		return Rule.builder()
+				.id(id)
+				.pattern(pattern(definition.getPattern()))
+				.key(definition.getKey())
+				.arguments(definition.getArguments())
+				.surfaces(surfaces(definition.getIn()))
+				.priority(definition.getPriority())
+				.replacement(replacement(definition.getReplace()))
+				.build();
+	}
+
+	private static Pattern pattern(String expression) {
 		try {
-			pattern = Pattern.compile(definition.getPattern());
+			return Pattern.compile(expression);
 		} catch (PatternSyntaxException failure) {
-			throw new IllegalArgumentException("its pattern is invalid: " + failure.getDescription());
+			throw new IllegalArgumentException("its pattern is invalid: " + failure.getDescription(), failure);
 		}
+	}
 
-		Set<Surface> surfaces = EnumSet.noneOf(Surface.class);
-		if (definition.getIn().isEmpty()) surfaces.add(Surface.CHAT);
-		for (String surface : definition.getIn())
-			surfaces.add(Surface.valueOf(surface.toUpperCase(Locale.ROOT).replace('-', '_')));
+	private static List<Surface> surfaces(List<String> words) {
+		if (words.isEmpty()) return List.of(Surface.CHAT);
 
-		Map<String, String> arguments = new LinkedHashMap<>();
-		definition.getArguments().forEach((name, group) -> arguments.put(name, String.valueOf(group)));
+		return words.stream()
+				.map(word -> Surface.of(word).orElseThrow(() -> new IllegalArgumentException("no message is shown in \"" + word + "\"")))
+				.toList();
+	}
 
-		boolean whole = "whole".equalsIgnoreCase(definition.getReplace());
-		return new Rule(id, pattern, definition.getKey(), arguments, surfaces, definition.getPriority(), whole);
+	private static Replacement replacement(String word) {
+		return Replacement.of(word)
+				.orElseThrow(() -> new IllegalArgumentException("it replaces \"" + word + "\" instead of match or whole"));
 	}
 
 	private static String stem(String path) {
 		int dot = path.lastIndexOf('.');
 		return dot < 0 ? path : path.substring(0, dot);
-	}
-
-	/**
-	 * One rule as written in a file.
-	 */
-	@Getter
-	@Setter
-	public static class Definition {
-		private String pattern;
-		private String key;
-		private Map<String, Object> arguments = new LinkedHashMap<>();
-		private List<String> in = new ArrayList<>();
-		private int priority;
-		private String replace = "match";
 	}
 }
