@@ -8,12 +8,12 @@ plugins {
 dependencies {
     attache(libs.bundles.persistence)
 
-    compileOnly(projects.interceptAdapterPersistenceApi)
+    compileOnly(projects.interceptAdapterPersistence.persistenceApi)
 
     // Writes the typed columns of the entities, such as LanguageEntityColumns.
     annotationProcessor(libs.dialectica.processor)
 
-    testImplementation(projects.interceptAdapterPersistenceApi)
+    testImplementation(projects.interceptAdapterPersistence.persistenceApi)
     testImplementation(libs.testcontainers.junit)
     testImplementation(libs.testcontainers.mariadb)
     testImplementation(libs.testcontainers.postgresql)

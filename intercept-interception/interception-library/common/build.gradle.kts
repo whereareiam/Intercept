@@ -3,8 +3,8 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.interceptInterceptionApi)
+    compileOnly(projects.interceptInterception.interceptionApi)
 
-    testImplementation(projects.interceptInterceptionApi)
+    testImplementation(projects.interceptInterception.interceptionApi)
     testImplementation(testFixtures(projects.interceptApi))
 }

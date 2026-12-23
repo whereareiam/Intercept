@@ -7,28 +7,30 @@ description: Intercept's modules, what each owns and which way they depend.
 intercept-api                     contracts several families share: languages, the catalog, shared messages,
                                   persistence and replication ports, lifecycle, command sources
 intercept-common                  the catalog (one Semantica), shared messages and their folders, languages
-intercept-interception/
+intercept-interception            wiring
   interception-api                Surface, the interceptor, interception.yml
   interception-common             markers and rules
-  interception                    wiring
   interception-library/
     common                        what every packet library does with an outgoing message, once per language
     library-packetevents          Paper and Velocity
     library-mixin                 NeoForge: a Mixin on the game's own packet sending
 intercept-adapter-command         /language and /intercept, through Cloud and Commandant
-intercept-adapter-persistence/    the database: Dialectica entities, Strata schema, Jdbi
-intercept-adapter-replication/    Redis
+intercept-adapter-persistence     the database: Dialectica entities, Strata schema, Jdbi
+intercept-adapter-replication     Redis
 intercept-integration/
   integration-placeholderapi      %intercept_language%
 intercept-platform/
-  common                          what a platform provides, and Intercept's start and stop with its server
-  bundle                          Paper and Velocity in one jar
-  type/platform-paper|velocity|neoforge
+  platform-common                 what a platform provides, and Intercept's start and stop with its server
+  platform-paper
+  platform-velocity
+  platform-neoforge
+  platform-bundle                 Paper and Velocity in one jar
 intercept-testing                 Anvil scenarios
 ```
 
-Every family's root (`interception`, `persistence`, `replication`) is its wiring and the module others depend on;
-its `-api` holds contracts and its `-common` the logic.
+Every folder with a build file is a module, named after its path: `intercept-interception/interception-api` is
+`:intercept-interception:interception-api`. A family's own folder, such as `intercept-interception`, is its wiring and the
+module others depend on; its `-api` holds contracts and its `-common` the logic.
 
 ## Starting and stopping
 
@@ -59,7 +61,7 @@ authority has, because Adventure keeps its translators in an unordered set.
 
 The catalog renders, checks markup and registers its authority through `AdventureFormat`, semantica's format of the
 Adventure the platform runs. A server loads one Adventure, so each platform's configuration picks the format:
-`AdventureV5Format` on Paper and Velocity, `AdventureV4Format` on NeoForge (both in `intercept-platform/common`).
+`AdventureV5Format` on Paper and Velocity, `AdventureV4Format` on NeoForge (both in `intercept-platform/platform-common`).
 
 ## Publishing
 

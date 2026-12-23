@@ -19,22 +19,24 @@ When changing behavior:
 
 ### Core Module Map
 
+Every folder with a `build.gradle.kts` is a module, named after its path: `intercept-interception/interception-api` is `:intercept-interception:interception-api`. A family's own folder is its wiring, and the module others depend on.
+
 - `intercept-api`
   `InterceptAPI`, the door other plugins and mods reach the running Intercept through (registered with the core, ready once Intercept handles players), and what several families share: `LanguageService` and `LanguageApplier`, `TranslationService`, `MessageService`, the persistence ports `SharedStore` and `LanguageStore`, `ReplicationService` and its messages, `RuntimeLifecycle` and `StartupPhase`, `CommandSource`, `LibraryLoader` and `settings.yml`. Consumers depend on the family api they need, never on one global api.
 - `intercept-common`
   The catalog (one Semantica with the layers defaults, remote, shared, local, registered as semantica's authority in Adventure's `GlobalTranslator` through `AdventureFormat`, the semantica format of the Adventure the platform runs), the shared messages and their folders (`translations/` with a folder per language and `all/` for the root locale, `translations/rules/`, `.cache/shared/`), polling and publishing, and players' languages.
-- `intercept-interception/*`
-  The interception family. `interception-api` holds `Surface` (chat, action bar, kick), `MessageInterceptor` and `interception.yml`; `interception-common` markers and rules; `interception` the wiring. `interception-library/common` is what every packet library does with an outgoing message, and translates it once per language whatever the number of receivers; `library-packetevents` serves Paper and Velocity, `library-mixin` NeoForge through a Mixin on the game's packet sending.
+- `intercept-interception`
+  The interception family. `interception-api` holds `Surface` (chat, action bar, kick), `MessageInterceptor` and `interception.yml`; `interception-common` markers and rules. `interception-library/common` is what every packet library does with an outgoing message, and translates it once per language whatever the number of receivers; `library-packetevents` serves Paper and Velocity, `library-mixin` NeoForge through a Mixin on the game's packet sending.
 - `intercept-adapter-command`
   `/language` and `/intercept publish|reload`, on Cloud with Commandant's definitions from `commands.yml`.
-- `intercept-adapter-persistence/*`
-  `persistence-api` (published: `DatabaseService`, `DatabaseSchema`, `persistence.yml`), `persistence-common` (connection, Dialectica entities, the Strata schema stream `intercept`, the stores), `persistence` (wiring). Tables are declared only with Dialectica; reads and writes go through `EntityAccess`, with hand-written Jdbi only for lists through the entity mapper and the revision's atomic increment. Intercept was never released, so its schema has no migrations yet.
-- `intercept-adapter-replication/*`
-  `replication-api` (published: `ReplicationTransport`, `replication.yml`), `replication-common` (Redis transport, `MessageLineMapper` between a message and its line, `TransportReplicationService`), `replication` (wiring).
+- `intercept-adapter-persistence`
+  `persistence-api` (published: `DatabaseService`, `DatabaseSchema`, `persistence.yml`), `persistence-common` (connection, Dialectica entities, the Strata schema stream `intercept`, the stores). Tables are declared only with Dialectica; reads and writes go through `EntityAccess`, with hand-written Jdbi only for lists through the entity mapper and the revision's atomic increment. Intercept was never released, so its schema has no migrations yet.
+- `intercept-adapter-replication`
+  `replication-api` (published: `ReplicationTransport`, `replication.yml`), `replication-common` (Redis transport, `MessageLineMapper` between a message and its line, `TransportReplicationService`).
 - `intercept-integration/integration-placeholderapi`
   `%intercept_language%` on Paper.
 - `intercept-platform/*`
-  `common` holds `PlatformConfiguration` (what a platform provides, semantica's Adventure format among it), `PlatformRuntime`, which puts Intercept together and starts and stops it with its server, and the formats `AdventureV5Format` (Paper, Velocity) and `AdventureV4Format` (NeoForge). `type/platform-paper`, `type/platform-velocity` and `type/platform-neoforge` are the platforms; `bundle` packs Paper and Velocity into one jar.
+  `platform-common` holds `PlatformConfiguration` (what a platform provides, semantica's Adventure format among it), `PlatformRuntime`, which puts Intercept together and starts and stops it with its server, and the formats `AdventureV5Format` (Paper, Velocity) and `AdventureV4Format` (NeoForge). `platform-paper`, `platform-velocity` and `platform-neoforge` are the platforms; `platform-bundle` packs Paper and Velocity into one jar.
 - `intercept-testing`
   Live scenarios through Anvil on real Paper, Velocity and NeoForge networks. Not part of the shipped plugin.
 - `build-logic/`
@@ -64,7 +66,7 @@ When changing behavior:
 - The NeoForge mod does not load its libraries through Attache: it shades and relocates them, leaves the shaded modules' Attache descriptors out (a server where another mod runs Attache would read them), and nests Adventure, semantica's core, its Adventure format, ICU and Cloud as Jar-in-Jar, unrelocated, so mods share them.
 - A player's languages are kept for a connection: a platform calls `LanguageService.load` once for each, while it logs in and never on the server's thread, and `unload` once when it has ended, however far the login came. The platforms' player tests check it.
 - A platform passes every language a client reports to `LanguageService.report`, which never waits for the database and stores a new one: a login is over before the client reports its language, so a refused one goes by the last visit's.
-- A server loads one Adventure: Paper and Velocity run Adventure 5 and `format-adventure-v5`; the NeoForge mod nests Adventure 4 (`adventure-neoforge` in the catalog, the version adventure-platform-neoforge and other mods run on) and `format-adventure-v4`, and compiles against it. Intercept's classes outside `intercept-platform/common` reach the format only through `AdventureFormat`: no other module compiles against `format-adventure-v4` or `format-adventure-v5`.
+- A server loads one Adventure: Paper and Velocity run Adventure 5 and `format-adventure-v5`; the NeoForge mod nests Adventure 4 (`adventure-neoforge` in the catalog, the version adventure-platform-neoforge and other mods run on) and `format-adventure-v4`, and compiles against it. Intercept's classes outside `intercept-platform/platform-common` reach the format only through `AdventureFormat`: no other module compiles against `format-adventure-v4` or `format-adventure-v5`.
 - Never change signed player chat; interception handles system messages only.
 
 ---

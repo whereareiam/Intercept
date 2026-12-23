@@ -13,7 +13,7 @@ val platform = platform()
 dependencies {
     add("implementation", project(":intercept-api"))
     add("implementation", project(":intercept-common"))
-    add("implementation", project(":intercept-platform:common"))
+    add("implementation", project(":intercept-platform:platform-common"))
     add("implementation", project(":intercept-interception"))
     add("implementation", project(":intercept-adapter-command"))
     add("implementation", project(":intercept-adapter-persistence"))

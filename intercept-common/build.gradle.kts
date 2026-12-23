@@ -18,7 +18,7 @@ dependencies {
     compileOnly(libs.semantica.format.adventure.common)
 
     // The catalog takes semantica's Adventure format from its platform; the tests use the one of Paper and Velocity.
-    testImplementation(projects.interceptPlatform.common)
+    testImplementation(projects.interceptPlatform.platformCommon)
     testImplementation(testFixtures(projects.interceptApi))
     testImplementation(libs.semantica.format.adventure.v5)
 }
