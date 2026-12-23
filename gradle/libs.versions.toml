@@ -161,6 +161,7 @@ testcontainers-redis = { group = "com.redis", name = "testcontainers-redis", ver
 adventure = ["adventure", "adventure-minimessage", "adventure-plain"]
 semantica = ["semantica-api", "semantica-common", "semantica-syntax-icu", "semantica-source-file", "semantica-source-http", "semantica-format-adventure-common"]
 cloud = ["cloud-core", "cloud-annotations"]
+persistence = ["dialectica-adapter-jdbi", "dialectica-bundle", "hikaricp", "jdbi-core", "strata", "strata-adapter-database", "strata-adapter-database-dialectica", "strata-adapter-database-jdbi"]
 
 [plugins]
 
