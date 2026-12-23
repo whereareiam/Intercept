@@ -30,7 +30,7 @@ body:
     id: host
     attributes:
       label: Server or proxy and version
-      placeholder: Paper 26.3, Velocity 4.3.1 or NeoForge 21.1.252
+      placeholder: Paper 26.3, Velocity 4.4.1 or NeoForge 21.1.252
     validations:
       required: true
 

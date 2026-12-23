@@ -8,7 +8,7 @@ description: Install Intercept on Paper, Velocity or NeoForge.
 | Platform | Version | Also install |
 | --- | --- | --- |
 | Paper | 26.3 | [PacketEvents](https://modrinth.com/plugin/packetevents) 2.14 or newer |
-| Velocity | 4.3 | [PacketEvents](https://modrinth.com/plugin/packetevents), to translate messages that come from the servers behind it |
+| Velocity | 4.4 | [PacketEvents](https://modrinth.com/plugin/packetevents), to translate messages that come from the servers behind it |
 | NeoForge | 21.1 for Minecraft 1.21.1 | nothing |
 
 Paper and Velocity need Java 25, NeoForge Java 21.

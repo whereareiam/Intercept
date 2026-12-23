@@ -1,4 +1,4 @@
-// A module built against a host that runs on Java 25: Paper 26.3 and Velocity 4.2.0, the first releases on Adventure 5.
+// A module built against Paper or Velocity, whose releases on Adventure 5 run on Java 25.
 plugins {
     id("module-java")
 }

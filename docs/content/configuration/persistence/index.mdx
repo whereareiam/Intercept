@@ -8,6 +8,8 @@ description: Every setting of persistence.yml.
 `SQLITE` and `H2` are files of one server. A network needs `MYSQL` (MySQL or MariaDB) or `POSTGRES`, shared by every
 server.
 
+The connection to `MYSQL` is not encrypted, so keep that database in a network you trust.
+
 </Setting>
 
 <Setting name="file" depth={2} takes="a path" default="`intercept.db`" affects="the file of `SQLITE` or `H2`, relative to Intercept's folder">
@@ -23,6 +25,9 @@ server.
 </Setting>
 
 <Setting name="username" depth={2} takes="a name" default="`intercept`" affects="the user Intercept connects as">
+
+A MariaDB user that signs in through PAM cannot be used, because its password would travel unencrypted.
+
 </Setting>
 
 <Setting name="password" depth={2} takes="a password" default='`""`' affects="the user's password" flag="warning">

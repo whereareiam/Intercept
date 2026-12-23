@@ -22,6 +22,7 @@ dependencies {
 
     testImplementation(projects.interceptAdapterPersistenceApi)
     testImplementation(libs.testcontainers.junit)
+    testImplementation(libs.testcontainers.mariadb)
     testImplementation(libs.testcontainers.postgresql)
 }
 

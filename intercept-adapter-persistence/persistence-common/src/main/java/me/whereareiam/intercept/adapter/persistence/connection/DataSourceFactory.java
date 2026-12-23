@@ -23,6 +23,10 @@ public final class DataSourceFactory {
 	 * @return the pool
 	 */
 	public static @NotNull HikariDataSource create(@NotNull Persistence persistence, @NotNull Path dataPath) {
+		return new HikariDataSource(config(persistence, dataPath));
+	}
+
+	static @NotNull HikariConfig config(@NotNull Persistence persistence, @NotNull Path dataPath) {
 		HikariConfig config = new HikariConfig();
 		config.setPoolName("Intercept");
 		config.setJdbcUrl(url(persistence, dataPath));
@@ -32,13 +36,16 @@ public final class DataSourceFactory {
 			config.setPassword(persistence.getPassword());
 		}
 
+		// Without a mode the driver asks for TLS with a verified certificate, which persistence.yml cannot describe.
+		if (persistence.getType() == DatabaseType.MYSQL) config.addDataSourceProperty("sslMode", "disable");
+
 		Persistence.Pool pool = persistence.getPool();
 		config.setMaximumPoolSize(pool.getMaximumSize());
 		config.setMinimumIdle(pool.getMinimumIdle());
 		config.setConnectionTimeout(pool.getConnectionTimeout());
 		config.setInitializationFailTimeout(-1);
 
-		return new HikariDataSource(config);
+		return config;
 	}
 
 	/**
