@@ -74,6 +74,20 @@ it to both copies and keeps unpublished edits on top.
 Paper: PacketEvents rewrites the locale of the client's settings and replays them when a choice changes. Velocity:
 the effective locale. NeoForge: the Mixin renders every outgoing message in the chosen language.
 
+## Kicks
+
+A player can be sent away in three phases of their connection, and the packet libraries translate the reason in two:
+
+| Phase | For example | Paper and Velocity | NeoForge |
+| --- | --- | --- | --- |
+| Playing | `/kick`, a plugin or mod that kicks | in the chosen language | in the chosen language |
+| Configuration, just before the world | a plugin or mod that turns the player away there | in the chosen language | in the client's language |
+| Login | the whitelist, a ban, a full server | not translated | not translated |
+
+The game refuses a login with a packet of its own, before the client has told its language. Paper and Velocity read a
+player's choice as they log in, but NeoForge only when they enter the world, so it is not known there during
+configuration.
+
 ## One translation for every receiver
 
 The receiver of a message only decides its language, so a packet library hands each message to `OutgoingMessages`, which

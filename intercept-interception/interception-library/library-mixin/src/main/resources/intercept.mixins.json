@@ -4,6 +4,7 @@
   "package": "me.whereareiam.intercept.interception.library.mixin.hook",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ConfigurationListenerMixin",
     "PacketSendMixin"
   ],
   "injectors": {
