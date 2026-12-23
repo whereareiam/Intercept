@@ -71,7 +71,7 @@ configurations.configureEach {
  * What Shadow puts into the mod jar: Intercept's modules and its private libraries, without the game and NeoForge,
  * which the compile classpath also holds.
  */
-val shade: Configuration by configurations.creating {
+val shade: Configuration = configurations.create("shade") {
     exclude(group = "net.kyori")
     exclude(group = "org.jspecify")
     exclude(group = "org.jetbrains")

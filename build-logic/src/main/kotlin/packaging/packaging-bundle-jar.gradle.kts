@@ -13,7 +13,7 @@ gradle.projectsEvaluated {
     val memberPaths = platformCollection.memberPaths.get().sorted()
 
     memberPaths.forEach { memberPath ->
-        dependencies.add("implementation", project(memberPath))
+        dependencies.add("implementation", dependencies.project(memberPath))
     }
 
     tasks.named<ShadowJar>("shadowJar").configure {
