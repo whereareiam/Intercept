@@ -6,14 +6,7 @@ plugins {
 }
 
 dependencies {
-    attache(libs.dialectica.adapter.jdbi)
-    attache(libs.dialectica.bundle)
-    attache(libs.hikaricp)
-    attache(libs.jdbi.core)
-    attache(libs.strata)
-    attache(libs.strata.adapter.database)
-    attache(libs.strata.adapter.database.dialectica)
-    attache(libs.strata.adapter.database.jdbi)
+    attache(libs.bundles.persistence)
 
     compileOnly(projects.interceptAdapterPersistenceApi)
 
