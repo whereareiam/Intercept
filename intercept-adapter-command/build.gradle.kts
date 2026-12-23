@@ -7,4 +7,6 @@ dependencies {
     attache(libs.cloud.core)
     attache(libs.commandant)
     attache(libs.semantica.api)
+
+    testImplementation(testFixtures(projects.interceptApi))
 }
