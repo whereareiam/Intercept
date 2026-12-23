@@ -35,4 +35,8 @@ server.
 </Setting>
 
 <Setting name="pool.connectionTimeout" depth={3} takes="milliseconds" default="`10000`" affects="how long to wait for a connection" flag="advanced">
+
+A player who joins while the database cannot be reached waits this long before they enter, and sees the language of
+their client until they join again. Keep it below 30 seconds, because a login may not take longer than that.
+
 </Setting>

@@ -15,6 +15,11 @@ language folder.
 - Without Redis, wait for `revisionPoll`.
 - The other server may have the key in `translations/local/`, which wins over the network's text there.
 
+## A player sees the language of their game although they chose another
+
+The database could not be reached when they joined. Their login then takes about ten seconds longer, and the log has
+an error of Intercept from that moment. Once the database is back, they see their language when they join again.
+
 ## `/language` says a language is not available
 
 Add it to `languages` in `settings.yml` and restart.
