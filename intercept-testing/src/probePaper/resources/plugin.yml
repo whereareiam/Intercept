@@ -11,3 +11,6 @@ commands:
     description: Sends a key only the probe knows.
   probe-language:
     description: Tells the sender the language they chose, as Intercept's API reports it.
+  probe-turn-away:
+    description: Turns a player away while the server configures their game, with a reason.
+    usage: /probe-turn-away <player> <reason>

@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.anvil.platform.paper)
     alias(libs.plugins.anvil.platform.velocity)
     alias(libs.plugins.anvil.platform.neoforge)
+    id("net.neoforged.moddev")
 }
 
 description = "Live scenarios: the packaged plugin and mod on real Paper, Velocity and NeoForge servers"
@@ -23,6 +24,18 @@ java {
  * through Intercept's API, which it compiles against and leaves out of its jar.
  */
 val probePaper: SourceSet = sourceSets.create("probePaper")
+
+/**
+ * The probe on NeoForge: a mod the scenarios install beside Intercept, which needs nothing but the game.
+ */
+val probeNeoForge: SourceSet = sourceSets.create("probeNeoForge")
+
+neoForge {
+    enable {
+        version = libs.versions.neoforge.get()
+        enabledSourceSets = setOf(probeNeoForge)
+    }
+}
 
 dependencies {
     "probePaperCompileOnly"(projects.interceptApi)
@@ -91,6 +104,11 @@ val probePaperJar = tasks.register<Jar>("probePaperJar") {
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class", "META-INF/versions/*/module-info.class")
 }
 
+val probeNeoForgeJar = tasks.register<Jar>("probeNeoForgeJar") {
+    archiveBaseName.set("probe-neoforge")
+    from(probeNeoForge.output)
+}
+
 /**
  * Scenarios that run at once. Each one has its own network, so the default leaves four processors to every
  * network; a machine with fewer than eight runs one scenario after another. A NeoForge network takes 4 GB, so the
@@ -120,6 +138,7 @@ anvil {
     artifact("packetevents-paper", packeteventsPaper)
     artifact("packetevents-velocity", packeteventsVelocity)
     artifact("probe-paper", probePaperJar)
+    artifact("probe-neoforge", probeNeoForgeJar)
 
     suites {
         // Each suite runs the scenarios of its tag in anvil<Suite>Test, such as anvilPublishingTest.
