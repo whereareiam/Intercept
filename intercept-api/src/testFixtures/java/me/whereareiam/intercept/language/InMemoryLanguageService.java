@@ -58,7 +58,9 @@ public final class InMemoryLanguageService implements LanguageService {
 
 	@Override
 	public @NotNull Locale effective(@NotNull UUID uniqueId) {
-		return chosen(uniqueId).orElseGet(() -> reported.getOrDefault(uniqueId, defaultLanguage));
+		return chosen(uniqueId)
+				.or(() -> Optional.ofNullable(reported.get(uniqueId)).filter(language -> !language.equals(Locale.ROOT)))
+				.orElse(defaultLanguage);
 	}
 
 	@Override

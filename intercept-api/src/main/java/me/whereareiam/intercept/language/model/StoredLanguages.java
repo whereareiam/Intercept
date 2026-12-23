@@ -20,7 +20,8 @@ public class StoredLanguages {
 	 */
 	@Nullable Locale chosen;
 	/**
-	 * The language their client reported last, or {@code null} when it never reported one.
+	 * The language their client reported last, {@link Locale#ROOT} when its code could not be read, or {@code null} when it
+	 * never reported one.
 	 */
 	@Nullable Locale reported;
 }

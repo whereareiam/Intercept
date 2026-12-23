@@ -93,6 +93,24 @@ class DefaultLanguageServiceTest {
 		assertEquals(GERMAN, languages.effective(ALICE));
 	}
 
+	@Test
+	void aClientsLanguageThatCannotBeReadCountsAsNoneAlsoOnTheNextVisit() throws Exception {
+		store.saveReported(ALICE, FRENCH);
+		store.getReports().clear();
+		languages.load(ALICE);
+
+		languages.report(ALICE, Locale.ROOT);
+		assertEquals(ENGLISH, languages.effective(ALICE));
+		assertEquals(new Report(ALICE, Locale.ROOT), store.getReports().take());
+
+		languages.unload(ALICE);
+		languages.load(ALICE);
+		assertEquals(ENGLISH, languages.effective(ALICE));
+
+		languages.choose(ALICE, GERMAN);
+		assertEquals(GERMAN, languages.effective(ALICE));
+	}
+
 	// Reported languages are stored in the order they came in, so one of Alice's would be stored before Bob's.
 	@Test
 	void aReportedLanguageIsStoredOnlyWhenItIsAnotherOne() throws Exception {
