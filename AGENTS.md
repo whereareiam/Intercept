@@ -93,6 +93,7 @@ Live tests:
 - a server runs a command after Anvil has returned from it, so follow every step with a wait for what it does: `sees` for chat text; `publish` waits for the instance's own reply; `seesPublished` for a text the other instance published, which it takes up on its own time, so the message is sent again until it shows the text
 - every server has a flat world: a login on Paper waits for the chunks around the spawn, and a CI machine can need longer to generate a normal world's than a login may last
 - Velocity has no login limit, because every simulated player has the same address and a second one could not join within three seconds of the first
+- Paper and Velocity keep the libraries Intercept downloads between runs (`~/.anvil`): without them Intercept does not start, and Maven Central at times refuses a CI machine
 - `fixture/` holds the texts every network starts with and the remote bundles
 - the Paper network has the probe, a plugin with its own semantica translator, to show the authority at work
 - a failed scenario keeps its network under `intercept-testing/build/anvil/`; read the `anvil-console.log` files there
