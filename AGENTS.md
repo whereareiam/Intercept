@@ -74,6 +74,7 @@ When changing behavior:
 - Use Java 21 code; only Paper and Velocity modules compile for Java 25.
 - Follow `gradle/libs.versions.toml`; check the latest version of a new dependency instead of relying on memory.
 - semantica is built from its branch and published to the local Maven repository as `dev` until it is released.
+- Only the Maven registry and the local Maven repository are asked for artifacts of `me.whereareiam` (`exclusiveContent` in both settings files): Maven Central at times refuses a CI machine, and Gradle ends its search at a repository that does.
 
 ---
 
