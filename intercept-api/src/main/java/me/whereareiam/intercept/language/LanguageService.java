@@ -26,7 +26,8 @@ public interface LanguageService {
 
 	/**
 	 * Returns the language a player on this instance sees: their choice, or else the language their client reported last,
-	 * on this visit or an earlier one, or else the network's default language.
+	 * on this visit or an earlier one, or else the network's default language. A reported language whose code could not be
+	 * read counts as none.
 	 *
 	 * @param uniqueId the player
 	 * @return the language to render messages in; the default one for a player who is not on this instance
@@ -75,7 +76,7 @@ public interface LanguageService {
 	 * <p>This does not wait for the database, so a platform calls it on whichever thread it learns the language on.</p>
 	 *
 	 * @param uniqueId the player, whose languages are loaded; for anyone else this does nothing
-	 * @param language the reported language
+	 * @param language the reported language, or {@link Locale#ROOT} when the client's code for it cannot be read
 	 */
 	void report(@NotNull UUID uniqueId, @NotNull Locale language);
 

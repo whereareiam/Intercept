@@ -58,7 +58,7 @@ given a mock in tests.
 | Method | Returns |
 | --- | --- |
 | `chosen(uniqueId)` | the language the player chose, or empty when they follow their client |
-| `effective(uniqueId)` | the language the player sees: their choice, or else the one their client reported last, on this visit or an earlier one, or else the default language |
+| `effective(uniqueId)` | the language the player sees: their choice, or else the one their client reported last, on this visit or an earlier one, or else the default language; a client's language that cannot be read counts as none |
 | `defaultLanguage()` | the language of texts that have none in the player's, as the admin configured it |
 | `available()` | the languages players may choose, as the admin configured them |
 

@@ -42,7 +42,7 @@ public interface LanguageStore {
 	 * Stores the language a player's client reported, replacing an earlier one.
 	 *
 	 * @param uniqueId the player
-	 * @param language the reported language
+	 * @param language the reported language, or {@link Locale#ROOT} when its code could not be read
 	 * @throws StoreException when the language cannot be stored
 	 */
 	void saveReported(@NotNull UUID uniqueId, @NotNull Locale language);

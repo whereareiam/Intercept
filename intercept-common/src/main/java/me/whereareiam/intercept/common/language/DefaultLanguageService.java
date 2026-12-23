@@ -135,14 +135,17 @@ public final class DefaultLanguageService implements LanguageService, RuntimeLif
 	 *
 	 * @param chosen      the language they chose, or {@code null} while they follow their client
 	 * @param learned     when that was learned, by the service's clock
-	 * @param reported    the language their client reported last, or {@code null} while none is known
+	 * @param reported    the language their client reported last, {@link Locale#ROOT} when its code could not be read, or
+	 *                    {@code null} while none is known
 	 * @param connections how many of the player's connections they are loaded for
 	 */
 	private record Known(@Nullable Locale chosen, long learned, @Nullable Locale reported, int connections) {
 		private static final Known NOTHING = new Known(null, 0, null, 0);
 
 		private @Nullable Locale effective() {
-			return chosen == null ? reported : chosen;
+			if (chosen != null) return chosen;
+
+			return Locale.ROOT.equals(reported) ? null : reported;
 		}
 
 		private Known load() {

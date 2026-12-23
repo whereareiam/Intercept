@@ -43,8 +43,10 @@ class DatabaseLanguageStoreTest {
 		inStore(type, store -> {
 			store.saveReported(ALICE, Locale.GERMANY);
 			store.saveReported(ALICE, BRAZILIAN);
-
 			assertEquals(new StoredLanguages(null, BRAZILIAN), store.find(ALICE));
+
+			store.saveReported(ALICE, Locale.ROOT);
+			assertEquals(new StoredLanguages(null, Locale.ROOT), store.find(ALICE));
 		});
 	}
 

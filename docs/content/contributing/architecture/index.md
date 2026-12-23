@@ -80,6 +80,9 @@ A player sees the language they chose, or else the one their client reported las
 | Velocity | the player's effective locale | `PlayerSettingsChangedEvent` |
 | NeoForge | the Mixin on the game's packet sending renders every message in the chosen language | `ClientInformationMixin` while the game configures the client, `ClientInformationUpdatedEvent` in the world |
 
+A client can report a code that is no language, such as one a modified client made up. Paper and NeoForge then report
+`Locale.ROOT`, which counts as no language: the player sees the network's default until they choose one.
+
 A client reports its language as the configuration starts, which is after the login. So the last one is stored beside
 the choice, and is known again at the player's next login. Clients report on threads that must not wait for the
 database: `LanguageService.report` returns at once, and `ReportedLanguageWriter` stores the language on a thread of its
