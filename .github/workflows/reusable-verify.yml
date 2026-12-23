@@ -50,7 +50,12 @@ jobs:
         with:
           version: ${{ inputs.version }}
 
+      # The code checks read the sources with the parser of the Java that runs Gradle, so it is the newest one a module
+      # is compiled for. The other modules compile with a Java 21 toolchain.
       - uses: whereareiam/devops/primitive/setup/gradle@v3
+        with:
+          java-version: "25"
+          toolchain-versions: "21"
 
       - name: Build and test
         env:
@@ -84,6 +89,9 @@ jobs:
           persist-credentials: false
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
+        with:
+          java-version: "25"
+          toolchain-versions: "21"
 
       - name: Run the tests on database and Redis servers
         run: ./gradlew --no-daemon integrationTest
@@ -110,6 +118,9 @@ jobs:
           persist-credentials: false
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
+        with:
+          java-version: "25"
+          toolchain-versions: "21"
 
       # The servers and libraries the build cache job on dev left, instead of downloading them again. Saving them is
       # that job's work: a suite starts only the servers of its own scenarios.

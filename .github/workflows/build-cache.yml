@@ -28,6 +28,9 @@ jobs:
           persist-credentials: false
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
+        with:
+          java-version: "25"
+          toolchain-versions: "21"
 
       - uses: ./.github/actions/scenario-cache
 
