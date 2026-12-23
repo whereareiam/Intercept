@@ -30,6 +30,9 @@ Or one suite at a time:
 
 ## What the servers start with
 
+Every server has a flat world. Paper lets a player in only once the chunks around the spawn exist, and generating them
+in a normal world can take a machine with few processors longer than a login may last.
+
 Velocity has no login limit. By default it refuses a login within three seconds of the last one from the same address,
 and every simulated player has the same address.
 

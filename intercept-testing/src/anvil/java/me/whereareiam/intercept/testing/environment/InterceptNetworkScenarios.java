@@ -77,22 +77,14 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 				.asset(asset("intercept-paper", AssetSource.artifact("intercept-paper"), Path.of("plugins", "Intercept.jar")))
 				.asset(asset("probe", AssetSource.artifact("probe"), Path.of("plugins", "probe.jar")));
 
-		return MinecraftServer.builder()
-				.name(name)
-				.platform(Platforms.PAPER)
-				.distribution(PAPER)
+		return server(name, Platforms.PAPER, PAPER)
 				.workspace(intercept(plan, name, network).build())
 				.memoryMegabytes(1536)
 				.build();
 	}
 
 	private static MinecraftServer lobby(String name) {
-		return MinecraftServer.builder()
-				.name(name)
-				.platform(Platforms.PAPER)
-				.distribution(PAPER)
-				.memoryMegabytes(1024)
-				.build();
+		return server(name, Platforms.PAPER, PAPER).memoryMegabytes(1024).build();
 	}
 
 	// Every simulated player has the same address, and Velocity refuses a login within three seconds of the last one
@@ -117,13 +109,20 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
 				.asset(asset("intercept-neoforge", AssetSource.artifact("intercept-neoforge"), Path.of("mods", "intercept.jar")));
 
-		return MinecraftServer.builder()
-				.name(name)
-				.platform(Platforms.NEOFORGE)
-				.distribution(NEOFORGE)
+		return server(name, Platforms.NEOFORGE, NEOFORGE)
 				.workspace(intercept(plan, name, network).build())
 				.memoryMegabytes(2048)
 				.build();
+	}
+
+	// Paper lets a player in only once the chunks around the spawn exist. Generating them in a normal world can take a
+	// machine with few processors longer than a login may last; a flat world is made at once.
+	private static MinecraftServer.MinecraftServerBuilder server(String name, String platform, Distribution distribution) {
+		return MinecraftServer.builder()
+				.name(name)
+				.platform(platform)
+				.distribution(distribution)
+				.setting("level-type", "minecraft:flat");
 	}
 
 	// Intercept's configuration files and the local texts of Texts, in the platform's folder.
