@@ -30,7 +30,8 @@ import java.util.regex.Matcher;
 
 /**
  * Replaces markers first; a message without markers is then tried against the rules, highest priority first, and the
- * first rule that matches translates it.
+ * first rule that matches translates it. Both also find a text that is an argument of a key only the player's game
+ * knows, such as the reason of a ban.
  */
 @Singleton
 public final class DefaultMessageInterceptor implements MessageInterceptor {
@@ -61,29 +62,17 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 		Interception.MessageKind settings = interception.get().of(surface);
 		if (!settings.isEnabled()) return null;
 
-		String plain = PlainTextComponentSerializer.plainText().serialize(message);
 		MarkerFormat format = formats.computeIfAbsent(settings.getMarker(), MarkerFormat::of);
-		if (format.pattern().matcher(plain).find()) return replaceMarkers(message, format, language);
-		if (!settings.isRules()) return null;
+		Component marked = MessageTexts.translate(message, text -> replaceMarkers(text, format, language));
+		if (marked != null || !settings.isRules()) return marked;
 
-		for (Rule rule : rules()) {
-			if (!rule.surfaces().contains(surface)) continue;
-
-			Matcher matcher = rule.pattern().matcher(plain);
-			if (!matcher.find()) continue;
-
-			if (rule.whole()) return translations.render(rule.key(), rule.arguments(matcher), language);
-			return message.replaceText(TextReplacementConfig.builder()
-					.match(rule.pattern())
-					.replacement((result, builder) -> translations.render(rule.key(), arguments(rule, result.group()), language))
-					.build());
-		}
-
-		return null;
+		return MessageTexts.translate(message, text -> applyRules(text, surface, language));
 	}
 
-	private Component replaceMarkers(Component message, MarkerFormat format, Locale language) {
-		return message.replaceText(TextReplacementConfig.builder()
+	private @Nullable Component replaceMarkers(Component text, MarkerFormat format, Locale language) {
+		if (!format.pattern().matcher(plain(text)).find()) return null;
+
+		return text.replaceText(TextReplacementConfig.builder()
 				.match(format.pattern())
 				.replacement((result, builder) -> {
 					Matcher matcher = format.pattern().matcher(result.group());
@@ -92,6 +81,29 @@ public final class DefaultMessageInterceptor implements MessageInterceptor {
 					return marker == null ? builder : translations.render(marker.key(), marker.arguments(), language);
 				})
 				.build());
+	}
+
+	private @Nullable Component applyRules(Component text, Surface surface, Locale language) {
+		String plain = plain(text);
+
+		for (Rule rule : rules()) {
+			if (!rule.surfaces().contains(surface)) continue;
+
+			Matcher matcher = rule.pattern().matcher(plain);
+			if (!matcher.find()) continue;
+
+			if (rule.whole()) return translations.render(rule.key(), rule.arguments(matcher), language);
+			return text.replaceText(TextReplacementConfig.builder()
+					.match(rule.pattern())
+					.replacement((result, builder) -> translations.render(rule.key(), arguments(rule, result.group()), language))
+					.build());
+		}
+
+		return null;
+	}
+
+	private static String plain(Component text) {
+		return PlainTextComponentSerializer.plainText().serialize(text);
 	}
 
 	private static Map<String, String> arguments(Rule rule, String matched) {
