@@ -28,6 +28,11 @@ Or one suite at a time:
 | `translation` | a translatable component rendered as it is sent; a plugin with its own translator leaves the network's keys to Intercept and keeps its others; texts from remote bundles, at the default addresses and at addresses of other templates | NeoForge; Paper; Paper and NeoForge |
 | `publishing` | a message published on one instance shown on the other; a plugin key linked in `translations/all/` shown in German on the other | all |
 
+## What the servers start with
+
+Velocity has no login limit. By default it refuses a login within three seconds of the last one from the same address,
+and every simulated player has the same address.
+
 ## Writing a scenario
 
 Put it in the package of the behaviour it shows and tag the class with that suite. `ScenarioSuitesTest`, which

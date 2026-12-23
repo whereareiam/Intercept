@@ -95,6 +95,8 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 				.build();
 	}
 
+	// Every simulated player has the same address, and Velocity refuses a login within three seconds of the last one
+	// from that address. Without the limit, a second player can join as soon as the first one is in.
 	private static MinecraftProxy velocity(String name, String lobby, InterceptNetwork network) {
 		WorkspacePlan.WorkspacePlanBuilder plan = WorkspacePlan.builder()
 				.asset(asset("packetevents-velocity", AssetSource.artifact("packetevents-velocity"), Path.of("plugins", "packetevents.jar")))
@@ -106,6 +108,7 @@ public final class InterceptNetworkScenarios implements AnvilScenarioFactory<Int
 				.distribution(VELOCITY)
 				.server(lobby)
 				.defaultServer(lobby)
+				.setting("advanced.login-ratelimit", "0")
 				.workspace(intercept(plan, name, network).build())
 				.build();
 	}
