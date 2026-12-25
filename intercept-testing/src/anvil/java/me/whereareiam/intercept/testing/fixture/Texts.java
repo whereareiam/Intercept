@@ -26,14 +26,14 @@ public final class Texts {
 	public static Map<Path, String> local() {
 		return Map.of(
 				Path.of("en", "test.yml"), """
-						greeting: "<gray>Welcome, <white>{player}</white>!"
+						greeting: "Welcome, <player>{player}</player>!"
 						""",
 				Path.of("de", "test.yml"), """
-						greeting: "<gray>Willkommen, <white>{player}</white>!"
+						greeting: "Willkommen, <player>{player}</player>!"
 						""",
 				Path.of("de", "intercept.yml"), """
 						language:
-						  chosen: "<gray>Deine Sprache ist jetzt <white>{language}</white>."
+						  chosen: "Deine Sprache ist <good>jetzt</good> <name>{language}</name>."
 						"""
 		);
 	}

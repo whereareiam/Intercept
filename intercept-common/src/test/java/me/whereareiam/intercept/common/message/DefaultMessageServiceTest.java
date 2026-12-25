@@ -8,6 +8,7 @@ import me.whereareiam.intercept.common.translation.BundleServer;
 import me.whereareiam.intercept.common.translation.DefaultTranslationService;
 import me.whereareiam.intercept.common.translation.RemoteBundles;
 import me.whereareiam.intercept.common.translation.ServerPalette;
+import me.whereareiam.intercept.common.translation.TextFiles;
 import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.message.InMemorySharedStore;
 import me.whereareiam.intercept.message.model.PublishResult;
@@ -71,7 +72,14 @@ class DefaultMessageServiceTest {
 		ConfiguredLanguages languages = new ConfiguredLanguages(() -> settings);
 		RemoteBundles remote = new RemoteBundles(() -> settings, languages, folders, logger);
 
-		translations = new DefaultTranslationService(configura, folders, languages, remote, new ServerPalette(() -> settings, remote, logger), new AdventureV5Format(), logger);
+		translations = new DefaultTranslationService(
+				new TextFiles(configura, folders),
+				languages,
+				remote,
+				new ServerPalette(() -> settings, remote, logger),
+				new AdventureV5Format(),
+				logger
+		);
 		messages = new DefaultMessageService(
 				store,
 				replication,

@@ -33,7 +33,7 @@ public final class ServerPalette implements Supplier<Palette> {
 	 */
 	@Override
 	public @NotNull Palette get() {
-		Map<String, String> shared = remote.palette();
+		Map<String, String> shared = remote.getPalette();
 		Composed current = composed;
 		if (current != null && current.shared().equals(shared)) return current.palette();
 

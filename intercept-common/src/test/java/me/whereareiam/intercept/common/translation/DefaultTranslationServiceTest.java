@@ -57,8 +57,7 @@ class DefaultTranslationServiceTest {
 		ConfiguredLanguages languages = new ConfiguredLanguages(() -> settings);
 		RemoteBundles remote = new RemoteBundles(() -> settings, languages, folders, logger);
 		DefaultTranslationService translations = new DefaultTranslationService(
-				Configura.builder().format(Format.YAML).build(),
-				folders,
+				new TextFiles(Configura.builder().format(Format.YAML).build(), folders),
 				languages,
 				remote,
 				new ServerPalette(() -> settings, remote, logger),

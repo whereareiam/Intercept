@@ -1,6 +1,7 @@
 package me.whereareiam.intercept.message;
 
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,11 +20,17 @@ public final class PlainTranslationService implements TranslationService {
 
 	@Override
 	public @NotNull Component render(@NotNull Message message, @NotNull Locale language) {
-		String arguments = message.getValues().entrySet().stream()
-				.map(argument -> " " + argument.getKey() + "=" + argument.getValue().plain())
-				.collect(Collectors.joining());
+		return Component.text("[" + language.toLanguageTag() + " " + written(message) + "]");
+	}
 
-		return Component.text("[" + language.toLanguageTag() + " " + message.getKey() + arguments + "]");
+	private static String written(Message message) {
+		return message.getKey() + message.getValues().entrySet().stream()
+				.map(argument -> " " + argument.getKey() + "=" + written(argument.getValue()))
+				.collect(Collectors.joining());
+	}
+
+	private static String written(Value value) {
+		return value instanceof Value.Nested nested ? "[" + written(nested.value()) + "]" : value.plain();
 	}
 
 	@Override

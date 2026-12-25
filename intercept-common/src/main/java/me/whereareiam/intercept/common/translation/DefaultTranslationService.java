@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.configura.Configura;
-import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.common.language.ConfiguredLanguages;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.lifecycle.type.StartupPhase;
@@ -15,19 +13,12 @@ import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
-import me.whereareiam.semantica.source.file.FileSource;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.translation.GlobalTranslator;
 import net.kyori.adventure.translation.Translator;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.logging.Logger;
 
@@ -48,11 +39,9 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	public static final String LOCAL = "local";
 
 	private static final int LOCAL_PRIORITY = Layer.OVERRIDES + 100;
-	private static final String[] DEFAULT_FILES = {"en/intercept.yml"};
 	private static final TagPolicy TAGS = TagPolicy.defaults();
 
-	private final @NotNull Configura configura;
-	private final @NotNull Folders folders;
+	private final @NotNull TextFiles files;
 	private final @NotNull ConfiguredLanguages languages;
 	private final @NotNull RemoteBundles remote;
 	private final @NotNull ServerPalette palette;
@@ -72,9 +61,9 @@ public final class DefaultTranslationService implements TranslationService, Runt
 		Semantica.Builder builder = Semantica.builder()
 				.syntax(new IcuSyntax())
 				.defaultLocale(languages.defaultLanguage())
-				.layer(Layer.owned(DEFAULTS, FileSource.of(defaults(), configura), Layer.DEFAULTS))
+				.layer(Layer.owned(DEFAULTS, files.defaults(), Layer.DEFAULTS))
 				.layer(Layer.owned(SHARED, new SharedSource(SharedSnapshot.EMPTY), Layer.OVERRIDES))
-				.layer(Layer.owned(LOCAL, FileSource.builder(folders.local(), configura).skip(Folders.RULES).build(), LOCAL_PRIORITY))
+				.layer(Layer.owned(LOCAL, files.local(), LOCAL_PRIORITY))
 				.check(format.check(TAGS))
 				.issues(issue -> logger.warning(issue.toString()))
 				.watch(true);
@@ -133,26 +122,5 @@ public final class DefaultTranslationService implements TranslationService, Runt
 		if (current == null) throw new IllegalStateException("The catalog has not started");
 
 		return current;
-	}
-
-	// Intercept's own texts ship in the jar; they are copied out so the file source reads them like any folder.
-	private Path defaults() {
-		Path folder = folders.cache("defaults");
-		try {
-			for (String file : DEFAULT_FILES) copyDefault(file, folder.resolve(file));
-		} catch (IOException exception) {
-			throw new UncheckedIOException("Cannot write Intercept's default messages", exception);
-		}
-
-		return folder;
-	}
-
-	private static void copyDefault(String file, Path target) throws IOException {
-		Files.createDirectories(target.getParent());
-
-		try (InputStream input = DefaultTranslationService.class.getClassLoader().getResourceAsStream("messages/" + file)) {
-			if (input == null) throw new IOException("The jar has no messages/" + file);
-			Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
-		}
 	}
 }

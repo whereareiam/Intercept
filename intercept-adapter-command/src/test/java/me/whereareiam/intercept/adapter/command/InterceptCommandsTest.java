@@ -50,7 +50,7 @@ class InterceptCommandsTest {
 		run(player, "language de");
 
 		assertEquals(Optional.of(Locale.GERMAN), languages.chosen(player.uniqueId()));
-		assertEquals(List.of("[de intercept.language.chosen language=Deutsch]"), player.getReplies());
+		assertEquals(List.of(answer("de", "language", "intercept.language.chosen language=Deutsch")), player.getReplies());
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class InterceptCommandsTest {
 		run(player, "lang reset");
 
 		assertEquals(Optional.empty(), languages.chosen(player.uniqueId()));
-		assertEquals(List.of("[en intercept.language.reset]"), player.getReplies());
+		assertEquals(List.of(language("intercept.language.reset")), player.getReplies());
 	}
 
 	@Test
@@ -70,7 +70,7 @@ class InterceptCommandsTest {
 
 		run(player, "language fr");
 
-		assertEquals(List.of("[en intercept.language.unavailable language=fr languages=de, en]"), player.getReplies());
+		assertEquals(List.of(language("intercept.language.unavailable language=fr languages=de, en")), player.getReplies());
 	}
 
 	@Test
@@ -80,7 +80,7 @@ class InterceptCommandsTest {
 
 		run(console, "language de");
 
-		assertEquals(List.of("[en intercept.command.players-only]"), console.getReplies());
+		assertEquals(List.of(language("intercept.language.players-only")), console.getReplies());
 	}
 
 	@Test
@@ -93,8 +93,8 @@ class InterceptCommandsTest {
 
 		assertEquals(List.of("Alice", "Alice"), messages.getAuthors());
 		assertEquals(List.of(
-				"[en intercept.publish.nothing]",
-				"[en intercept.publish.done revision=7 changed=3 removed=1 rules=2]"
+				translations("intercept.publish.nothing"),
+				translations("intercept.publish.done revision=7 changed=3 removed=1 rules=2")
 		), player.getReplies());
 	}
 
@@ -106,7 +106,7 @@ class InterceptCommandsTest {
 		run(player, "intercept publish");
 
 		assertEquals(
-				List.of("[en intercept.publish.failed reason=Cannot write the shared messages: down]"),
+				List.of(translations("intercept.publish.failed reason=Cannot write the shared messages: down")),
 				player.getReplies()
 		);
 	}
@@ -122,7 +122,7 @@ class InterceptCommandsTest {
 		assertEquals(List.of(new ReloadRequested()), replication.getPublished());
 
 		assertEquals(2, messages.getReloads());
-		assertEquals(List.of("[en intercept.reload.done]", "[en intercept.reload.everywhere]"), player.getReplies());
+		assertEquals(List.of(translations("intercept.reload.done"), translations("intercept.reload.everywhere")), player.getReplies());
 	}
 
 	@Test
@@ -152,6 +152,18 @@ class InterceptCommandsTest {
 		assertEquals(Optional.empty(), languages.chosen(player.uniqueId()));
 		assertEquals(List.of(), messages.getAuthors());
 		assertEquals(1, messages.getReloads());
+	}
+
+	private static String language(String text) {
+		return answer("en", "language", text);
+	}
+
+	private static String translations(String text) {
+		return answer("en", "translations", text);
+	}
+
+	private static String answer(String language, String topic, String text) {
+		return "[" + language + " intercept.answer topic=[intercept.topic." + topic + "] text=[" + text + "]]";
 	}
 
 	private void register() {
