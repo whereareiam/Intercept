@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.common.language.ConfiguredLanguages;
@@ -33,7 +34,11 @@ public final class RemoteBundles {
 	private final @Named("intercept") @NotNull Logger logger;
 
 	private volatile Source.Content loaded = Source.Content.empty();
-	private volatile Map<String, String> palette = Map.of();
+	/**
+	 * How the bundles' named styles look by style, as last downloaded; empty when the bundles have none or are off.
+	 */
+	@Getter
+	private volatile @NotNull Map<String, String> palette = Map.of();
 
 	/**
 	 * Returns the bundles as a source for the catalog.
@@ -61,15 +66,6 @@ public final class RemoteBundles {
 	 */
 	public @NotNull Optional<String> text(@NotNull Locale language, @NotNull String key) {
 		return Optional.ofNullable(loaded.entries(language).get(key)).map(Source.Entry::text);
-	}
-
-	/**
-	 * Returns how the bundles' named styles look, as last downloaded.
-	 *
-	 * @return the looks by style, empty when the bundles have none or are off
-	 */
-	public @NotNull Map<String, String> palette() {
-		return palette;
 	}
 
 	private HttpSource download(Settings.Remote bundles) {

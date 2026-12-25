@@ -47,25 +47,28 @@ public final class LanguageCommand {
 		CommandSource source = context.sender();
 		UUID player = source.uniqueId();
 		if (player == null) {
-			replies.send(source, Message.of("intercept.command.players-only"));
+			replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.players-only"));
 			return;
 		}
 
 		String input = context.get("language");
 		if (RESET.equalsIgnoreCase(input)) {
 			languages.reset(player);
-			replies.send(source, Message.of("intercept.language.reset"));
+			replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.reset"));
 			return;
 		}
 
 		Locale language = Locale.forLanguageTag(input.replace('_', '-'));
 		if (!languages.available().contains(language)) {
-			replies.send(source, Message.of("intercept.language.unavailable").with("language", input).with("languages", available()));
+			replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.unavailable")
+					.with("language", input)
+					.with("languages", available()));
 			return;
 		}
 
 		languages.choose(player, language);
-		replies.send(source, Message.of("intercept.language.chosen").with("language", language.getDisplayLanguage(language)));
+		replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.chosen")
+				.with("language", language.getDisplayLanguage(language)));
 	}
 
 	private String available() {

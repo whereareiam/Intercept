@@ -42,11 +42,11 @@ public final class ReloadCommand {
 	private void execute(CommandContext<CommandSource> context) {
 		messages.reload();
 		if (!context.flags().isPresent(EVERYWHERE)) {
-			replies.send(context.sender(), Message.of("intercept.reload.done"));
+			replies.send(context.sender(), Replies.Topic.TRANSLATIONS, Message.of("intercept.reload.done"));
 			return;
 		}
 
 		replication.publish(new ReloadRequested());
-		replies.send(context.sender(), Message.of("intercept.reload.everywhere"));
+		replies.send(context.sender(), Replies.Topic.TRANSLATIONS, Message.of("intercept.reload.everywhere"));
 	}
 }

@@ -1,16 +1,20 @@
+# What stands before each answer: its subject, then the text.
+answer: "<topic>{topic}</topic> <bar>|</bar> <text>{text}</text>"
+topic:
+  language: "Language"
+  translations: "Translations"
 language:
-  chosen: "<gray>Your language is now <white>{language}</white>."
-  reset: "<gray>You see messages in your client's language again."
-  unavailable: "<red>{language} is not available. Choose one of: {languages}"
-  player-chosen: "<gray>{player} now sees <white>{language}</white>."
-  player-reset: "<gray>{player} sees their client's language again."
-  player-unknown: "<red>{player} is not online."
+  chosen: "Your language is <good>now</good> <name>{language}</name>."
+  reset: "You see messages in your client's language <good>again</good>."
+  unavailable: "<name>{language}</name> is <bad>not available</bad>. Choose one of: <name>{languages}</name>"
+  player-chosen: "<player>{player}</player> <good>now</good> sees <name>{language}</name>."
+  player-reset: "<player>{player}</player> sees their client's language <good>again</good>."
+  player-unknown: "<player>{player}</player> is <bad>not online</bad>."
+  players-only: "<bad>Only players</bad> can choose a language for themselves."
 publish:
-  done: "<gray>Published revision <white>{revision}</white>: {changed, plural, one {# message} other {# messages}} changed, {removed, plural, one {# removed} other {# removed}}, {rules, plural, one {# rule file} other {# rule files}}."
-  nothing: "<gray>Nothing to publish: translations/ matches the network."
-  failed: "<red>Cannot publish: {reason}"
+  done: "<good>Published revision</good> <number>{revision}</number>: {changed, plural, one {<number>#</number> message} other {<number>#</number> messages}} changed, <number>{removed}</number> removed, {rules, plural, one {<number>#</number> rule file} other {<number>#</number> rule files}}."
+  nothing: "<soft>Nothing to publish</soft>: translations/ matches the network."
+  failed: "<bad>Cannot publish</bad>: <name>{reason}</name>"
 reload:
-  done: "<gray>Reloaded messages and rules."
-  everywhere: "<gray>Reloaded, and asked every other server to reload."
-command:
-  players-only: "<red>Only players can choose a language for themselves."
+  done: "Messages and rules are <good>reloaded</good>."
+  everywhere: "Messages and rules are <good>reloaded</good>, and every other server was asked to reload."

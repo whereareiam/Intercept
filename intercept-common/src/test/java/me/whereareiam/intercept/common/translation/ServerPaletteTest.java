@@ -53,6 +53,8 @@ class ServerPaletteTest {
 	}
 
 	private RemoteBundles remote() {
-		return new RemoteBundles(() -> settings, new ConfiguredLanguages(() -> settings), new Folders(dataPath), Logger.getAnonymousLogger());
+		ConfiguredLanguages languages = new ConfiguredLanguages(() -> settings);
+
+		return new RemoteBundles(() -> settings, languages, new Folders(dataPath), Logger.getAnonymousLogger());
 	}
 }

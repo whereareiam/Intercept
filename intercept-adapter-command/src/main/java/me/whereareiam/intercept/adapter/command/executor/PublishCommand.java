@@ -45,16 +45,16 @@ public final class PublishCommand {
 			result = messages.publish(source.name());
 		} catch (StoreException | UncheckedIOException failure) {
 			logger.log(Level.WARNING, "Cannot publish", failure);
-			replies.send(source, Message.of("intercept.publish.failed").with("reason", failure.getMessage()));
+			replies.send(source, Replies.Topic.TRANSLATIONS, Message.of("intercept.publish.failed").with("reason", failure.getMessage()));
 			return;
 		}
 
 		if (result.isEmpty()) {
-			replies.send(source, Message.of("intercept.publish.nothing"));
+			replies.send(source, Replies.Topic.TRANSLATIONS, Message.of("intercept.publish.nothing"));
 			return;
 		}
 
-		replies.send(source, Message.of("intercept.publish.done")
+		replies.send(source, Replies.Topic.TRANSLATIONS, Message.of("intercept.publish.done")
 				.with("revision", result.getRevision())
 				.with("changed", result.getChangedMessages())
 				.with("removed", result.getRemovedMessages())
