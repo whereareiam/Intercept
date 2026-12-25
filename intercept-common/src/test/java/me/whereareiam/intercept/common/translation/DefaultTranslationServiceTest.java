@@ -55,11 +55,13 @@ class DefaultTranslationServiceTest {
 		settings.setLanguages(List.of("en", "de"));
 		Folders folders = new Folders(dataPath);
 		ConfiguredLanguages languages = new ConfiguredLanguages(() -> settings);
+		RemoteBundles remote = new RemoteBundles(() -> settings, languages, folders, logger);
 		DefaultTranslationService translations = new DefaultTranslationService(
 				Configura.builder().format(Format.YAML).build(),
 				folders,
 				languages,
-				new RemoteBundles(() -> settings, languages, folders, logger),
+				remote,
+				new ServerPalette(() -> settings, remote, logger),
 				new AdventureV5Format(),
 				logger
 		);

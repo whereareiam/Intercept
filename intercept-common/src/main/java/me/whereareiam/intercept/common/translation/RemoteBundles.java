@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -32,6 +33,7 @@ public final class RemoteBundles {
 	private final @Named("intercept") @NotNull Logger logger;
 
 	private volatile Source.Content loaded = Source.Content.empty();
+	private volatile Map<String, String> palette = Map.of();
 
 	/**
 	 * Returns the bundles as a source for the catalog.
@@ -61,7 +63,16 @@ public final class RemoteBundles {
 		return Optional.ofNullable(loaded.entries(language).get(key)).map(Source.Entry::text);
 	}
 
-	private Source download(Settings.Remote bundles) {
+	/**
+	 * Returns how the bundles' named styles look, as last downloaded.
+	 *
+	 * @return the looks by style, empty when the bundles have none or are off
+	 */
+	public @NotNull Map<String, String> palette() {
+		return palette;
+	}
+
+	private HttpSource download(Settings.Remote bundles) {
 		return HttpSource.builder(URI.create(bundles.getUrl()))
 				.product(bundles.getProduct())
 				.layout(BundleLayout.of(bundles.getManifest(), bundles.getBundle()))
@@ -73,11 +84,11 @@ public final class RemoteBundles {
 	}
 
 	/**
-	 * Passes on what another source loads, and leaves it in {@link #loaded}.
+	 * Passes on what another source loads, and leaves it in {@link #loaded} and {@link #palette}.
 	 */
 	@RequiredArgsConstructor
 	private final class RememberedSource implements Source {
-		private final @NotNull Source source;
+		private final @NotNull HttpSource source;
 
 		@Override
 		public @NotNull String getName() {
@@ -88,6 +99,7 @@ public final class RemoteBundles {
 		public @NotNull Content load() throws IOException {
 			Content content = source.load();
 			loaded = content;
+			palette = source.getPalette();
 
 			return content;
 		}

@@ -1,6 +1,7 @@
 package me.whereareiam.intercept.common.translation;
 
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.issue.Check;
 import me.whereareiam.semantica.message.ResolvedMessage;
@@ -8,6 +9,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.translation.GlobalTranslator;
 import net.kyori.adventure.translation.Translator;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Supplier;
 
 /**
  * Semantica's Adventure format of the Adventure the platform runs: {@code format-adventure-v5} on Paper and Velocity,
@@ -38,7 +41,8 @@ public interface AdventureFormat {
 	 *
 	 * @param semantica the catalog
 	 * @param policy    the tags its texts may use
+	 * @param palette   returns how the named styles look now, in these texts and in every plugin's
 	 * @return the translator, to add to the {@link GlobalTranslator}
 	 */
-	@NotNull Translator authority(@NotNull Semantica semantica, @NotNull TagPolicy policy);
+	@NotNull Translator authority(@NotNull Semantica semantica, @NotNull TagPolicy policy, @NotNull Supplier<Palette> palette);
 }

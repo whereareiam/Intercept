@@ -25,6 +25,22 @@ With Redis, publications arrive at once and polling only catches what Redis miss
 
 </Setting>
 
+<Setting name="palette" depth={2} takes="a map of styles and looks" default="`{}`" affects="how named styles such as `<topic>` or `<player>` look on this server, in the texts of every plugin that uses Semantica">
+
+The remote bundles bring the network's palette; a look written here replaces its style on this server only. A look is a
+colour, then `bold` for bold words:
+
+```yaml
+palette:
+  topic: "#F38A26"
+  heading: "#F38A26 bold"
+```
+
+The styles are `text`, `soft`, `topic`, `bar`, `heading`, `player`, `number`, `name`, `command`, `good`, `warn` and
+`bad`. One that cannot be read is left out with a warning.
+
+</Setting>
+
 <Setting name="remote.enabled" depth={2} takes="`true` or `false`" default="`false`" affects="whether translation bundles are downloaded">
 
 Remote bundles are semantica bundles served over HTTP, such as the ones an organisation's translations repository
