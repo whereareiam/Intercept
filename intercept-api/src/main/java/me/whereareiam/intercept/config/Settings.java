@@ -8,7 +8,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The contents of {@code settings.yml}.
@@ -25,6 +27,8 @@ public class Settings {
 	private @NotNull List<String> languages = new ArrayList<>(List.of("en"));
 	@Comment("How often to check the database for messages another server published, in case replication misses it.")
 	private @NotNull Duration revisionPoll = Duration.ofSeconds(30);
+	@Comment("Looks of named styles on this server, over those of the remote bundles, such as topic: \"#F38A26\" or heading: \"#F38A26 bold\".")
+	private @NotNull Map<String, String> palette = new LinkedHashMap<>();
 	private @NotNull Remote remote = new Remote();
 
 	/**

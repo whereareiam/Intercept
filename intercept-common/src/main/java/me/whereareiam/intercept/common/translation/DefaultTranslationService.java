@@ -37,7 +37,7 @@ import java.util.logging.Logger;
  *
  * <p>Its translator, from the platform's {@link AdventureFormat}, is registered in Adventure's {@link GlobalTranslator}
  * as the authority, so the translators that plugins register for their own keys step aside whenever the network has the
- * key.</p>
+ * key. It hands them the {@link ServerPalette} too, so the texts the network does not have look like its own.</p>
  */
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -55,6 +55,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	private final @NotNull Folders folders;
 	private final @NotNull ConfiguredLanguages languages;
 	private final @NotNull RemoteBundles remote;
+	private final @NotNull ServerPalette palette;
 	private final @NotNull AdventureFormat format;
 	private final @Named("intercept") @NotNull Logger logger;
 
@@ -80,7 +81,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 		remote.source().ifPresent(source -> builder.layer(Layer.owned(REMOTE, source, Layer.SHARED)));
 
 		semantica = builder.build();
-		translator = format.authority(semantica, TAGS);
+		translator = format.authority(semantica, TAGS, palette);
 		GlobalTranslator.translator().addSource(translator);
 	}
 

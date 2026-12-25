@@ -23,13 +23,17 @@ public final class BundleServer implements AutoCloseable {
 	private final HttpServer server;
 
 	public BundleServer(@NotNull Map<Locale, Map<String, String>> bundles) throws IOException {
+		this(bundles, Map.of());
+	}
+
+	public BundleServer(@NotNull Map<Locale, Map<String, String>> bundles, @NotNull Map<String, String> palette) throws IOException {
 		Map<Locale, String> hashes = new HashMap<>();
 		bundles.forEach((language, messages) -> {
 			byte[] bundle = Bundle.write(messages);
 			files.put("/" + Manifest.path(PRODUCT, language), bundle);
 			hashes.put(language, Bundle.hash(bundle));
 		});
-		files.put("/manifest.json", new Manifest("1", Locale.ENGLISH, Map.of(PRODUCT, hashes)).write());
+		files.put("/manifest.json", new Manifest("1", Locale.ENGLISH, palette, Map.of(PRODUCT, hashes)).write());
 
 		server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
 		server.createContext("/", this::answer);
