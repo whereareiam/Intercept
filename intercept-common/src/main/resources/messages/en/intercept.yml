@@ -4,17 +4,14 @@ topic:
   language: "Language"
   translations: "Translations"
 language:
-  chosen: "Your language is <good>now</good> <name>{language}</name>."
+  chosen: "Your language was <good>changed</good> to <name>{language}</name>."
   reset: "You see messages in your client's language <good>again</good>."
-  unavailable: "<name>{language}</name> is <bad>not available</bad>. Choose one of: <name>{languages}</name>"
-  player-chosen: "<player>{player}</player> <good>now</good> sees <name>{language}</name>."
-  player-reset: "<player>{player}</player> sees their client's language <good>again</good>."
-  player-unknown: "<player>{player}</player> is <bad>not online</bad>."
-  players-only: "<bad>Only players</bad> can choose a language for themselves."
+  unavailable: "The language <name>{language}</name> is <bad>not available</bad>. Choose one of: <name>{languages}</name>"
+  players-only: "The console <bad>can't</bad> choose a language for itself."
 publish:
-  done: "<good>Published revision</good> <number>{revision}</number>: {changed, plural, one {<number>#</number> message} other {<number>#</number> messages}} changed, <number>{removed}</number> removed, {rules, plural, one {<number>#</number> rule file} other {<number>#</number> rule files}}."
+  done: "Revision <number>{revision}</number> is now <good>published</good>: {changed, plural, one {<number>#</number> message} other {<number>#</number> messages}} changed, <number>{removed}</number> removed, {rules, plural, one {<number>#</number> rule file} other {<number>#</number> rule files}}."
   nothing: "<soft>Nothing to publish</soft>: translations/ matches the network."
-  failed: "<bad>Cannot publish</bad>: <name>{reason}</name>"
+  failed: "The changes <bad>cannot be published</bad>: <name>{reason}</name>"
 reload:
   done: "Messages and rules are <good>reloaded</good>."
   everywhere: "Messages and rules are <good>reloaded</good>, and every other server was asked to reload."
