@@ -5,8 +5,8 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.adapter.command.CommandSource;
 import me.whereareiam.intercept.adapter.command.Replies;
+import me.whereareiam.intercept.adapter.command.message.InterceptMessages;
 import me.whereareiam.intercept.language.LanguageService;
-import me.whereareiam.semantica.Message;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.standard.StringParser;
@@ -30,6 +30,7 @@ public final class LanguageCommand {
 
 	private final @NotNull LanguageService languages;
 	private final @NotNull Replies replies;
+	private final @NotNull InterceptMessages texts;
 
 	/**
 	 * Adds the command's argument and handler.
@@ -47,28 +48,25 @@ public final class LanguageCommand {
 		CommandSource source = context.sender();
 		UUID player = source.uniqueId();
 		if (player == null) {
-			replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.players-only"));
+			replies.send(source, texts.language().playersOnly());
 			return;
 		}
 
 		String input = context.get("language");
 		if (RESET.equalsIgnoreCase(input)) {
 			languages.reset(player);
-			replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.reset"));
+			replies.send(source, texts.language().reset());
 			return;
 		}
 
 		Locale language = Locale.forLanguageTag(input.replace('_', '-'));
 		if (!languages.available().contains(language)) {
-			replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.unavailable")
-					.with("language", input)
-					.with("languages", available()));
+			replies.send(source, texts.language().unavailable(input, available()));
 			return;
 		}
 
 		languages.choose(player, language);
-		replies.send(source, Replies.Topic.LANGUAGE, Message.of("intercept.language.chosen")
-				.with("language", language.getDisplayLanguage(language)));
+		replies.send(source, texts.language().chosen(language.getDisplayLanguage(language)));
 	}
 
 	private String available() {

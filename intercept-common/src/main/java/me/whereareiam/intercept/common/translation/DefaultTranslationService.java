@@ -10,7 +10,6 @@ import me.whereareiam.intercept.lifecycle.type.StartupPhase;
 import me.whereareiam.intercept.message.TranslationService;
 import me.whereareiam.intercept.message.model.SharedSnapshot;
 import me.whereareiam.semantica.Message;
-import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
@@ -23,8 +22,7 @@ import java.util.Locale;
 import java.util.logging.Logger;
 
 /**
- * Owns the one Semantica on this instance. Its layers, lowest first: Intercept's own defaults, the remote
- * bundles, the shared messages from the database and this server's {@code translations/local/}.
+ * Owns the one Semantica on this instance, made of the {@link CatalogLayers}.
  *
  * <p>Its translator, from the platform's {@link AdventureFormat}, is registered in Adventure's {@link GlobalTranslator}
  * as the authority, so the translators that plugins register for their own keys step aside whenever the network has the
@@ -33,17 +31,10 @@ import java.util.logging.Logger;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public final class DefaultTranslationService implements TranslationService, RuntimeLifecycle {
-	public static final String DEFAULTS = "defaults";
-	public static final String REMOTE = "remote";
-	public static final String SHARED = "shared";
-	public static final String LOCAL = "local";
-
-	private static final int LOCAL_PRIORITY = Layer.OVERRIDES + 100;
 	private static final TagPolicy TAGS = TagPolicy.defaults();
 
-	private final @NotNull TextFiles files;
+	private final @NotNull CatalogLayers layers;
 	private final @NotNull ConfiguredLanguages languages;
-	private final @NotNull RemoteBundles remote;
 	private final @NotNull ServerPalette palette;
 	private final @NotNull AdventureFormat format;
 	private final @Named("intercept") @NotNull Logger logger;
@@ -61,13 +52,10 @@ public final class DefaultTranslationService implements TranslationService, Runt
 		Semantica.Builder builder = Semantica.builder()
 				.syntax(new IcuSyntax())
 				.defaultLocale(languages.defaultLanguage())
-				.layer(Layer.owned(DEFAULTS, files.defaults(), Layer.DEFAULTS))
-				.layer(Layer.owned(SHARED, new SharedSource(SharedSnapshot.EMPTY), Layer.OVERRIDES))
-				.layer(Layer.owned(LOCAL, files.local(), LOCAL_PRIORITY))
 				.check(format.check(TAGS))
 				.issues(issue -> logger.warning(issue.toString()))
 				.watch(true);
-		remote.source().ifPresent(source -> builder.layer(Layer.owned(REMOTE, source, Layer.SHARED)));
+		layers.atStart().forEach(builder::layer);
 
 		semantica = builder.build();
 		translator = format.authority(semantica, TAGS, palette);
@@ -114,7 +102,7 @@ public final class DefaultTranslationService implements TranslationService, Runt
 	 * @param snapshot what the network shares
 	 */
 	public void useShared(@NotNull SharedSnapshot snapshot) {
-		semantica().replace(SHARED, Layer.owned(SHARED, new SharedSource(snapshot), Layer.OVERRIDES));
+		semantica().replace(CatalogLayers.SHARED, layers.shared(snapshot));
 	}
 
 	private Semantica semantica() {

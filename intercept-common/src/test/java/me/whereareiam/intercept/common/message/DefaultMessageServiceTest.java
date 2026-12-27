@@ -5,10 +5,10 @@ import me.whereareiam.configura.type.Format;
 import me.whereareiam.intercept.common.Folders;
 import me.whereareiam.intercept.common.language.ConfiguredLanguages;
 import me.whereareiam.intercept.common.translation.BundleServer;
+import me.whereareiam.intercept.common.translation.CatalogLayers;
 import me.whereareiam.intercept.common.translation.DefaultTranslationService;
 import me.whereareiam.intercept.common.translation.RemoteBundles;
 import me.whereareiam.intercept.common.translation.ServerPalette;
-import me.whereareiam.intercept.common.translation.TextFiles;
 import me.whereareiam.intercept.config.Settings;
 import me.whereareiam.intercept.message.InMemorySharedStore;
 import me.whereareiam.intercept.message.model.PublishResult;
@@ -31,6 +31,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Logger;
 
@@ -73,9 +74,8 @@ class DefaultMessageServiceTest {
 		RemoteBundles remote = new RemoteBundles(() -> settings, languages, folders, logger);
 
 		translations = new DefaultTranslationService(
-				new TextFiles(configura, folders),
+				new CatalogLayers(Set.of(), remote, configura, folders),
 				languages,
-				remote,
 				new ServerPalette(() -> settings, remote, logger),
 				new AdventureV5Format(),
 				logger

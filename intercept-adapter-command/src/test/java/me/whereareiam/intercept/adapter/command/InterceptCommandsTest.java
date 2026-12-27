@@ -4,6 +4,8 @@ import me.whereareiam.intercept.adapter.command.definition.Commands;
 import me.whereareiam.intercept.adapter.command.executor.LanguageCommand;
 import me.whereareiam.intercept.adapter.command.executor.PublishCommand;
 import me.whereareiam.intercept.adapter.command.executor.ReloadCommand;
+import me.whereareiam.intercept.adapter.command.message.GeneratedInterceptMessages;
+import me.whereareiam.intercept.adapter.command.message.InterceptMessages;
 import me.whereareiam.intercept.exception.StoreException;
 import me.whereareiam.intercept.language.InMemoryLanguageService;
 import me.whereareiam.intercept.message.PlainTranslationService;
@@ -167,14 +169,15 @@ class InterceptCommandsTest {
 	}
 
 	private void register() {
-		Replies replies = new Replies(languages, new PlainTranslationService());
+		InterceptMessages texts = new GeneratedInterceptMessages();
+		Replies replies = new Replies(languages, new PlainTranslationService(), texts);
 
 		new InterceptCommands(
 				() -> manager,
 				() -> commands,
-				new LanguageCommand(languages, replies),
-				new PublishCommand(messages, replies, Logger.getAnonymousLogger()),
-				new ReloadCommand(messages, replication, replies)
+				new LanguageCommand(languages, replies, texts),
+				new PublishCommand(messages, replies, texts, Logger.getAnonymousLogger()),
+				new ReloadCommand(messages, replication, replies, texts)
 		).initialize();
 	}
 

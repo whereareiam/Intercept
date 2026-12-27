@@ -1,6 +1,9 @@
 package me.whereareiam.intercept.platform;
 
 import me.whereareiam.intercept.InterceptAPI;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -28,6 +31,17 @@ class PlatformRuntimeTest {
 
 		runtime.stop();
 		assertEquals(Optional.empty(), InterceptAPI.find());
+	}
+
+	@Test
+	void whatInterceptSaysItselfIsInItsCatalogFromTheStart() {
+		PlatformRuntime runtime = new PlatformRuntime(new TestPlatform(dataPath));
+		assertTrue(runtime.start());
+
+		Component topic = GlobalTranslator.render(Component.translatable("intercept.topic.language"), Locale.ENGLISH);
+		runtime.stop();
+
+		assertEquals("Language", PlainTextComponentSerializer.plainText().serialize(topic));
 	}
 
 	@Test

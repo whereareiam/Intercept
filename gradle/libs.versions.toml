@@ -93,6 +93,7 @@ dialectica-adapter-jdbi = { group = "me.whereareiam", name = "dialectica-adapter
 dialectica-processor = { group = "me.whereareiam", name = "dialectica-processor", version.ref = "dialectica" }
 semantica-api = { group = "me.whereareiam.semantica", name = "semantica-api", version.ref = "semantica" }
 semantica-common = { group = "me.whereareiam.semantica", name = "semantica-common", version.ref = "semantica" }
+semantica-processor = { group = "me.whereareiam.semantica", name = "semantica-processor", version.ref = "semantica" }
 semantica-syntax-icu = { group = "me.whereareiam.semantica", name = "syntax-icu", version.ref = "semantica" }
 semantica-source-file = { group = "me.whereareiam.semantica", name = "source-file", version.ref = "semantica" }
 semantica-source-http = { group = "me.whereareiam.semantica", name = "source-http", version.ref = "semantica" }
