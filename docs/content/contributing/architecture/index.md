@@ -54,9 +54,13 @@ refuses to be read earlier, so a part injects the provider and reads the values 
 ## The catalog
 
 One Semantica per instance, with four layers, lowest first: Intercept's own texts from the jar, the remote
-bundles over HTTP, the shared layer from the database, and `translations/local/`. Its translator is registered in
-Adventure's global translator as semantica's authority: every other semantica translator yields the keys the
-authority has, because Adventure keeps its translators in an unordered set.
+bundles over HTTP, the shared layer from the database, and `translations/local/` (`CatalogLayers`). Its translator is
+registered in Adventure's global translator as semantica's authority: every other semantica translator yields the keys
+the authority has, because Adventure keeps its translators in an unordered set.
+
+Intercept's own texts are what its commands answer. `InterceptMessages`, in `intercept-adapter-command`, declares each
+with its English; semantica's processor writes them into the jar as `META-INF/semantica/en/intercept.json`, and the
+module binds them as a layer.
 
 The catalog renders, checks markup and registers its authority through `AdventureFormat`, semantica's format of the
 Adventure the platform runs. A server loads one Adventure, so each platform's configuration picks the format:

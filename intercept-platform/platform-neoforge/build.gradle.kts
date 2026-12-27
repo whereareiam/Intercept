@@ -173,7 +173,17 @@ tasks.named<ShadowJar>("shadowJar") {
     // libraries are inside the jar already, and a server that runs Attache (another mod brings it) would read the
     // descriptors and load them a second time, or refuse them where another mod asks for the same library.
     exclude("META-INF/attache/**")
+    // Commandant's texts stay out as well, since Intercept never sends them. The catalog reads every default text of the
+    // jar and is asked before any other mod's own, so it would answer with these for the mods that do send them.
+    exclude("META-INF/semantica/*/command/**")
     exclude("META-INF/maven/**", "META-INF/versions/*/module-info.class", "module-info.class", "META-INF/*.kotlin_module")
 }
 
 tasks.named<Jar>("jar") { archiveClassifier.set("plain") }
+
+// NeoForgeInterceptTest reads the finished mod.
+tasks.test {
+    val mod = tasks.named<ShadowJar>("shadowJar").flatMap { it.archiveFile }
+    inputs.file(mod).withPropertyName("mod").withPathSensitivity(PathSensitivity.NONE)
+    jvmArgumentProviders.add { listOf("-Dintercept.test.mod=${mod.get().asFile}") }
+}

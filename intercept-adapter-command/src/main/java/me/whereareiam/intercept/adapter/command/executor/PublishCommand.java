@@ -6,10 +6,10 @@ import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.intercept.adapter.command.CommandSource;
 import me.whereareiam.intercept.adapter.command.Replies;
+import me.whereareiam.intercept.adapter.command.message.InterceptMessages;
 import me.whereareiam.intercept.exception.StoreException;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.message.model.PublishResult;
-import me.whereareiam.semantica.Message;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +26,7 @@ import java.util.logging.Logger;
 public final class PublishCommand {
 	private final @NotNull MessageService messages;
 	private final @NotNull Replies replies;
+	private final @NotNull InterceptMessages texts;
 	private final @Named("intercept") @NotNull Logger logger;
 
 	/**
@@ -45,19 +46,20 @@ public final class PublishCommand {
 			result = messages.publish(source.name());
 		} catch (StoreException | UncheckedIOException failure) {
 			logger.log(Level.WARNING, "Cannot publish", failure);
-			replies.send(source, Replies.Topic.TRANSLATIONS, Message.of("intercept.publish.failed").with("reason", failure.getMessage()));
+			replies.send(source, texts.publish().failed(failure.getMessage()));
 			return;
 		}
 
 		if (result.isEmpty()) {
-			replies.send(source, Replies.Topic.TRANSLATIONS, Message.of("intercept.publish.nothing"));
+			replies.send(source, texts.publish().nothing());
 			return;
 		}
 
-		replies.send(source, Replies.Topic.TRANSLATIONS, Message.of("intercept.publish.done")
-				.with("revision", result.getRevision())
-				.with("changed", result.getChangedMessages())
-				.with("removed", result.getRemovedMessages())
-				.with("rules", result.getChangedRules()));
+		replies.send(source, texts.publish().done(
+				result.getRevision(),
+				result.getChangedMessages(),
+				result.getRemovedMessages(),
+				result.getChangedRules()
+		));
 	}
 }

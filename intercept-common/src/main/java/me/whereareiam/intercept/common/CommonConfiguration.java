@@ -20,6 +20,7 @@ import me.whereareiam.intercept.language.LanguageService;
 import me.whereareiam.intercept.lifecycle.RuntimeLifecycle;
 import me.whereareiam.intercept.message.MessageService;
 import me.whereareiam.intercept.message.TranslationService;
+import me.whereareiam.semantica.catalog.Layer;
 
 /**
  * Binds what every platform shares: settings, the catalog, shared messages and languages. Platforms add their own
@@ -32,6 +33,9 @@ public final class CommonConfiguration extends AbstractModule {
 		bind(TranslationService.class).to(DefaultTranslationService.class);
 		bind(MessageService.class).to(DefaultMessageService.class);
 		bind(LanguageService.class).to(DefaultLanguageService.class);
+
+		// The default texts of the parts that declare some, each a layer of its own.
+		Multibinder.newSetBinder(binder(), Layer.class);
 
 		Multibinder<RuntimeLifecycle> lifecycles = Multibinder.newSetBinder(binder(), RuntimeLifecycle.class);
 		lifecycles.addBinding().to(SettingsProvider.class);
