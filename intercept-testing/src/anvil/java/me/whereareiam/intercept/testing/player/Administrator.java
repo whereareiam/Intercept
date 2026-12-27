@@ -68,7 +68,7 @@ public final class Administrator {
 	 * @return this administrator
 	 */
 	public Administrator publish() {
-		return console("intercept publish", "Published revision");
+		return console("intercept publish", "is now published");
 	}
 
 	/**
