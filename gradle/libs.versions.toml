@@ -4,7 +4,7 @@
 shadow = "9.6.1"
 toolkit = "0.5.0-dev.32+b66b460"
 freefair = "9.8.3"
-moddev = "2.0.151"
+moddev = "2.0.152"
 anvil = "3.0.0-dev.194+aa29222"
 
 # compile time processing
@@ -54,7 +54,7 @@ jdbi = "3.56.0"
 hikaricp = "7.1.0"
 postgresql = "42.7.15"
 mariadb = "4.0.0"
-mysql = "26.7.0"
+mysql = "26.10.0"
 sqlite = "3.55.0.0"
 h2 = "2.6.260"
 
