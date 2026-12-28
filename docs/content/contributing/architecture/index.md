@@ -162,3 +162,7 @@ Adventure and semantica's core and Adventure format are nested jars, so every mo
 global translator and of `TextArgument`. NeoForge loads only the highest version a mod nests, and
 adventure-platform-neoforge, which other mods bring, runs on Adventure 4 only, so the mod nests Adventure 4.26.1 and
 `format-adventure-v4`, and compiles against that Adventure.
+
+The database drivers are nested jars under their own packages. Java refuses to start a server on which two modules hold
+one package, so a driver inside the mod itself would clash with every other mod that brings the same one. Relocating it
+is no way out, because SQLite's native library names its classes. `NeoForgeInterceptTest` checks the finished jar.

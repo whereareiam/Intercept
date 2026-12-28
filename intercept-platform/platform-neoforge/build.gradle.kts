@@ -19,6 +19,10 @@ platform {
  * are nested jars instead (NeoForge's Jar-in-Jar): every mod that ships them shares one copy, so they share Adventure's
  * global translator and semantica's TextArgument, which Intercept's authority depends on.
  *
+ * The database drivers are nested too. They keep their own packages, since SQLite's native library names its classes,
+ * and Java refuses to start a server on which two modules hold one package: shaded, they would clash with every other mod
+ * that brings the same driver.
+ *
  * NeoForge loads only the highest version a mod nests, so the mod nests the Adventure 4 it compiles against and
  * semantica's format for it, and its platform configuration gives the catalog that format.
  */
@@ -44,6 +48,10 @@ val nested = listOf(
     libs.icu4j,
     // Cloud for NeoForge is a mod of its own, with Cloud's core nested in it.
     libs.cloud.neoforge,
+    libs.h2,
+    libs.mariadb,
+    libs.postgresql,
+    libs.sqlite,
 )
 
 // The game brings these and pins them to its own versions; the libraries below ask for newer ones.
@@ -93,13 +101,9 @@ dependencies {
     implementation(libs.configura)
     implementation(libs.configura.feature.comment)
     implementation(libs.guice)
-    implementation(libs.h2)
     implementation(libs.jedis)
-    implementation(libs.mariadb)
-    implementation(libs.postgresql)
     implementation(libs.semantica.source.file)
     implementation(libs.semantica.source.http)
-    implementation(libs.sqlite)
 
     compileOnly(projects.interceptAdapterPersistence.persistenceApi)
     compileOnly(projects.interceptInterception.interceptionApi)
@@ -121,13 +125,9 @@ dependencies {
     shade(libs.configura)
     shade(libs.configura.feature.comment)
     shade(libs.guice)
-    shade(libs.h2)
     shade(libs.jedis)
-    shade(libs.mariadb)
-    shade(libs.postgresql)
     shade(libs.semantica.source.file)
     shade(libs.semantica.source.http)
-    shade(libs.sqlite)
 
     for (library in nested) jarJar(library) { isTransitive = false }
 

@@ -49,7 +49,8 @@ them, such as the version catalog, starts without the libraries, and each of its
 Every instance has the probe, a plugin or mod as Intercept meets others (`src/probePaper`, `src/probeVelocity` and
 `src/probeNeoForge`). Told to, it turns a player away while the server configures their game; on Velocity it bans them
 instead, which the proxy itself cannot. On Paper it also has a semantica translator of its own, and reads players'
-languages through Intercept's API.
+languages through Intercept's API. On NeoForge it nests SQLite's driver, as other mods do, so no server starts if
+Intercept's jar holds the driver's classes itself.
 
 ## Writing a scenario
 
