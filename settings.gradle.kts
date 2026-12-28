@@ -19,7 +19,7 @@ pluginManagement {
 }
 
 plugins {
-    id("net.neoforged.moddev.repositories") version "2.0.151"
+    id("net.neoforged.moddev.repositories") version "2.0.152"
     // Every folder with a build file is a module, named after its path.
     id("me.whereareiam.toolkit.project-discovery") version "0.5.0-dev.32+b66b460"
 }
