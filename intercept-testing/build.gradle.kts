@@ -31,7 +31,8 @@ val probePaper: SourceSet = sourceSets.create("probePaper")
 val probeVelocity: SourceSet = sourceSets.create("probeVelocity")
 
 /**
- * The probe on NeoForge: a mod the scenarios install beside Intercept, which needs nothing but the game.
+ * The probe on NeoForge: a mod the scenarios install beside Intercept. It nests SQLite's driver, as other mods do, so a
+ * server starts only while Intercept leaves the drivers it brings to be shared.
  */
 val probeNeoForge: SourceSet = sourceSets.create("probeNeoForge")
 
@@ -51,6 +52,8 @@ dependencies {
     "probePaperImplementation"(libs.semantica.format.adventure.v5) { exclude(group = "net.kyori") }
 
     "probeVelocityCompileOnly"(libs.velocity)
+
+    "probeNeoForgeJarJar"(libs.sqlite)
 
     anvilCompileOnly(libs.lombok)
 
@@ -124,6 +127,7 @@ val probeVelocityJar = tasks.register<Jar>("probeVelocityJar") {
 val probeNeoForgeJar = tasks.register<Jar>("probeNeoForgeJar") {
     archiveBaseName.set("probe-neoforge")
     from(probeNeoForge.output)
+    from(tasks.named(probeNeoForge.getTaskName(null, "jarJar")))
 }
 
 /**
